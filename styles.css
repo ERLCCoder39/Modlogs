@@ -107,7 +107,7 @@ html[data-theme="light"] .stat-icon.load { background:#e6f5f3; color:#438f8b; }
 .account-groups-card { margin-bottom:20px; }
 .account-preferences-grid { margin-bottom:20px; }
 .account-preferences-grid .account-groups-card { margin-bottom:0; }
-.auth-actions { margin-top:4px; }
+.auth-actions { margin-top:4px; flex-wrap:wrap; }
 .auth-message { display:block; min-height:16px; margin-top:12px; color:var(--theme-text-soft); font:9px var(--mono); }
 .auth-message.success { color:#399468; }
 .auth-message.error { color:#c45f6f; }
@@ -125,7 +125,6 @@ html[data-theme="light"] .home-create-account:hover { background:#e4dcfb; }
 @media (max-width:560px) { .home-actions { width:auto; max-width:100%; }.home-actions .home-start { min-width:0; flex:1 1 auto; }.home-actions .home-create-account { min-width:0; flex:0 0 auto; } }
 .home-actions.account-hidden { justify-content:center; }
 .home-actions.account-hidden .home-start { margin:0 auto !important; }
-#create-account { display:none !important; }
 .settings-card select { width:100%; color:#d9deea; background:#0b101b; border:1px solid #303a50; border-radius:7px; outline:0; padding:11px 12px; font-size:11px; }
 html[data-theme="light"] .settings-card select { color:#2b3040; background:#fbfcff; border-color:#cbd5e1; }
 html[data-theme="light"] .settings-card select option { color:#2b3040; background:#fff; }
