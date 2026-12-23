@@ -34,7 +34,7 @@ Account creation and sign-in are also available from the separate Account tab in
 
 Returning to Home or clicking **Start ModLogs** again never clears history; group history remains stored in the browser.
 
-Settings also includes a local Developer Access panel. Use the passcode `Dev-2.1` to view diagnostics, parser preview, group statistics, local-storage details, a debug log, and the current app view. You can also export/import a workspace backup or reset the demo data. This is a convenience lock for the local app, not production security.
+Settings also includes a local Developer Access panel. Enter your private developer passcode to view diagnostics, parser preview, group statistics, local-storage details, a debug log, and the current app view. You can also export/import a workspace backup or reset the demo data. This is a convenience lock for the local app, not production security.
 
 For testing account cleanup, the Developer Access panel includes a shortcut to the Supabase user manager. Open it, find the test email, and choose Delete user. The website does not contain a Supabase `service_role` key, so account deletion stays protected inside the Supabase dashboard.
 
@@ -42,4 +42,4 @@ The top-left workspace breadcrumb has been removed. Use the sun/moon button in t
 
 The top bar also includes a shift timer. Start a shift to count active time up to two hours, use Start break and Stop break to pause and resume the timer, and use Stop shift to finish. The current shift is saved in this browser so it can continue after a refresh.
 
-Email accounts are prepared through Supabase. Add your Supabase project URL and public anon key to `supabase-config.js`, keep Email enabled under Supabase Authentication → Providers, and publish the site over HTTP/HTTPS. Users can create accounts, sign in, and sign out from Settings. Never put a Supabase `service_role` key in the browser.
+Email accounts are prepared through Supabase. Add your Supabase project URL and public anon key to `supabase-config.js`, keep Email enabled under Supabase Authentication → Providers, and publish the site over HTTP/HTTPS. Users can create accounts, sign in, and sign out from the Account tab. Never put a Supabase `service_role` key in the browser.

@@ -11,15 +11,17 @@ const toast = document.querySelector('#toast');
 const todayWarnings = document.querySelector('#today-warnings');
 const todayKicks = document.querySelector('#today-kicks');
 const todayBans = document.querySelector('#today-bans');
+const todayJails = document.querySelector('#today-jails');
+const todayMutes = document.querySelector('#today-mutes');
 const HISTORY_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 const groupSelect = document.querySelector('#group-select');
 const workspaceAvatar = document.querySelector('#workspace-avatar');
 const profileNameLabel = document.querySelector('#profile-name-label');
-const profileRoleLabel = document.querySelector('#profile-role-label');
 const userAvatar = document.querySelector('#user-avatar');
 const topAvatar = document.querySelector('#top-avatar');
 const themeToggle = document.querySelector('#theme-toggle');
-const DEV_PASSCODE = 'Dev-2.1';
+const fontSizeSelect = document.querySelector('#font-size-select');
+const DEV_PASSCODE_HASH = 2322038802;
 const SHIFT_LIMIT_MS = 2 * 60 * 60 * 1000;
 const shiftLabel = document.querySelector('#shift-label');
 const shiftTime = document.querySelector('#shift-time');
@@ -50,6 +52,9 @@ const accountModalTryAgain = document.querySelector('#account-modal-try-again');
 const accountModalClose = document.querySelector('#account-modal-close');
 const rateLimitModal = document.querySelector('#rate-limit-modal');
 const rateLimitClose = document.querySelector('#rate-limit-close');
+const firstStartModal = document.querySelector('#first-start-modal');
+const firstStartSettings = document.querySelector('#first-start-settings');
+const firstStartClose = document.querySelector('#first-start-close');
 let supabaseClient = null;
 
 function knownAccountEmails() {
@@ -70,8 +75,9 @@ function forgetAccountEmail(email) {
 }
 function hideCreateAccountButtons() {
   authSignUpButton.hidden = true;
+  authSignUpButton.dataset.suppressed = 'true';
   const homeCreateAccount = document.querySelector('#create-account');
-  if (homeCreateAccount) homeCreateAccount.hidden = true;
+  if (homeCreateAccount) { homeCreateAccount.hidden = true; homeCreateAccount.dataset.suppressed = 'true'; }
 }
 function showAccountExistsModal() { hideCreateAccountButtons(); accountExistsModal.hidden = false; accountModalClose.focus(); }
 function hideAccountExistsModal() { accountExistsModal.hidden = true; }
@@ -90,12 +96,16 @@ function updateAuthUI(session) {
   authEmail.hidden = Boolean(session);
   authPassword.hidden = Boolean(session);
   authSignInButton.hidden = Boolean(session);
-  authSignUpButton.hidden = Boolean(session);
+  authSignUpButton.hidden = Boolean(session) || authSignUpButton.dataset.suppressed === 'true';
   authSignOutButton.hidden = !session;
   authUser.hidden = !session;
   authUser.textContent = session?.user?.email || '';
   authMessage.textContent = session ? 'Signed in.' : 'Not signed in.';
   authMessage.className = `auth-message${session ? ' success' : ''}`;
+  const homeCreateAccount = document.querySelector('#create-account');
+  const homeActions = document.querySelector('.home-actions');
+  if (homeCreateAccount) homeCreateAccount.hidden = Boolean(session) || homeCreateAccount.dataset.suppressed === 'true';
+  if (homeActions) homeActions.classList.toggle('account-hidden', Boolean(session));
 }
 async function initializeEmailAuth() {
   const config = window.MODLOGS_SUPABASE_CONFIG || {};
@@ -134,22 +144,31 @@ async function signOutEmail() {
   if (error) authMessage.textContent = error.message;
 }
 
-const starterHistory = [
-  { prompt: 'warn 1 randomuser_123 RDM', action: 'WARNING', time: '2 min ago', createdAt: new Date(Date.now() - 2 * 60000).toISOString() },
-  { prompt: 'kick BuilderMan exploiting', action: 'KICK', time: '18 min ago', createdAt: new Date(Date.now() - 18 * 60000).toISOString() },
-  { prompt: 'ban PixelPilot harassment', action: 'BAN', time: 'Yesterday', createdAt: new Date(Date.now() - 86400000).toISOString() },
-];
+const starterHistory = [];
 const savedState = JSON.parse(localStorage.getItem('modforge-state') || 'null');
 const legacyHistory = JSON.parse(localStorage.getItem('modforge-history') || 'null');
-const appState = savedState || { activeGroup: 'Northstar RP', groups: { 'Northstar RP': legacyHistory || starterHistory }, profile: { name: 'Jordan Davis', role: 'Administrator' } };
-appState.groups ||= { 'Northstar RP': starterHistory };
-appState.profile ||= { name: 'Jordan Davis', role: 'Administrator' };
-if (!Object.keys(appState.groups).length) appState.groups['Northstar RP'] = [];
+const appState = savedState || { activeGroup: 'No Group', groups: { 'No Group': legacyHistory || starterHistory }, profile: { name: 'User', role: 'Administrator' } };
+appState.groups ||= { 'No Group': starterHistory };
+appState.profile ||= { name: 'User', role: 'Administrator' };
+if (!Object.keys(appState.groups).length) appState.groups['No Group'] = [];
+const oldDemoPrompts = new Set(['warn 1 randomuser_123 RDM', 'kick BuilderMan exploiting', 'ban PixelPilot harassment']);
+const oldDemoActions = new Set(['WARNING', 'KICK', 'BAN']);
+Object.keys(appState.groups).forEach((groupName) => {
+  const entries = appState.groups[groupName];
+  if (!Array.isArray(entries)) return;
+  appState.groups[groupName] = entries.filter((entry) => !( !entry.message && oldDemoPrompts.has(entry.prompt) && oldDemoActions.has(entry.action) && ['2 min ago', '18 min ago', 'Yesterday'].includes(entry.time) ));
+});
+if (appState.groups['Northstar RP'] && appState.groups['Northstar RP'].length === 0 && !appState.groups['No Group']) {
+  appState.groups['No Group'] = appState.groups['Northstar RP'];
+  delete appState.groups['Northstar RP'];
+  if (appState.activeGroup === 'Northstar RP') appState.activeGroup = 'No Group';
+}
+if (appState.profile.name === 'Jordan Davis' && appState.profile.role === 'Administrator') appState.profile.name = 'User';
 let activeGroup = appState.groups[appState.activeGroup] ? appState.activeGroup : Object.keys(appState.groups)[0];
 let history = appState.groups[activeGroup] || [];
 function saveState() { appState.activeGroup = activeGroup; appState.groups[activeGroup] = history; localStorage.setItem('modforge-state', JSON.stringify(appState)); }
 function profileInitials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'; }
-function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; profileRoleLabel.textContent = appState.profile.role; userAvatar.textContent = initials; topAvatar.textContent = initials; workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); }
+function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; userAvatar.textContent = initials; topAvatar.textContent = initials; workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); }
 function renderGroupSelect() { groupSelect.innerHTML = ''; Object.keys(appState.groups).forEach((name) => groupSelect.add(new Option(name, name))); groupSelect.value = activeGroup; }
 function loadGroup(name) { saveState(); activeGroup = name; history = appState.groups[activeGroup] || []; history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` })); removeExpiredHistory(); saveState(); renderGroupSelect(); renderProfile(); renderHistory(); renderHistoryView(); renderGroupsList(); addDebugLog(`Switched to group ${name}`); }
 history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` }));
@@ -157,7 +176,7 @@ function renderGroupsList() {
   const groupList = document.querySelector('#group-list');
   groupList.innerHTML = Object.entries(appState.groups).map(([name, entries]) => `<div class="group-row"><div><strong>${escapeHtml(name)}</strong><small>${entries.length} saved message${entries.length === 1 ? '' : 's'}</small></div><div>${name === activeGroup ? '<span class="active-group-label">Active</span>' : ''}<button type="button" class="delete-group-button" data-delete-group="${escapeHtml(name)}" ${Object.keys(appState.groups).length === 1 ? 'disabled' : ''}>Delete</button></div></div>`).join('');
 }
-function renderSettings() { document.querySelector('#profile-name-input').value = appState.profile.name; document.querySelector('#profile-role-input').value = appState.profile.role; document.querySelector('#group-name-input').value = activeGroup; renderGroupsList(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
+function renderSettings() { document.querySelector('#profile-name-input').value = appState.profile.name; document.querySelector('#group-name-input').value = activeGroup; renderGroupsList(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
 function addDebugLog(message) { debugEvents.unshift(`[${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}] ${message}`); if (debugEvents.length > 30) debugEvents.pop(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
 function renderDeveloperPanel() {
   document.querySelector('#dev-active-group').textContent = activeGroup;
@@ -171,12 +190,17 @@ function renderDeveloperPanel() {
   document.querySelector('#dev-storage-output').textContent = storageLines.length ? storageLines.join('\n') : 'No local storage entries.';
   document.querySelector('#dev-log').textContent = debugEvents.length ? debugEvents.join('\n') : 'No events yet.';
 }
+function hashDeveloperPasscode(value) {
+  let hash = 2166136261;
+  for (const character of value) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  return hash >>> 0;
+}
 function unlockDeveloperPanel() {
   const input = document.querySelector('#dev-passcode');
   const message = document.querySelector('#dev-message');
   const panel = document.querySelector('#developer-panel');
   const button = document.querySelector('#unlock-dev');
-  if (input.value !== DEV_PASSCODE) {
+  if (hashDeveloperPasscode(input.value) !== DEV_PASSCODE_HASH) {
     message.textContent = 'Incorrect passcode.';
     message.className = 'dev-message error';
     input.select();
@@ -273,7 +297,7 @@ function stopShift() {
   addDebugLog(`Stopped shift at ${formatShiftTime(shiftState.activeMs)}`);
   showToast(`Shift stopped at ${formatShiftTime(shiftState.activeMs)}`);
 }
-function saveProfile() { const name = document.querySelector('#profile-name-input').value.trim() || 'Moderator'; const role = document.querySelector('#profile-role-input').value.trim() || 'Administrator'; appState.profile = { name, role }; saveState(); renderProfile(); renderSettings(); addDebugLog('Saved profile settings'); showToast('Profile saved'); }
+function saveProfile() { const name = document.querySelector('#profile-name-input').value.trim() || 'Moderator'; appState.profile = { ...appState.profile, name }; saveState(); renderProfile(); renderSettings(); addDebugLog('Saved profile settings'); showToast('Profile saved'); }
 function renameGroup() {
   const newName = document.querySelector('#group-name-input').value.trim();
   if (!newName) { showToast('Enter a group name first'); return; }
@@ -319,7 +343,7 @@ function importData(file) {
 }
 function resetDemoData() {
   if (!window.confirm('Reset all groups, history, and profile data to the demo state?')) return;
-  appState.groups = { 'Northstar RP': starterHistory.map((item) => ({ ...item })) }; appState.profile = { name: 'Jordan Davis', role: 'Administrator' }; activeGroup = 'Northstar RP'; history = appState.groups[activeGroup]; saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog('Reset demo data'); showToast('Demo data reset');
+  appState.groups = { 'No Group': starterHistory.map((item) => ({ ...item })) }; appState.profile = { name: 'User', role: 'Administrator' }; activeGroup = 'No Group'; history = appState.groups[activeGroup]; saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog('Reset demo data'); showToast('Demo data reset');
 }
 
 function removeExpiredHistory() {
@@ -339,7 +363,7 @@ const reasonMap = { rdm:'RDM (Random Deathmatch)', 'random deathmatch':'RDM (Ran
 
 function parsePrompt(raw) {
   const text = raw.trim().replace(/\s+/g, ' ');
-  const actionMatch = text.match(/\b(verbal\s+warning|vw|w([1-3])|warn(?:ing)?|kick(?:ed)?|ban(?:ned)?|mute|unmute|remind)\b/i);
+  const actionMatch = text.match(/\b(verbal\s+warning|vw|w([1-3])|warn(?:ing)?|kick(?:ed)?|ban(?:ned)?|jail(?:ed)?|mute|unmute|remind)\b/i);
   let action = 'warn';
   let level = 1;
   let player = '';
@@ -389,6 +413,7 @@ function createMessage(details) {
     case 'verbal': return `${name}, this is a verbal warning for ${reasonText}. Please correct this behavior before continuing. Further violations may result in a formal warning or further moderation action.`;
     case 'kick': return `${name}, you are being kicked for ${reasonText}. Do not return within 30 minutes or you may be banned.`;
     case 'ban': return `${name}, you are being banned for ${reasonText}. Do not attempt to evade this ban with an alternate account.`;
+    case 'jail': return `${name}, you are being jailed for ${reasonText}. Please follow the server rules before returning.`;
     case 'mute': return `${name}, you are being muted for ${reasonText}. You may speak again when the moderation period ends. Please keep chat respectful.`;
     case 'unmute': return `${name}, your mute has been removed. Please keep chat respectful and follow the server rules going forward.`;
     case 'remind': return `${name}, this is a reminder to follow the server rules regarding ${reasonText}. Thank you for helping keep the server fair.`;
@@ -405,7 +430,7 @@ function saveHistory(details) {
   renderHistory();
   renderHistoryView();
 }
-function iconForAction(action) { return action === 'BAN' ? '⊘' : action === 'KICK' ? '↗' : action === 'MUTE' ? '◌' : action === 'WARNING' || action === 'VERBAL WARNING' ? '!' : '✓'; }
+function iconForAction(action) { return action === 'BAN' ? '⊘' : action === 'KICK' ? '↗' : action === 'JAIL' ? '▣' : action === 'MUTE' ? '◌' : action === 'WARNING' || action === 'VERBAL WARNING' ? '!' : '✓'; }
 function renderHistory() {
   renderTodayStats();
   if (!history.length) { historyList.innerHTML = '<div class="empty-history">No recent messages yet.</div>'; return; }
@@ -425,6 +450,8 @@ function renderTodayStats() {
   todayWarnings.textContent = todayEntries.filter((item) => item.action === 'WARNING' || item.action === 'VERBAL WARNING').length;
   todayKicks.textContent = todayEntries.filter((item) => item.action === 'KICK').length;
   todayBans.textContent = todayEntries.filter((item) => item.action === 'BAN').length;
+  todayJails.textContent = todayEntries.filter((item) => item.action === 'JAIL').length;
+  todayMutes.textContent = todayEntries.filter((item) => item.action === 'MUTE').length;
 }
 function renderHistoryView() {
   const keys = [...new Set(history.map((item) => dayKey(item.createdAt)))];
@@ -479,26 +506,30 @@ document.querySelector('#profile-link').addEventListener('click', () => { switch
 document.querySelector('#profile-link').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
 document.querySelector('#top-avatar').addEventListener('click', () => { switchView('settings'); window.history.replaceState(null, '', '#settings'); });
 document.querySelector('#top-avatar').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
-document.querySelector('#notifications-button').addEventListener('click', () => showToast('No new notifications'));
 authSignInButton.addEventListener('click', signInWithEmail);
 authSignUpButton.addEventListener('click', signUpWithEmail);
 authSignOutButton.addEventListener('click', signOutEmail);
 accountModalSignIn.addEventListener('click', () => { hideAccountExistsModal(); authSignInButton.focus(); authMessage.textContent = 'Enter your password, then choose Sign in.'; });
-accountModalTryAgain.addEventListener('click', () => { forgetAccountEmail(authEmail.value.trim().toLowerCase()); authSignUpButton.hidden = false; const homeCreateAccount = document.querySelector('#create-account'); if (homeCreateAccount) homeCreateAccount.hidden = false; hideAccountExistsModal(); authMessage.textContent = 'Try Create account again for this test email.'; authSignUpButton.focus(); });
+accountModalTryAgain.addEventListener('click', () => { forgetAccountEmail(authEmail.value.trim().toLowerCase()); authSignUpButton.dataset.suppressed = 'false'; authSignUpButton.hidden = false; const homeCreateAccount = document.querySelector('#create-account'); if (homeCreateAccount) { homeCreateAccount.dataset.suppressed = 'false'; homeCreateAccount.hidden = false; } hideAccountExistsModal(); authMessage.textContent = 'Try Create account again for this test email.'; authSignUpButton.focus(); });
 accountModalClose.addEventListener('click', hideAccountExistsModal);
 rateLimitClose.addEventListener('click', hideRateLimitModal);
+firstStartClose.addEventListener('click', () => { firstStartModal.hidden = true; });
+firstStartSettings.addEventListener('click', () => { firstStartModal.hidden = true; switchView('settings'); window.history.replaceState(null, '', '#settings'); });
 accountExistsModal.addEventListener('click', (event) => { if (event.target === accountExistsModal) hideAccountExistsModal(); });
 rateLimitModal.addEventListener('click', (event) => { if (event.target === rateLimitModal) hideRateLimitModal(); });
-document.addEventListener('keydown', (event) => { if (event.key !== 'Escape') return; if (!accountExistsModal.hidden) hideAccountExistsModal(); if (!rateLimitModal.hidden) hideRateLimitModal(); });
+firstStartModal.addEventListener('click', (event) => { if (event.target === firstStartModal) firstStartModal.hidden = true; });
+document.addEventListener('keydown', (event) => { if (event.key !== 'Escape') return; if (!accountExistsModal.hidden) hideAccountExistsModal(); if (!rateLimitModal.hidden) hideRateLimitModal(); if (!firstStartModal.hidden) firstStartModal.hidden = true; });
 startShiftButton.addEventListener('click', startShift);
 startBreakButton.addEventListener('click', startBreak);
 stopBreakButton.addEventListener('click', stopBreak);
 stopShiftButton.addEventListener('click', stopShift);
 function applyTheme(theme) { document.documentElement.dataset.theme = theme; themeToggle.querySelector('.theme-symbol').textContent = theme === 'light' ? '☾' : '☼'; themeToggle.querySelector('.theme-label').textContent = theme === 'light' ? 'Dark' : 'Light'; themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false'); themeToggle.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'); }
+function applyFontSize(size) { const nextSize = ['small', 'medium', 'large'].includes(size) ? size : 'medium'; document.documentElement.dataset.fontSize = nextSize; fontSizeSelect.value = nextSize; localStorage.setItem('modlogs-font-size', nextSize); }
 themeToggle.addEventListener('click', () => { const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('modforge-theme', nextTheme); applyTheme(nextTheme); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); addDebugLog(`Theme changed to ${nextTheme}`); showToast(`${nextTheme === 'light' ? 'Light' : 'Dark'} mode enabled`); });
+fontSizeSelect.addEventListener('change', () => { applyFontSize(fontSizeSelect.value); showToast(`${fontSizeSelect.options[fontSizeSelect.selectedIndex].text} text enabled`); });
 document.querySelector('#workspace-button').addEventListener('click', (event) => { if (event.target.closest('#group-select')) return; switchView('settings'); window.history.replaceState(null, '', '#settings'); });
 document.querySelector('#workspace-button').addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('#group-select')) { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
-document.querySelector('#start-modforge').addEventListener('click', () => { saveState(); localStorage.setItem('modforge-onboarded', 'true'); switchView('generator'); window.history.replaceState(null, '', '#generator'); addDebugLog('Started ModLogs'); showToast('Welcome to ModLogs'); });
+document.querySelector('#start-modforge').addEventListener('click', () => { const firstStart = localStorage.getItem('modlogs-start-help-shown') !== 'true'; saveState(); localStorage.setItem('modforge-onboarded', 'true'); localStorage.setItem('modlogs-start-help-shown', 'true'); switchView('generator'); window.history.replaceState(null, '', '#generator'); addDebugLog('Started ModLogs'); showToast('Welcome to ModLogs'); if (firstStart) { firstStartModal.hidden = false; firstStartClose.focus(); } });
 document.querySelector('#create-account').addEventListener('click', () => { switchView('account'); window.history.replaceState(null, '', '#account'); window.setTimeout(() => authEmail.focus(), 0); showToast('Open your ModLogs account'); });
 document.querySelector('#group-list').addEventListener('click', (event) => {
   const deleteButton = event.target.closest('[data-delete-group]');
@@ -518,7 +549,6 @@ historyGroups.addEventListener('click', (event) => {
   renderHistoryView();
   showToast('Message deleted');
 });
-document.querySelector('#dismiss-tip').addEventListener('click', (event) => { event.currentTarget.closest('.tips-card').style.display = 'none'; });
 function switchView(view) {
   const currentView = ['home', 'generator', 'history', 'settings', 'account'].includes(view) ? view : 'generator';
   activeView = currentView;
@@ -542,6 +572,7 @@ const hasExistingWorkspace = Boolean(savedState || legacyHistory);
 const isFirstVisit = !hasExistingWorkspace && localStorage.getItem('modforge-onboarded') !== 'true';
 const initialView = isFirstVisit && !['history', 'settings', 'account'].includes(savedView) ? 'home' : (['generator', 'history', 'settings', 'account', 'home'].includes(savedView) ? savedView : 'generator');
 applyTheme(localStorage.getItem('modforge-theme') || 'dark');
+applyFontSize(localStorage.getItem('modlogs-font-size') || 'medium');
 switchView(initialView);
 renderShiftTracker();
 shiftTimer = window.setInterval(updateShiftTimer, 1000);
