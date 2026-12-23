@@ -281,7 +281,7 @@ function resetToLoggedOutDefaults() {
   renderShiftTracker();
 }
 function profileInitials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'; }
-function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; userAvatar.textContent = initials; topAvatar.textContent = initials; workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); }
+function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; if (userAvatar) userAvatar.textContent = initials; topAvatar.textContent = initials; if (workspaceAvatar) workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); }
 function renderGroupSelect() { groupSelect.innerHTML = ''; Object.keys(appState.groups).forEach((name) => groupSelect.add(new Option(name, name))); groupSelect.value = activeGroup; }
 function loadGroup(name) { saveState(); activeGroup = name; history = appState.groups[activeGroup] || []; history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` })); removeExpiredHistory(); saveState(); renderGroupSelect(); renderProfile(); renderHistory(); renderHistoryView(); renderGroupsList(); addDebugLog(`Switched to group ${name}`); }
 history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` }));
@@ -366,7 +366,7 @@ function renderShiftHistory() {
   shiftHistoryList.innerHTML = current.slice(0, 8).map((item) => {
     const ended = new Date(item.endedAt);
     const dateText = `${dayLabel(dayKey(ended))} · ${ended.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
-    return `<div class="shift-history-item"><div><strong>${formatShiftTime(item.durationMs || 0)}</strong><small>${escapeHtml(item.group || 'No Group')}</small></div><span>${dateText}</span></div>`;
+    return `<div class="shift-history-item"><div><strong>${formatShiftTime(item.durationMs || 0)}</strong><small>${escapeHtml(item.group || 'No Group')}</small></div><div class="shift-history-meta"><span>${dateText}</span><button type="button" class="delete-shift-button" data-delete-shift="${item.id}" aria-label="Delete shift from ${escapeHtml(item.group || 'No Group')}">Delete</button></div></div>`;
   }).join('');
 }
 function scheduleShiftReset() {
@@ -692,6 +692,15 @@ function confirmClearHistory() {
   addDebugLog(`Cleared history for ${activeGroup}`);
   showToast('History cleared');
 }
+function clearShiftHistory() {
+  if (!shiftHistory.length) { showToast('There is no shift history to clear'); return; }
+  if (!window.confirm('Delete all shift history?')) return;
+  shiftHistory = [];
+  saveShiftHistory();
+  renderShiftHistory();
+  addDebugLog('Cleared shift history');
+  showToast('Shift history cleared');
+}
 function showPrivacyModal() {
   privacyModal.hidden = false;
   closePrivacyButton.focus();
@@ -701,6 +710,7 @@ function hidePrivacyModal() {
 }
 document.querySelector('#clear-history').addEventListener('click', clearHistory);
 document.querySelector('#clear-history-page').addEventListener('click', clearHistory);
+document.querySelector('#clear-shift-history').addEventListener('click', clearShiftHistory);
 historyDayFilter.addEventListener('change', renderHistoryView);
 historySearch?.addEventListener('input', renderHistoryView);
 groupSelect.addEventListener('change', () => { if (!isAuthenticated) { showToast('Sign in to switch groups'); return; } loadGroup(groupSelect.value); showToast(`${activeGroup} selected`); });
@@ -722,8 +732,8 @@ document.querySelector('#import-data').addEventListener('click', () => document.
 document.querySelector('#import-file').addEventListener('change', (event) => { importData(event.target.files[0]); event.target.value = ''; });
 document.querySelector('#reset-demo').addEventListener('click', resetDemoData);
 function openAccountOrSignIn() { const target = isAuthenticated ? 'account' : 'signin'; switchView(target); window.history.replaceState(null, '', `#${target}`); }
-document.querySelector('#profile-link').addEventListener('click', openAccountOrSignIn);
-document.querySelector('#profile-link').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAccountOrSignIn(); } });
+document.querySelector('#profile-link').addEventListener('click', (event) => { if (event.target.closest('#workspace-button')) return; openAccountOrSignIn(); });
+document.querySelector('#profile-link').addEventListener('keydown', (event) => { if (event.target.closest('#workspace-button')) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAccountOrSignIn(); } });
 document.querySelector('#top-avatar').addEventListener('click', openAccountOrSignIn);
 document.querySelector('#top-avatar').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAccountOrSignIn(); } });
 authSignInButton.addEventListener('click', signInFromTab);
@@ -750,6 +760,15 @@ startShiftButton.addEventListener('click', startShift);
 startBreakButton.addEventListener('click', startBreak);
 stopBreakButton.addEventListener('click', stopBreak);
 stopShiftButton.addEventListener('click', stopShift);
+shiftHistoryList.addEventListener('click', (event) => {
+  const deleteButton = event.target.closest('[data-delete-shift]');
+  if (!deleteButton) return;
+  if (!window.confirm('Delete this shift from history?')) return;
+  shiftHistory = shiftHistory.filter((item) => item.id !== deleteButton.dataset.deleteShift);
+  saveShiftHistory();
+  renderShiftHistory();
+  showToast('Shift deleted');
+});
 function applyTheme(theme) { document.documentElement.dataset.theme = theme; themeToggle.querySelector('.theme-symbol').textContent = theme === 'light' ? '☾' : '☼'; themeToggle.querySelector('.theme-label').textContent = theme === 'light' ? 'Dark' : 'Light'; themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false'); themeToggle.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'); }
 function applyFontSize(size) { const nextSize = ['small', 'medium', 'large'].includes(size) ? size : 'medium'; document.documentElement.dataset.fontSize = nextSize; fontSizeSelect.value = nextSize; localStorage.setItem('modlogs-font-size', nextSize); }
 themeToggle.addEventListener('click', () => { const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('modforge-theme', nextTheme); applyTheme(nextTheme); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); addDebugLog(`Theme changed to ${nextTheme}`); showToast(`${nextTheme === 'light' ? 'Light' : 'Dark'} mode enabled`); });
@@ -831,7 +850,7 @@ document.querySelector('.footer span').textContent = `MODLOGS v${APP_VERSION}`;
 document.querySelector('.developer-grid > div:first-child strong').textContent = `ModLogs v${APP_VERSION}`;
 document.querySelector('#create-account').textContent = 'Create account or sign in';
 const homeEyebrow = document.querySelector('.home-hero .eyebrow');
-if (homeEyebrow) homeEyebrow.textContent = '- ModForge -';
+if (homeEyebrow) homeEyebrow.textContent = '- ModLogs -';
 document.querySelector('#account-view .history-page-heading p').textContent = 'Manage your ModLogs account and profile settings.';
 document.querySelector('.account-card .settings-help').textContent = 'Use your email and password for your ModLogs account.';
 accountCardTitle.textContent = 'Sign in or create an account';

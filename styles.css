@@ -371,6 +371,134 @@ button,
   }
 }
 
+/* Screenshot-inspired sign-in layout: simple, spacious, and easy to scan. */
+.signin-view .signin-page-heading {
+  margin-bottom:24px;
+}
+.signin-view .signin-page-heading h1 {
+  color:var(--theme-text) !important;
+  font-size:clamp(38px,5vw,54px);
+  line-height:1.05;
+  letter-spacing:-1.8px;
+  margin:0;
+}
+.signin-card {
+  min-height:0;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.signin-card > .section-kicker,
+.signin-card > h2,
+.signin-card > .settings-help {
+  display:none !important;
+}
+.signin-card label {
+  display:block;
+  color:var(--theme-text) !important;
+  font-size:15px !important;
+  font-weight:600;
+  margin:26px 0 10px !important;
+}
+.signin-card input {
+  box-sizing:border-box;
+  width:100%;
+  height:66px;
+  min-height:66px;
+  padding:0 26px !important;
+  border-radius:34px !important;
+  border:1px solid var(--theme-border) !important;
+  background:var(--theme-input) !important;
+  color:var(--theme-text) !important;
+  font-size:16px !important;
+}
+.signin-card input::placeholder {
+  color:var(--theme-text-soft) !important;
+}
+.signin-card input:focus {
+  border-color:var(--theme-accent-text) !important;
+  box-shadow:0 0 0 3px rgba(52,211,153,.16) !important;
+}
+.signin-actions {
+  display:flex !important;
+  flex-direction:column;
+  align-items:stretch;
+  gap:0 !important;
+  width:100%;
+  margin-top:24px !important;
+}
+.signin-actions > button {
+  width:100%;
+  margin:0 !important;
+  flex:none !important;
+}
+.signin-actions #auth-reset {
+  order:0;
+  align-self:flex-end;
+  width:auto;
+  min-height:34px;
+  height:34px;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  color:var(--theme-accent-text) !important;
+  font-size:15px;
+  font-weight:500;
+}
+.signin-actions #auth-reset:hover {
+  background:transparent !important;
+  color:var(--theme-text) !important;
+}
+.signin-actions #auth-sign-in {
+  order:1;
+  height:60px;
+  min-height:60px;
+  border:0 !important;
+  border-radius:10px;
+  background:linear-gradient(100deg,#10B981,#34D399) !important;
+  color:#101714 !important;
+  font-size:18px;
+  font-weight:700;
+}
+html[data-theme="light"] .signin-actions #auth-sign-in {
+  background:linear-gradient(100deg,#047857,#0A9F76) !important;
+  color:#FFFFFF !important;
+}
+.signin-actions::after {
+  content:"Don't have an account?";
+  order:2;
+  display:block;
+  text-align:center;
+  color:var(--theme-text-soft);
+  border-top:1px solid var(--theme-border);
+  margin-top:48px;
+  padding-top:34px;
+  font-size:16px;
+}
+.signin-actions:has(#auth-sign-up[hidden])::after {
+  display:none;
+}
+.signin-actions #auth-sign-up {
+  order:3;
+  height:60px;
+  min-height:60px;
+  margin-top:30px !important;
+  border:2px solid var(--theme-accent-text) !important;
+  border-radius:10px;
+  color:var(--theme-accent-text) !important;
+  background:transparent !important;
+  font-size:18px;
+  font-weight:600;
+}
+.signin-actions #auth-sign-up:hover {
+  background:var(--theme-accent-bg) !important;
+}
+.signin-card .auth-message {
+  margin-top:18px;
+  font-size:12px;
+}
+
 /* Hidden controls must stay out of the layout, including the shift buttons. */
 *[hidden] {
   display:none !important;
@@ -1698,5 +1826,182 @@ html[data-theme="dark"] .copy-button:disabled {
   .history-item-actions .delete-history-button {
     display:inline-flex;
     margin:0;
+  }
+}
+
+/* Keep the signed-in user and active group visually connected in the sidebar. */
+.sidebar-bottom .settings-button {
+  margin-bottom:14px;
+}
+.sidebar-identity-stack {
+  margin:0 7px;
+  overflow:hidden;
+  border:1px solid var(--theme-border);
+  border-radius:12px;
+  background:var(--theme-surface);
+}
+.sidebar-identity-stack .user-row {
+  padding:14px 8px;
+  border:0;
+  border-bottom:1px solid var(--theme-border);
+}
+.sidebar-identity-stack .workspace-card {
+  margin:0;
+  padding:14px 8px;
+  border:0;
+  border-radius:0;
+}
+.sidebar-identity-stack .user-info {
+  min-width:0;
+  flex:1;
+}
+.sidebar-identity-stack .user-row .chevron {
+  display:block !important;
+  margin-left:auto;
+}
+.sidebar-identity-stack .workspace-info {
+  width:100%;
+}
+.sidebar-identity-stack .workspace-info select {
+  max-width:100%;
+}
+.sidebar-identity-stack .user-row {
+  align-items:flex-start;
+}
+.sidebar-identity-stack .user-info {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.sidebar-identity-stack .user-info strong {
+  font-size:11px;
+}
+.sidebar-identity-stack .combined-group {
+  width:100%;
+  min-width:0;
+  cursor:pointer;
+}
+.sidebar-identity-stack .combined-group select {
+  display:block;
+  width:100%;
+  max-width:150px;
+  padding:0;
+  border:0;
+  outline:0;
+  color:var(--theme-text-soft);
+  background:transparent;
+  font:10px var(--sans);
+  cursor:pointer;
+}
+.sidebar-identity-stack .combined-group select option {
+  color:var(--theme-text);
+  background:var(--theme-surface);
+}
+.sidebar-identity-stack .user-row .chevron {
+  color:var(--theme-accent-text);
+  font-size:18px;
+  line-height:1;
+}
+
+/* Final surface cleanup: these two cards were still carrying the old navy
+   surfaces in dark mode. Keep every non-action surface on Emerald Frost. */
+html[data-theme="light"] .home-guide,
+html[data-theme="light"] .sidebar-identity-stack {
+  background:#FFFFFF !important;
+  border-color:#D8E5DD !important;
+  color:#14251B !important;
+}
+html[data-theme="dark"] .home-guide,
+html[data-theme="dark"] .sidebar-identity-stack {
+  background:#1B2821 !important;
+  border-color:#314239 !important;
+  color:#F0FDF4 !important;
+}
+html[data-theme="dark"] .home-guide h2,
+html[data-theme="dark"] .sidebar-identity-stack .user-info strong {
+  color:#F0FDF4 !important;
+}
+html[data-theme="light"] .home-guide h2,
+html[data-theme="light"] .sidebar-identity-stack .user-info strong {
+  color:#14251B !important;
+}
+html[data-theme="dark"] .home-guide-step p,
+html[data-theme="dark"] .sidebar-identity-stack .combined-group select {
+  color:#A3B8AB !important;
+}
+html[data-theme="light"] .home-guide-step p,
+html[data-theme="light"] .sidebar-identity-stack .combined-group select {
+  color:#536B5C !important;
+}
+@media (max-width:850px) {
+  .sidebar-identity-stack {
+    margin:0;
+    border-radius:10px;
+  }
+  .sidebar-identity-stack .user-row,
+  .sidebar-identity-stack .workspace-card {
+    padding-left:0;
+    padding-right:0;
+    justify-content:center;
+  }
+  .sidebar-identity-stack .user-info,
+  .sidebar-identity-stack .workspace-info {
+    display:none;
+  }
+  .sidebar-identity-stack .user-row::before,
+  .sidebar-identity-stack .workspace-card::before {
+    color:var(--theme-accent-text);
+    font:11px var(--mono);
+    font-weight:600;
+  }
+  .sidebar-identity-stack .user-row::before { content:'U'; }
+  .sidebar-identity-stack .workspace-card::before { content:'G'; }
+  .sidebar-identity-stack .user-row .chevron {
+    display:none !important;
+  }
+}
+
+.history-clear-actions {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:4px;
+}
+.history-clear-actions .history-clear,
+.history-clear-actions .history-clear-shifts {
+  padding:0;
+  min-height:30px;
+  height:30px;
+}
+.shift-history-meta {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  white-space:nowrap;
+}
+.delete-shift-button {
+  min-height:28px;
+  height:28px;
+  padding:0 8px;
+  border:1px solid var(--theme-border);
+  border-radius:6px;
+  color:var(--theme-text-soft);
+  background:var(--theme-surface-alt);
+  font:9px var(--mono);
+  cursor:pointer;
+}
+.delete-shift-button:hover {
+  color:#9F1239;
+  border-color:#F2B8C6;
+  background:#FFF1F2;
+}
+@media (max-width:560px) {
+  .history-page-heading .history-clear-actions {
+    align-items:flex-start;
+    margin-top:16px;
+  }
+  .shift-history-meta {
+    justify-content:flex-start;
   }
 }

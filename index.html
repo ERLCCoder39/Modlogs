@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070a12" />
+    <meta name="theme-color" content="#101714" />
     <title>ModLogs — Roblox moderator tools</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1.12.2" />
+    <link rel="stylesheet" href="styles.css?v=1.12.8" />
   </head>
   <body>
     <div class="app-shell">
@@ -23,16 +23,17 @@
         </nav>
         <div class="sidebar-shift-slot" id="sidebar-shift-slot"></div>
         <div class="sidebar-bottom">
-          <div class="workspace-card" id="workspace-button" role="button" tabindex="0" aria-label="Open group settings"><div class="workspace-avatar" id="workspace-avatar">N</div><div class="workspace-info"><small>GROUP</small><select id="group-select" aria-label="Choose group"></select></div><span class="chevron">⌄</span></div>
           <button class="nav-item settings-button" data-view="settings" type="button"><span class="nav-icon">⚙</span> Settings</button>
-          <div class="user-row profile-link" id="profile-link" role="button" tabindex="0" aria-label="Open profile settings"><div class="user-avatar" id="user-avatar">U</div><div><strong id="profile-name-label">User</strong></div><span class="more">•••</span></div>
+          <div class="sidebar-identity-stack">
+            <div class="user-row profile-link" id="profile-link" role="button" tabindex="0" aria-label="Open profile settings"><div class="user-info"><strong id="profile-name-label">User</strong><div class="combined-group" id="workspace-button" role="button" tabindex="0" aria-label="Choose group"><select id="group-select" aria-label="Choose group"></select></div></div><span class="chevron">⌄</span></div>
+          </div>
         </div>
       </aside>
       <main class="main-content" id="generator">
         <header class="topbar"><div class="topbar-actions"><div class="shift-tracker" id="shift-tracker"><div class="shift-summary"><span class="shift-kicker">SHIFT</span><strong id="shift-label">Ready to start</strong><span class="shift-time" id="shift-time">00:00:00 / 02:00:00</span></div><div class="shift-actions"><button class="shift-button" id="start-shift" type="button">Start shift</button><button class="shift-button" id="start-break" type="button" hidden>Start break</button><button class="shift-button" id="stop-break" type="button" hidden>Stop break</button><button class="shift-button shift-stop" id="stop-shift" type="button" hidden>Stop shift</button></div></div><button class="theme-button" id="theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false"><span class="theme-symbol">☼</span><span class="theme-label">Light</span></button><div class="status-pill"><span class="status-dot"></span> All systems operational</div><div class="top-avatar" id="top-avatar" role="button" tabindex="0" aria-label="Open profile settings">JD</div></div></header>
         <div class="page-wrap">
           <section class="home-view view" id="home-view" hidden>
-            <div class="home-hero"><div class="home-orbit orbit-one"></div><div class="home-orbit orbit-two"></div><div class="home-mark"><div class="brand-mark"><span></span><span></span><span></span></div></div><div class="eyebrow"><span class="eyebrow-line"></span> QUICK START</div><h1>Moderation messages,<br /><em>made simple.</em></h1><p>Turn a short note into clear, consistent Roblox moderation wording.</p><div class="home-actions"><button class="generate-button home-start" id="start-modforge" type="button"><span>Start ModLogs</span><span class="button-arrow">→</span></button><button class="home-create-account" id="create-account" data-view="account" type="button">Create account</button></div><div class="home-note"><span class="green-dot"></span> Fast to use · consistent wording · saved locally</div></div>
+            <div class="home-hero"><div class="home-orbit orbit-one"></div><div class="home-orbit orbit-two"></div><div class="home-mark"><div class="brand-mark"><span></span><span></span><span></span></div></div><div class="eyebrow"><span class="eyebrow-line"></span> - ModLogs -</div><h1>Moderation messages,<br /><em>made simple.</em></h1><p>Turn a short note into clear, consistent Roblox moderation wording.</p><div class="home-actions"><button class="generate-button home-start" id="start-modforge" type="button"><span>Start ModLogs</span><span class="button-arrow">→</span></button><button class="home-create-account" id="create-account" data-view="account" type="button">Create account</button></div><div class="home-note"><span class="green-dot"></span> Fast to use · consistent wording · saved locally</div></div>
             <div class="home-guide"><div class="home-guide-heading"><span class="section-kicker">QUICK GUIDE</span><h2>How to use ModLogs</h2></div><div class="home-guide-grid"><div class="home-guide-step"><span>01</span><div><strong>Make a message</strong><p>Type the username, punishment, and reason in Generator.</p></div></div><div class="home-guide-step"><span>02</span><div><strong>Organize groups</strong><p>Signed-in users can add or rename groups in Account.</p></div></div><div class="home-guide-step"><span>03</span><div><strong>Change your name</strong><p>Update Display name in Account, then save it.</p></div></div></div></div>
           </section>
           <section class="view" id="generator-view">
@@ -55,7 +56,7 @@
           <footer class="footer"><span>MODLOGS v2.3</span><span>Rule-based templates · No API key needed</span><a href="#privacy">Privacy &amp; safety</a></footer>
           </section>
           <section class="history-view view" id="history-view" hidden>
-            <div class="history-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR WORKSPACE</div><h1>Message <em>history.</em></h1><p>Every moderation message you generate, organized by day.</p></div><button type="button" class="text-button history-clear" id="clear-history-page">Clear all history</button></div>
+            <div class="history-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR WORKSPACE</div><h1>Message <em>history.</em></h1><p>Every moderation message you generate, organized by day.</p></div><div class="history-clear-actions"><button type="button" class="text-button history-clear" id="clear-history-page">Clear all history</button><button type="button" class="text-button history-clear-shifts" id="clear-shift-history">Clear all shift history</button></div></div>
             <div class="history-toolbar"><div class="history-toolbar-fields"><div><span class="section-kicker">FILTER BY DAY</span><select id="history-day-filter"><option value="all">All days</option></select></div><div class="history-search"><label for="history-search-input" class="section-kicker">SEARCH USERNAME</label><input id="history-search-input" type="search" placeholder="e.g. user123" autocomplete="off" /></div></div><div class="history-toolbar-right"><span class="history-retention">Automatically deletes after 30 days</span><span class="history-total" id="history-total">0 messages</span></div></div>
             <div class="card shift-history-card"><div class="recent-heading"><div><span class="section-kicker">WORK TIME</span><h2>Shift time history</h2></div><span class="history-total" id="shift-history-total">0 shifts</span></div><div class="shift-history-list" id="shift-history-list"></div></div>
             <div class="history-groups" id="history-groups"></div>
@@ -70,7 +71,7 @@
             <div class="settings-grid account-preferences-grid"><div class="card settings-card account-groups-card"><span class="section-kicker">GROUPS</span><h2>Group names</h2><p class="settings-help">Each group keeps its own separate message history.</p><label for="group-name-input">Active group name</label><div class="inline-form"><input id="group-name-input" type="text" maxlength="40" /><button class="small-action" id="rename-group" type="button">Rename</button></div><label for="new-group-input">Add a new group</label><div class="inline-form"><input id="new-group-input" type="text" maxlength="40" placeholder="e.g. Springfield RP" /><button class="small-action" id="add-group" type="button">Add group</button></div><div class="group-list" id="group-list"></div></div><div class="card settings-card"><span class="section-kicker">PROFILE</span><h2>Personal details</h2><p class="settings-help">This name appears in the sidebar and profile badge.</p><label for="profile-name-input">Display name</label><input id="profile-name-input" type="text" maxlength="40" /><button class="generate-button settings-save" id="save-profile" type="button"><span>Save profile</span><span class="button-arrow">→</span></button><button class="small-action account-sign-out" id="auth-sign-out" type="button" hidden>Sign out</button></div></div>
           </section>
           <section class="signin-view view" id="signin-view" hidden>
-            <div class="history-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> SIGN IN</div><h1>Welcome <em>back.</em></h1><p>Sign in to manage your ModLogs account.</p></div></div>
+  <div class="history-page-heading signin-page-heading"><div><h1>Sign in</h1></div></div>
             <div class="card settings-card account-card signin-card"><span class="section-kicker">EMAIL ACCOUNT</span><h2>Sign in or create an account</h2><p class="settings-help">Use your email and password to continue or create a ModLogs account.</p><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" /><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" placeholder="Your password" /><div class="inline-form signin-actions"><button class="small-action" id="auth-sign-in" type="button">Sign in</button><button class="small-action" id="auth-sign-up" type="button">Create account</button></div><small class="auth-message" id="auth-message">Not signed in.</small><strong class="auth-user" id="auth-user" hidden></strong></div>
           </section>
         </div>
@@ -84,6 +85,6 @@
     <div class="account-modal-backdrop" id="privacy-modal" hidden><div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title" aria-describedby="privacy-copy"><div class="account-modal-icon privacy-icon">i</div><span class="section-kicker">PRIVACY &amp; SAFETY</span><h2 id="privacy-title">How your information is kept</h2><p id="privacy-copy">ModLogs keeps your generated messages, groups, profile name, preferences, and shift history in this browser so the app can remember your workspace. You can remove saved messages and reset local data from the app. If you use an account, your sign-in email is used only to provide account access. We do not use your moderation notes to create advertisements.</p><div class="account-modal-actions"><button class="small-action modal-secondary" id="close-privacy" type="button">Close</button></div></div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=2.3.0"></script>
+    <script src="script.js?v=2.3.4"></script>
   </body>
 </html>
