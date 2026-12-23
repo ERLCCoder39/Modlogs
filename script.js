@@ -1,0 +1,335 @@
+const promptInput = document.querySelector('#prompt');
+const generatedMessage = document.querySelector('#generated-message');
+const resultAction = document.querySelector('#result-action');
+const resultTime = document.querySelector('#result-time');
+const charCount = document.querySelector('#char-count');
+const historyList = document.querySelector('#history-list');
+const historyGroups = document.querySelector('#history-groups');
+const historyDayFilter = document.querySelector('#history-day-filter');
+const historyTotal = document.querySelector('#history-total');
+const toast = document.querySelector('#toast');
+const generatedCount = document.querySelector('#generated-count');
+const HISTORY_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+const groupSelect = document.querySelector('#group-select');
+const workspaceAvatar = document.querySelector('#workspace-avatar');
+const profileNameLabel = document.querySelector('#profile-name-label');
+const profileRoleLabel = document.querySelector('#profile-role-label');
+const userAvatar = document.querySelector('#user-avatar');
+const topAvatar = document.querySelector('#top-avatar');
+const themeToggle = document.querySelector('#theme-toggle');
+const DEV_PASSCODE = 'Dev-2.1';
+let activeView = 'generator';
+const debugEvents = [];
+
+const starterHistory = [
+  { prompt: 'warn 1 randomuser_123 RDM', action: 'WARNING', time: '2 min ago', createdAt: new Date(Date.now() - 2 * 60000).toISOString() },
+  { prompt: 'kick BuilderMan exploiting', action: 'KICK', time: '18 min ago', createdAt: new Date(Date.now() - 18 * 60000).toISOString() },
+  { prompt: 'ban PixelPilot harassment', action: 'BAN', time: 'Yesterday', createdAt: new Date(Date.now() - 86400000).toISOString() },
+];
+const savedState = JSON.parse(localStorage.getItem('modforge-state') || 'null');
+const legacyHistory = JSON.parse(localStorage.getItem('modforge-history') || 'null');
+const appState = savedState || { activeGroup: 'Northstar RP', groups: { 'Northstar RP': legacyHistory || starterHistory }, profile: { name: 'Jordan Davis', role: 'Administrator' } };
+appState.groups ||= { 'Northstar RP': starterHistory };
+appState.profile ||= { name: 'Jordan Davis', role: 'Administrator' };
+if (!Object.keys(appState.groups).length) appState.groups['Northstar RP'] = [];
+let activeGroup = appState.groups[appState.activeGroup] ? appState.activeGroup : Object.keys(appState.groups)[0];
+let history = appState.groups[activeGroup] || [];
+function saveState() { appState.activeGroup = activeGroup; appState.groups[activeGroup] = history; localStorage.setItem('modforge-state', JSON.stringify(appState)); }
+function profileInitials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'; }
+function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; profileRoleLabel.textContent = appState.profile.role; userAvatar.textContent = initials; topAvatar.textContent = initials; workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); }
+function renderGroupSelect() { groupSelect.innerHTML = ''; Object.keys(appState.groups).forEach((name) => groupSelect.add(new Option(name, name))); groupSelect.value = activeGroup; }
+function loadGroup(name) { saveState(); activeGroup = name; history = appState.groups[activeGroup] || []; history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` })); removeExpiredHistory(); saveState(); renderGroupSelect(); renderProfile(); renderHistory(); renderHistoryView(); renderGroupsList(); addDebugLog(`Switched to group ${name}`); }
+history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` }));
+function renderGroupsList() {
+  const groupList = document.querySelector('#group-list');
+  groupList.innerHTML = Object.entries(appState.groups).map(([name, entries]) => `<div class="group-row"><div><strong>${escapeHtml(name)}</strong><small>${entries.length} saved message${entries.length === 1 ? '' : 's'}</small></div><div>${name === activeGroup ? '<span class="active-group-label">Active</span>' : ''}<button type="button" class="delete-group-button" data-delete-group="${escapeHtml(name)}" ${Object.keys(appState.groups).length === 1 ? 'disabled' : ''}>Delete</button></div></div>`).join('');
+}
+function renderSettings() { document.querySelector('#profile-name-input').value = appState.profile.name; document.querySelector('#profile-role-input').value = appState.profile.role; document.querySelector('#group-name-input').value = activeGroup; renderGroupsList(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
+function addDebugLog(message) { debugEvents.unshift(`[${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}] ${message}`); if (debugEvents.length > 30) debugEvents.pop(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
+function renderDeveloperPanel() {
+  document.querySelector('#dev-active-group').textContent = activeGroup;
+  document.querySelector('#dev-history-count').textContent = history.length;
+  document.querySelector('#dev-theme').textContent = document.documentElement.dataset.theme === 'light' ? 'Light' : 'Dark';
+  document.querySelector('#dev-view').textContent = activeView;
+  const parsed = parsePrompt(promptInput.value);
+  document.querySelector('#dev-parser-output').textContent = `Input: ${promptInput.value || '(empty)'}\nPlayer: ${parsed.player}\nAction: ${parsed.action === 'warn' ? `warning ${parsed.level}` : parsed.action}\nReason: ${parsed.reason}\nOutput: ${createMessage(parsed)}`;
+  document.querySelector('#dev-group-stats').innerHTML = Object.entries(appState.groups).map(([name, entries]) => `<div class="dev-stat-row"><span>${escapeHtml(name)}</span><strong>${entries.length}</strong></div>`).join('');
+  const storageLines = Object.keys(localStorage).map((key) => `${key} · ${String(localStorage.getItem(key)).length} characters`);
+  document.querySelector('#dev-storage-output').textContent = storageLines.length ? storageLines.join('\n') : 'No local storage entries.';
+  document.querySelector('#dev-log').textContent = debugEvents.length ? debugEvents.join('\n') : 'No events yet.';
+}
+function unlockDeveloperPanel() {
+  const input = document.querySelector('#dev-passcode');
+  const message = document.querySelector('#dev-message');
+  const panel = document.querySelector('#developer-panel');
+  const button = document.querySelector('#unlock-dev');
+  if (input.value !== DEV_PASSCODE) {
+    message.textContent = 'Incorrect passcode.';
+    message.className = 'dev-message error';
+    input.select();
+    return;
+  }
+  if (panel.hidden) {
+    panel.hidden = false;
+    button.textContent = 'Lock';
+    message.textContent = 'Developer access granted.';
+    message.className = 'dev-message success';
+    input.value = '';
+    renderDeveloperPanel();
+    addDebugLog('Developer panel unlocked');
+    showToast('Developer panel unlocked');
+  } else {
+    panel.hidden = true;
+    button.textContent = 'Unlock';
+    message.textContent = 'Developer panel locked.';
+    message.className = 'dev-message success';
+    input.value = '';
+    addDebugLog('Developer panel locked');
+    showToast('Developer panel locked');
+  }
+}
+function saveProfile() { const name = document.querySelector('#profile-name-input').value.trim() || 'Moderator'; const role = document.querySelector('#profile-role-input').value.trim() || 'Administrator'; appState.profile = { name, role }; saveState(); renderProfile(); renderSettings(); addDebugLog('Saved profile settings'); showToast('Profile saved'); }
+function renameGroup() {
+  const newName = document.querySelector('#group-name-input').value.trim();
+  if (!newName) { showToast('Enter a group name first'); return; }
+  if (newName === activeGroup) { showToast('Group name is unchanged'); return; }
+  if (appState.groups[newName]) { showToast('That group already exists'); return; }
+  appState.groups[newName] = appState.groups[activeGroup];
+  delete appState.groups[activeGroup];
+  activeGroup = newName;
+  saveState();
+  renderGroupSelect(); renderProfile(); renderSettings(); addDebugLog(`Renamed group to ${newName}`); showToast('Group renamed');
+}
+function addGroup() {
+  const input = document.querySelector('#new-group-input');
+  const name = input.value.trim();
+  if (!name) { showToast('Enter a group name first'); return; }
+  if (appState.groups[name]) { showToast('That group already exists'); return; }
+  appState.groups[name] = [];
+  activeGroup = name;
+  history = [];
+  saveState();
+  input.value = '';
+  renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Added group ${name}`); showToast(`${name} added`);
+}
+function exportData() {
+  const payload = { app: 'ModForge', version: '1.1', exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `modforge-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(link.href); addDebugLog('Exported workspace backup'); showToast('Backup exported');
+}
+function importData(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+      const groups = Object.fromEntries(Object.entries(imported.groups || {}).filter(([name, entries]) => typeof name === 'string' && Array.isArray(entries)));
+      if (!Object.keys(groups).length) throw new Error('No groups found');
+      if (!window.confirm('Import this backup and replace the current groups and history?')) return;
+      appState.groups = groups; appState.profile = imported.profile || appState.profile; activeGroup = groups[imported.activeGroup] ? imported.activeGroup : Object.keys(groups)[0]; history = appState.groups[activeGroup] || [];
+      saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog('Imported workspace backup'); showToast('Backup imported');
+    } catch { showToast('That backup file is not valid.'); }
+  };
+  reader.readAsText(file);
+}
+function resetDemoData() {
+  if (!window.confirm('Reset all groups, history, and profile data to the demo state?')) return;
+  appState.groups = { 'Northstar RP': starterHistory.map((item) => ({ ...item })) }; appState.profile = { name: 'Jordan Davis', role: 'Administrator' }; activeGroup = 'Northstar RP'; history = appState.groups[activeGroup]; saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog('Reset demo data'); showToast('Demo data reset');
+}
+
+function removeExpiredHistory() {
+  const cutoff = Date.now() - HISTORY_MAX_AGE;
+  const activeHistory = history.filter((item) => {
+    const timestamp = new Date(item.createdAt).getTime();
+    return Number.isNaN(timestamp) || timestamp >= cutoff;
+  });
+  if (activeHistory.length !== history.length) {
+    history = activeHistory;
+    saveState();
+  }
+}
+removeExpiredHistory();
+
+const reasonMap = { rdm:'RDM (Random Deathmatch)', 'random deathmatch':'RDM (Random Deathmatch)', exploiting:'exploiting', exploit:'exploiting', harassment:'harassment', spam:'spam', trolling:'trolling', 'fail rp':'FailRP', failrp:'FailRP', disrespect:'disrespectful behavior', 'safe chat':'using inappropriate language' };
+
+function parsePrompt(raw) {
+  const text = raw.trim().replace(/\s+/g, ' ');
+  const actionMatch = text.match(/\b(w([1-3])|warn(?:ing)?|kick(?:ed)?|ban(?:ned)?|mute|unmute|remind)\b/i);
+  let action = 'warn';
+  let level = 1;
+  let player = '';
+  let reasonInput = '';
+
+  if (actionMatch) {
+    const token = actionMatch[1].toLowerCase();
+    action = token.startsWith('w') ? 'warn' : token.replace(/ned$|ed$/g, '');
+    if (token.startsWith('w') && token.length > 1) level = Number(token.slice(1));
+    const before = text.slice(0, actionMatch.index).trim();
+    const after = text.slice(actionMatch.index + actionMatch[0].length).trim();
+
+    if (before) {
+      player = before;
+      reasonInput = after;
+      if (action === 'warn') {
+        const levelPrefix = reasonInput.match(/^([1-3])(?:\s+|$)/);
+        if (levelPrefix) {
+          level = Number(levelPrefix[1]);
+          reasonInput = reasonInput.slice(levelPrefix[0].length).trim();
+        }
+      }
+    } else {
+      const oldFormat = after.match(/^(?:([1-3])\s+)?([^\s]+)(?:\s+(.+))?$/);
+      if (oldFormat) {
+        if (oldFormat[1]) level = Number(oldFormat[1]);
+        player = oldFormat[2];
+        reasonInput = oldFormat[3] || '';
+      }
+    }
+  } else {
+    const parts = text.split(' ');
+    player = parts.shift() || 'the player';
+    reasonInput = parts.join(' ');
+  }
+
+  const lowerReason = reasonInput.toLowerCase();
+  const reasonKey = lowerReason.includes('random deathmatch') ? 'random deathmatch' : Object.keys(reasonMap).find((key) => lowerReason.includes(key));
+  const reason = reasonKey ? reasonMap[reasonKey] : (reasonInput || 'a rule violation');
+  return { raw:text, action, player:player || 'the player', reason, level };
+}
+
+function createMessage(details) {
+  const name = details.player.charAt(0).toUpperCase() + details.player.slice(1);
+  const reasonText = details.reason;
+  switch (details.action) {
+    case 'kick': return `${name}, you are being kicked for ${reasonText}. Do not return within 30 minutes or you may be banned.`;
+    case 'ban': return `${name}, you are being banned for ${reasonText}. Do not attempt to evade this ban with an alternate account.`;
+    case 'mute': return `${name}, you are being muted for ${reasonText}. You may speak again when the moderation period ends. Please keep chat respectful.`;
+    case 'unmute': return `${name}, your mute has been removed. Please keep chat respectful and follow the server rules going forward.`;
+    case 'remind': return `${name}, this is a reminder to follow the server rules regarding ${reasonText}. Thank you for helping keep the server fair.`;
+    default: return `${name}, you are being given warning ${details.level} for ${reasonText}. Please correct this behavior before continuing. Further violations may result in additional moderation action.`;
+  }
+}
+
+function actionLabel(details) { const label = details.action === 'warn' ? 'WARNING' : details.action.toUpperCase(); return details.action === 'warn' ? `${label} · LEVEL ${details.level}` : label; }
+function saveHistory(details) {
+  removeExpiredHistory();
+  const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, prompt: details.raw, action: details.action === 'warn' ? 'WARNING' : details.action.toUpperCase(), time: 'Just now', createdAt: new Date().toISOString(), message: createMessage(details) };
+  history = [item, ...history.filter((entry) => entry.prompt !== details.raw)].slice(0, 500);
+  saveState();
+  renderHistory();
+  renderHistoryView();
+}
+function iconForAction(action) { return action === 'BAN' ? '⊘' : action === 'KICK' ? '↗' : action === 'MUTE' ? '◌' : '✓'; }
+function renderHistory() {
+  if (!history.length) { historyList.innerHTML = '<div class="empty-history">No recent messages yet.</div>'; return; }
+  historyList.innerHTML = history.slice(0, 4).map((item) => `<div class="history-item"><span class="history-icon">${iconForAction(item.action)}</span><div class="history-copy"><strong>${escapeHtml(item.prompt)}</strong><small>${item.action} · Local template</small></div><span class="history-time">${item.time}</span></div>`).join('');
+}
+function dayKey(value) { const date = new Date(value); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+function dayLabel(key) {
+  const today = dayKey(new Date());
+  const yesterday = dayKey(new Date(Date.now() - 86400000));
+  if (key === today) return 'Today';
+  if (key === yesterday) return 'Yesterday';
+  return new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(`${key}T12:00:00`));
+}
+function renderHistoryView() {
+  const keys = [...new Set(history.map((item) => dayKey(item.createdAt)))];
+  const selected = historyDayFilter.value || 'all';
+  const currentOptions = [...historyDayFilter.options].map((option) => option.value);
+  keys.forEach((key) => { if (!currentOptions.includes(key)) historyDayFilter.add(new Option(dayLabel(key), key)); });
+  [...historyDayFilter.options].forEach((option) => { if (option.value !== 'all' && !keys.includes(option.value)) option.remove(); });
+  historyDayFilter.value = keys.includes(selected) || selected === 'all' ? selected : 'all';
+
+  const entries = history.filter((item) => historyDayFilter.value === 'all' || dayKey(item.createdAt) === historyDayFilter.value);
+  historyTotal.textContent = `${entries.length} message${entries.length === 1 ? '' : 's'}`;
+  if (!entries.length) { historyGroups.innerHTML = '<div class="card empty-history-page">No messages saved for this day yet.</div>'; return; }
+  const groups = entries.reduce((result, item) => { const key = dayKey(item.createdAt); (result[key] ||= []).push(item); return result; }, {});
+  historyGroups.innerHTML = Object.entries(groups).map(([key, items]) => `<section class="history-group"><div class="history-group-heading"><div><span class="section-kicker">${dayLabel(key).toUpperCase()}</span><h2>${items.length} message${items.length === 1 ? '' : 's'}</h2></div><span class="history-date">${key}</span></div>${items.map((item) => `<article class="history-full-item"><div class="history-full-top"><div><span class="history-icon">${iconForAction(item.action)}</span><strong>${escapeHtml(item.prompt)}</strong></div><div class="history-item-actions"><span class="history-action">${escapeHtml(item.action)}</span><button type="button" class="delete-history-button" data-delete-history="${item.id}" aria-label="Delete ${escapeHtml(item.prompt)}">Delete</button></div></div><p>${escapeHtml(item.message || createMessage(parsePrompt(item.prompt)))}</p><small>${new Date(item.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small></article>`).join('')}</section>`).join('');
+}
+function escapeHtml(value) { return value.replace(/[&<>'"]/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#039;', '"':'&quot;' }[char])); }
+function generate() {
+  const raw = promptInput.value.trim();
+  if (!raw) { promptInput.focus(); showToast('Add a moderation note first.'); return; }
+
+  const details = parsePrompt(raw);
+  generatedMessage.textContent = createMessage(details);
+  resultAction.textContent = actionLabel(details);
+  resultTime.textContent = 'JUST NOW';
+  generatedCount.textContent = Number(generatedCount.textContent) + 1;
+  saveHistory(details);
+  addDebugLog(`Generated ${details.action} for ${details.player}`);
+  showToast('Message generated');
+}
+function showToast(message) { toast.textContent = message; toast.classList.add('show'); window.clearTimeout(showToast.timeout); showToast.timeout = window.setTimeout(() => toast.classList.remove('show'), 2200); }
+
+promptInput.addEventListener('input', () => { charCount.textContent = `${promptInput.value.length} / 500`; if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); });
+promptInput.addEventListener('keydown', (event) => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') generate(); });
+document.querySelector('#generate').addEventListener('click', generate);
+document.querySelectorAll('[data-prompt]').forEach((button) => button.addEventListener('click', () => { promptInput.value = button.dataset.prompt; promptInput.dispatchEvent(new Event('input')); promptInput.focus(); }));
+document.querySelector('#copy-button').addEventListener('click', async () => { try { await navigator.clipboard.writeText(generatedMessage.textContent); showToast('Message copied to clipboard'); } catch { showToast('Select and copy the message manually'); } });
+function clearHistory() { history = []; saveState(); renderHistory(); renderHistoryView(); addDebugLog(`Cleared history for ${activeGroup}`); showToast('History cleared'); }
+document.querySelector('#clear-history').addEventListener('click', clearHistory);
+document.querySelector('#clear-history-page').addEventListener('click', clearHistory);
+historyDayFilter.addEventListener('change', renderHistoryView);
+groupSelect.addEventListener('change', () => { loadGroup(groupSelect.value); showToast(`${activeGroup} selected`); });
+document.querySelector('#save-profile').addEventListener('click', saveProfile);
+document.querySelector('#rename-group').addEventListener('click', renameGroup);
+document.querySelector('#add-group').addEventListener('click', addGroup);
+document.querySelector('#new-group-input').addEventListener('keydown', (event) => { if (event.key === 'Enter') addGroup(); });
+document.querySelector('#unlock-dev').addEventListener('click', unlockDeveloperPanel);
+document.querySelector('#dev-passcode').addEventListener('keydown', (event) => { if (event.key === 'Enter') unlockDeveloperPanel(); });
+document.querySelector('#export-data').addEventListener('click', exportData);
+document.querySelector('#import-data').addEventListener('click', () => document.querySelector('#import-file').click());
+document.querySelector('#import-file').addEventListener('change', (event) => { importData(event.target.files[0]); event.target.value = ''; });
+document.querySelector('#reset-demo').addEventListener('click', resetDemoData);
+document.querySelector('#profile-link').addEventListener('click', () => { switchView('settings'); window.history.replaceState(null, '', '#settings'); });
+document.querySelector('#profile-link').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
+document.querySelector('#top-avatar').addEventListener('click', () => { switchView('settings'); window.history.replaceState(null, '', '#settings'); });
+document.querySelector('#top-avatar').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
+document.querySelector('#notifications-button').addEventListener('click', () => showToast('No new notifications'));
+function applyTheme(theme) { document.documentElement.dataset.theme = theme; themeToggle.querySelector('.theme-symbol').textContent = theme === 'light' ? '☾' : '☼'; themeToggle.querySelector('.theme-label').textContent = theme === 'light' ? 'Dark' : 'Light'; themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false'); themeToggle.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'); }
+themeToggle.addEventListener('click', () => { const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('modforge-theme', nextTheme); applyTheme(nextTheme); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); addDebugLog(`Theme changed to ${nextTheme}`); showToast(`${nextTheme === 'light' ? 'Light' : 'Dark'} mode enabled`); });
+document.querySelector('#workspace-button').addEventListener('click', (event) => { if (event.target.closest('#group-select')) return; switchView('settings'); window.history.replaceState(null, '', '#settings'); });
+document.querySelector('#workspace-button').addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('#group-select')) { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
+document.querySelector('#start-modforge').addEventListener('click', () => { saveState(); localStorage.setItem('modforge-onboarded', 'true'); switchView('generator'); window.history.replaceState(null, '', '#generator'); addDebugLog('Started ModForge'); showToast('Welcome to ModForge'); });
+document.querySelector('#group-list').addEventListener('click', (event) => {
+  const deleteButton = event.target.closest('[data-delete-group]');
+  if (!deleteButton || deleteButton.disabled) return;
+  const name = deleteButton.dataset.deleteGroup;
+  if (!window.confirm(`Delete ${name} and its history?`)) return;
+  delete appState.groups[name];
+  if (activeGroup === name) { activeGroup = Object.keys(appState.groups)[0]; history = appState.groups[activeGroup] || []; }
+  saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Deleted group ${name}`); showToast(`${name} deleted`);
+});
+historyGroups.addEventListener('click', (event) => {
+  const deleteButton = event.target.closest('[data-delete-history]');
+  if (!deleteButton) return;
+  history = history.filter((item) => item.id !== deleteButton.dataset.deleteHistory);
+  saveState();
+  renderHistory();
+  renderHistoryView();
+  showToast('Message deleted');
+});
+document.querySelector('#dismiss-tip').addEventListener('click', (event) => { event.currentTarget.closest('.tips-card').style.display = 'none'; });
+function switchView(view) {
+  const currentView = ['home', 'generator', 'history', 'settings'].includes(view) ? view : 'generator';
+  activeView = currentView;
+  document.querySelector('#home-view').hidden = currentView !== 'home';
+  document.querySelector('#generator-view').hidden = currentView !== 'generator';
+  document.querySelector('#history-view').hidden = currentView !== 'history';
+  document.querySelector('#settings-view').hidden = currentView !== 'settings';
+  document.querySelectorAll('[data-view]').forEach((item) => item.classList.toggle('active', item.dataset.view === currentView));
+  if (currentView === 'history') renderHistoryView();
+  if (currentView === 'settings') renderSettings();
+}
+document.querySelectorAll('[data-view]').forEach((item) => item.addEventListener('click', (event) => { event.preventDefault(); switchView(item.dataset.view); window.history.replaceState(null, '', `#${item.dataset.view}`); }));
+charCount.textContent = `${promptInput.value.length} / 500`;
+renderGroupSelect();
+renderProfile();
+renderHistory();
+const savedView = window.location.hash.slice(1);
+const hasExistingWorkspace = Boolean(savedState || legacyHistory);
+const isFirstVisit = !hasExistingWorkspace && localStorage.getItem('modforge-onboarded') !== 'true';
+const initialView = isFirstVisit && !['history', 'settings'].includes(savedView) ? 'home' : (['generator', 'history', 'settings', 'home'].includes(savedView) ? savedView : 'generator');
+applyTheme(localStorage.getItem('modforge-theme') || 'dark');
+switchView(initialView);

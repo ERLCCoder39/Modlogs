@@ -1,0 +1,36 @@
+# ModForge
+
+A standalone Roblox moderator-message generator that uses predictable templates instead of AI or an API key.
+
+## Run it
+
+Open `index.html` directly in a browser, or serve this folder with any static server.
+
+## Input format
+
+Type the username, punishment, and reason in one line:
+
+```text
+user123 w1 fail rp
+user123 kick fail rp
+user123 ban fail rp
+```
+
+Supported punishment words include `w1`, `w2`, `w3`, `warn`, `warning`, `kick`, `ban`, `mute`, `unmute`, and `remind`. The reason is everything after the punishment. Common reasons such as `fail rp`, `rdm`, `exploiting`, `harassment`, `spam`, and `trolling` are formatted automatically.
+
+The app also understands the older format `warn 1 randomuser_123 RDM`.
+
+## History
+
+Generated messages are saved in the browser and kept in the History tab in the sidebar. The History tab keeps up to 500 entries, groups them by day, includes a day filter, and has a Delete button for each message. Entries older than 30 days are automatically removed when the app opens or a new message is generated. Clearing history removes the saved entries from this browser.
+
+Use the workspace selector in the sidebar to switch groups. Settings lets you add groups, rename the active group, and change the profile display name and role. Each group stores a separate history.
+
+New visitors see a Home screen with a **Start ModForge** button. No login is required. The workspace card opens Settings when clicked, while the dropdown inside it switches groups directly.
+
+Returning to Home or clicking **Start ModForge** again never clears history; group history remains stored in the browser.
+
+Settings also includes a local Developer Access panel. Use the passcode `Dev-2.1` to view diagnostics, parser preview, group statistics, local-storage details, a debug log, and the current app view. You can also export/import a workspace backup or reset the demo data. This is a convenience lock for the local app, not production security.
+
+The top-left workspace breadcrumb has been removed. Use the sun/moon button in the top bar to switch between dark and light mode; the preference is saved in this browser.
+
