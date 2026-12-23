@@ -1,4 +1,4 @@
-# ModForge
+# ModLogs
 
 A standalone Roblox moderator-message generator that uses predictable templates instead of AI or an API key.
 
@@ -26,11 +26,13 @@ Generated messages are saved in the browser and kept in the History tab in the s
 
 Use the workspace selector in the sidebar to switch groups. Settings lets you add groups, rename the active group, and change the profile display name and role. Each group stores a separate history.
 
-New visitors see a Home screen with a **Start ModForge** button. No login is required. The workspace card opens Settings when clicked, while the dropdown inside it switches groups directly.
+New visitors see a Home screen with a **Start ModLogs** button. No login is required. The workspace card opens Settings when clicked, while the dropdown inside it switches groups directly.
 
-Returning to Home or clicking **Start ModForge** again never clears history; group history remains stored in the browser.
+Returning to Home or clicking **Start ModLogs** again never clears history; group history remains stored in the browser.
 
 Settings also includes a local Developer Access panel. Use the passcode `Dev-2.1` to view diagnostics, parser preview, group statistics, local-storage details, a debug log, and the current app view. You can also export/import a workspace backup or reset the demo data. This is a convenience lock for the local app, not production security.
 
 The top-left workspace breadcrumb has been removed. Use the sun/moon button in the top bar to switch between dark and light mode; the preference is saved in this browser.
+
+The top bar also includes a shift timer. Start a shift to count active time up to two hours, use Start break and Stop break to pause and resume the timer, and use Stop shift to finish. The current shift is saved in this browser so it can continue after a refresh.
 

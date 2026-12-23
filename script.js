@@ -18,8 +18,23 @@ const userAvatar = document.querySelector('#user-avatar');
 const topAvatar = document.querySelector('#top-avatar');
 const themeToggle = document.querySelector('#theme-toggle');
 const DEV_PASSCODE = 'Dev-2.1';
+const SHIFT_LIMIT_MS = 2 * 60 * 60 * 1000;
+const shiftLabel = document.querySelector('#shift-label');
+const shiftTime = document.querySelector('#shift-time');
+const startShiftButton = document.querySelector('#start-shift');
+const startBreakButton = document.querySelector('#start-break');
+const stopBreakButton = document.querySelector('#stop-break');
+const stopShiftButton = document.querySelector('#stop-shift');
 let activeView = 'generator';
 const debugEvents = [];
+
+let shiftState;
+try {
+  shiftState = JSON.parse(localStorage.getItem('modlogs-shift') || 'null') || { status: 'idle', activeMs: 0 };
+} catch {
+  shiftState = { status: 'idle', activeMs: 0 };
+}
+let shiftTimer;
 
 const starterHistory = [
   { prompt: 'warn 1 randomuser_123 RDM', action: 'WARNING', time: '2 min ago', createdAt: new Date(Date.now() - 2 * 60000).toISOString() },
@@ -88,6 +103,77 @@ function unlockDeveloperPanel() {
     showToast('Developer panel locked');
   }
 }
+function saveShiftState() { localStorage.setItem('modlogs-shift', JSON.stringify(shiftState)); }
+function formatShiftTime(milliseconds) {
+  const totalSeconds = Math.floor(milliseconds / 1000);
+  const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+  const seconds = String(totalSeconds % 60).padStart(2, '0');
+  return `${hours}:${minutes}:${seconds}`;
+}
+function getShiftActiveMs() {
+  const runningMs = shiftState.status === 'working' && shiftState.lastResumedAt ? Date.now() - shiftState.lastResumedAt : 0;
+  return Math.min(SHIFT_LIMIT_MS, (shiftState.activeMs || 0) + runningMs);
+}
+function renderShiftTracker() {
+  const activeMs = getShiftActiveMs();
+  shiftTime.textContent = `${formatShiftTime(activeMs)} / 02:00:00`;
+  shiftLabel.textContent = shiftState.status === 'working' ? 'Shift active' : shiftState.status === 'break' ? 'On break' : shiftState.status === 'finished' ? 'Shift complete' : 'Ready to start';
+  startShiftButton.hidden = !['idle', 'finished'].includes(shiftState.status);
+  startBreakButton.hidden = shiftState.status !== 'working';
+  stopBreakButton.hidden = shiftState.status !== 'break';
+  stopShiftButton.hidden = !['working', 'break'].includes(shiftState.status);
+}
+function updateShiftTimer() {
+  if (shiftState.status === 'working' && getShiftActiveMs() >= SHIFT_LIMIT_MS) {
+    shiftState.activeMs = SHIFT_LIMIT_MS;
+    shiftState.status = 'finished';
+    shiftState.lastResumedAt = null;
+    saveShiftState();
+    renderShiftTracker();
+    addDebugLog('Shift reached the 2-hour limit');
+    showToast('Shift reached the 2-hour limit');
+    return;
+  }
+  renderShiftTracker();
+}
+function startShift() {
+  const now = Date.now();
+  shiftState = { status: 'working', activeMs: 0, startedAt: now, lastResumedAt: now };
+  saveShiftState();
+  renderShiftTracker();
+  addDebugLog('Started shift');
+  showToast('Shift started');
+}
+function startBreak() {
+  if (shiftState.status !== 'working') return;
+  shiftState.activeMs = getShiftActiveMs();
+  shiftState.status = 'break';
+  shiftState.lastResumedAt = null;
+  saveShiftState();
+  renderShiftTracker();
+  addDebugLog('Started break');
+  showToast('Break started');
+}
+function stopBreak() {
+  if (shiftState.status !== 'break') return;
+  shiftState.status = 'working';
+  shiftState.lastResumedAt = Date.now();
+  saveShiftState();
+  renderShiftTracker();
+  addDebugLog('Stopped break');
+  showToast('Break ended');
+}
+function stopShift() {
+  if (!['working', 'break'].includes(shiftState.status)) return;
+  shiftState.activeMs = getShiftActiveMs();
+  shiftState.status = 'finished';
+  shiftState.lastResumedAt = null;
+  saveShiftState();
+  renderShiftTracker();
+  addDebugLog(`Stopped shift at ${formatShiftTime(shiftState.activeMs)}`);
+  showToast(`Shift stopped at ${formatShiftTime(shiftState.activeMs)}`);
+}
 function saveProfile() { const name = document.querySelector('#profile-name-input').value.trim() || 'Moderator'; const role = document.querySelector('#profile-role-input').value.trim() || 'Administrator'; appState.profile = { name, role }; saveState(); renderProfile(); renderSettings(); addDebugLog('Saved profile settings'); showToast('Profile saved'); }
 function renameGroup() {
   const newName = document.querySelector('#group-name-input').value.trim();
@@ -113,9 +199,9 @@ function addGroup() {
   renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Added group ${name}`); showToast(`${name} added`);
 }
 function exportData() {
-  const payload = { app: 'ModForge', version: '1.1', exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups };
+  const payload = { app: 'ModLogs', version: '1.1', exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `modforge-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(link.href); addDebugLog('Exported workspace backup'); showToast('Backup exported');
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `modlogs-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(link.href); addDebugLog('Exported workspace backup'); showToast('Backup exported');
 }
 function importData(file) {
   if (!file) return;
@@ -287,11 +373,15 @@ document.querySelector('#profile-link').addEventListener('keydown', (event) => {
 document.querySelector('#top-avatar').addEventListener('click', () => { switchView('settings'); window.history.replaceState(null, '', '#settings'); });
 document.querySelector('#top-avatar').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
 document.querySelector('#notifications-button').addEventListener('click', () => showToast('No new notifications'));
+startShiftButton.addEventListener('click', startShift);
+startBreakButton.addEventListener('click', startBreak);
+stopBreakButton.addEventListener('click', stopBreak);
+stopShiftButton.addEventListener('click', stopShift);
 function applyTheme(theme) { document.documentElement.dataset.theme = theme; themeToggle.querySelector('.theme-symbol').textContent = theme === 'light' ? '☾' : '☼'; themeToggle.querySelector('.theme-label').textContent = theme === 'light' ? 'Dark' : 'Light'; themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false'); themeToggle.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'); }
 themeToggle.addEventListener('click', () => { const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('modforge-theme', nextTheme); applyTheme(nextTheme); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); addDebugLog(`Theme changed to ${nextTheme}`); showToast(`${nextTheme === 'light' ? 'Light' : 'Dark'} mode enabled`); });
 document.querySelector('#workspace-button').addEventListener('click', (event) => { if (event.target.closest('#group-select')) return; switchView('settings'); window.history.replaceState(null, '', '#settings'); });
 document.querySelector('#workspace-button').addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('#group-select')) { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
-document.querySelector('#start-modforge').addEventListener('click', () => { saveState(); localStorage.setItem('modforge-onboarded', 'true'); switchView('generator'); window.history.replaceState(null, '', '#generator'); addDebugLog('Started ModForge'); showToast('Welcome to ModForge'); });
+document.querySelector('#start-modforge').addEventListener('click', () => { saveState(); localStorage.setItem('modforge-onboarded', 'true'); switchView('generator'); window.history.replaceState(null, '', '#generator'); addDebugLog('Started ModLogs'); showToast('Welcome to ModLogs'); });
 document.querySelector('#group-list').addEventListener('click', (event) => {
   const deleteButton = event.target.closest('[data-delete-group]');
   if (!deleteButton || deleteButton.disabled) return;
@@ -333,3 +423,5 @@ const isFirstVisit = !hasExistingWorkspace && localStorage.getItem('modforge-onb
 const initialView = isFirstVisit && !['history', 'settings'].includes(savedView) ? 'home' : (['generator', 'history', 'settings', 'home'].includes(savedView) ? savedView : 'generator');
 applyTheme(localStorage.getItem('modforge-theme') || 'dark');
 switchView(initialView);
+renderShiftTracker();
+shiftTimer = window.setInterval(updateShiftTimer, 1000);
