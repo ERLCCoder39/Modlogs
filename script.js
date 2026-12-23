@@ -61,7 +61,12 @@ function rememberAccountEmail(email) {
   const emails = knownAccountEmails();
   if (!emails.includes(email)) localStorage.setItem('modlogs-account-emails', JSON.stringify([...emails, email]));
 }
-function showAccountExistsModal() { accountExistsModal.hidden = false; accountModalClose.focus(); }
+function hideCreateAccountButtons() {
+  authSignUpButton.hidden = true;
+  const homeCreateAccount = document.querySelector('#create-account');
+  if (homeCreateAccount) homeCreateAccount.hidden = true;
+}
+function showAccountExistsModal() { hideCreateAccountButtons(); accountExistsModal.hidden = false; accountModalClose.focus(); }
 function hideAccountExistsModal() { accountExistsModal.hidden = true; }
 function isExistingAccountError(error) {
   const text = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
