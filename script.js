@@ -243,7 +243,7 @@ const reasonMap = { rdm:'RDM (Random Deathmatch)', 'random deathmatch':'RDM (Ran
 
 function parsePrompt(raw) {
   const text = raw.trim().replace(/\s+/g, ' ');
-  const actionMatch = text.match(/\b(w([1-3])|warn(?:ing)?|kick(?:ed)?|ban(?:ned)?|mute|unmute|remind)\b/i);
+  const actionMatch = text.match(/\b(verbal\s+warning|vw|w([1-3])|warn(?:ing)?|kick(?:ed)?|ban(?:ned)?|mute|unmute|remind)\b/i);
   let action = 'warn';
   let level = 1;
   let player = '';
@@ -251,7 +251,7 @@ function parsePrompt(raw) {
 
   if (actionMatch) {
     const token = actionMatch[1].toLowerCase();
-    action = token.startsWith('w') ? 'warn' : token.replace(/ned$|ed$/g, '');
+    action = token === 'vw' || token === 'verbal warning' ? 'verbal' : token.startsWith('w') ? 'warn' : token.replace(/ned$|ed$/g, '');
     if (token.startsWith('w') && token.length > 1) level = Number(token.slice(1));
     const before = text.slice(0, actionMatch.index).trim();
     const after = text.slice(actionMatch.index + actionMatch[0].length).trim();
@@ -290,6 +290,7 @@ function createMessage(details) {
   const name = details.player.charAt(0).toUpperCase() + details.player.slice(1);
   const reasonText = details.reason;
   switch (details.action) {
+    case 'verbal': return `${name}, this is a verbal warning for ${reasonText}. Please correct this behavior before continuing. Further violations may result in a formal warning or further moderation action.`;
     case 'kick': return `${name}, you are being kicked for ${reasonText}. Do not return within 30 minutes or you may be banned.`;
     case 'ban': return `${name}, you are being banned for ${reasonText}. Do not attempt to evade this ban with an alternate account.`;
     case 'mute': return `${name}, you are being muted for ${reasonText}. You may speak again when the moderation period ends. Please keep chat respectful.`;
@@ -299,16 +300,16 @@ function createMessage(details) {
   }
 }
 
-function actionLabel(details) { const label = details.action === 'warn' ? 'WARNING' : details.action.toUpperCase(); return details.action === 'warn' ? `${label} · LEVEL ${details.level}` : label; }
+function actionLabel(details) { if (details.action === 'warn') return `WARNING · LEVEL ${details.level}`; if (details.action === 'verbal') return 'VERBAL WARNING'; return details.action.toUpperCase(); }
 function saveHistory(details) {
   removeExpiredHistory();
-  const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, prompt: details.raw, action: details.action === 'warn' ? 'WARNING' : details.action.toUpperCase(), time: 'Just now', createdAt: new Date().toISOString(), message: createMessage(details) };
+  const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, prompt: details.raw, action: details.action === 'warn' ? 'WARNING' : details.action === 'verbal' ? 'VERBAL WARNING' : details.action.toUpperCase(), time: 'Just now', createdAt: new Date().toISOString(), message: createMessage(details) };
   history = [item, ...history.filter((entry) => entry.prompt !== details.raw)].slice(0, 500);
   saveState();
   renderHistory();
   renderHistoryView();
 }
-function iconForAction(action) { return action === 'BAN' ? '⊘' : action === 'KICK' ? '↗' : action === 'MUTE' ? '◌' : '✓'; }
+function iconForAction(action) { return action === 'BAN' ? '⊘' : action === 'KICK' ? '↗' : action === 'MUTE' ? '◌' : action === 'WARNING' || action === 'VERBAL WARNING' ? '!' : '✓'; }
 function renderHistory() {
   renderTodayStats();
   if (!history.length) { historyList.innerHTML = '<div class="empty-history">No recent messages yet.</div>'; return; }
@@ -325,7 +326,7 @@ function dayLabel(key) {
 function renderTodayStats() {
   const today = dayKey(new Date());
   const todayEntries = history.filter((item) => dayKey(item.createdAt) === today);
-  todayWarnings.textContent = todayEntries.filter((item) => item.action === 'WARNING').length;
+  todayWarnings.textContent = todayEntries.filter((item) => item.action === 'WARNING' || item.action === 'VERBAL WARNING').length;
   todayKicks.textContent = todayEntries.filter((item) => item.action === 'KICK').length;
   todayBans.textContent = todayEntries.filter((item) => item.action === 'BAN').length;
 }
