@@ -49,7 +49,10 @@ const authSignOutButton = document.querySelector('#auth-sign-out');
 const authMessage = document.querySelector('#auth-message');
 const authUser = document.querySelector('#auth-user');
 const signinNavItem = document.querySelector('[data-view="signin"]');
+const accountNavItem = document.querySelector('[data-view="account"]');
 const accountCardTitle = document.querySelector('.account-card h2');
+accountNavItem.hidden = true;
+groupSelect.disabled = true;
 const authResetButton = document.createElement('button');
 authResetButton.type = 'button';
 authResetButton.id = 'auth-reset';
@@ -67,6 +70,7 @@ const firstStartModal = document.querySelector('#first-start-modal');
 const firstStartSettings = document.querySelector('#first-start-settings');
 const firstStartClose = document.querySelector('#first-start-close');
 let supabaseClient = null;
+let isAuthenticated = false;
 
 function knownAccountEmails() {
   try {
@@ -104,18 +108,37 @@ function isEmailRateLimitError(error) {
 }
 
 function updateAuthUI(session) {
+  isAuthenticated = Boolean(session);
+  document.documentElement.dataset.authenticated = session ? 'true' : 'false';
+  if (session && profileBeforeAuth.name !== 'User' && appState.profile.name === 'User') {
+    appState.profile = { ...appState.profile, name: profileBeforeAuth.name };
+    saveState();
+    renderProfile();
+    renderSettings();
+  }
+  if (!session) {
+    resetToLoggedOutDefaults();
+    accountNavItem.hidden = true;
+    if (activeView === 'account') {
+      switchView('signin');
+      window.history.replaceState(null, '', '#signin');
+    }
+  }
   authEmail.hidden = Boolean(session);
   authPassword.hidden = Boolean(session);
   authSignInButton.hidden = Boolean(session);
   authSignUpButton.hidden = Boolean(session) || authSignUpButton.dataset.suppressed === 'true';
   authResetButton.hidden = Boolean(session);
   signinNavItem.hidden = Boolean(session);
+  accountNavItem.hidden = !session;
+  groupSelect.disabled = !session;
   authSignOutButton.hidden = !session;
   authUser.hidden = !session;
   authUser.textContent = session?.user?.email || '';
   authMessage.textContent = session ? 'Signed in.' : 'Not signed in.';
   authMessage.className = `auth-message${session ? ' success' : ''}`;
   accountCardTitle.textContent = session ? 'Account connected' : 'Sign in or create an account';
+  if (session && window.location.hash === '#account' && activeView === 'signin') { switchView('account'); }
   const homeCreateAccount = document.querySelector('#create-account');
   const homeActions = document.querySelector('.home-actions');
   if (homeCreateAccount) homeCreateAccount.hidden = Boolean(session) || homeCreateAccount.dataset.suppressed === 'true';
@@ -125,6 +148,7 @@ async function initializeEmailAuth() {
   const config = window.MODLOGS_SUPABASE_CONFIG || {};
   if (!window.supabase || !config.url || !config.anonKey) {
     authMessage.textContent = 'Email accounts are not connected yet.';
+    updateAuthUI(null);
     return;
   }
   supabaseClient = window.supabase.createClient(config.url, config.anonKey);
@@ -158,6 +182,7 @@ async function signOutEmail() {
   if (error) authMessage.textContent = error.message;
   if (!error) {
     appState.profile = { ...appState.profile, name: 'User' };
+    profileBeforeAuth = { ...appState.profile };
     saveState();
     renderProfile();
     renderSettings();
@@ -204,9 +229,32 @@ if (appState.groups['Northstar RP'] && appState.groups['Northstar RP'].length ==
   if (appState.activeGroup === 'Northstar RP') appState.activeGroup = 'No Group';
 }
 if (appState.profile.name === 'Jordan Davis' && appState.profile.role === 'Administrator') appState.profile.name = 'User';
+let profileBeforeAuth = { ...appState.profile };
+appState.profile = { ...appState.profile, name: 'User' };
 let activeGroup = appState.groups[appState.activeGroup] ? appState.activeGroup : Object.keys(appState.groups)[0];
 let history = appState.groups[activeGroup] || [];
 function saveState() { appState.activeGroup = activeGroup; appState.groups[activeGroup] = history; localStorage.setItem('modforge-state', JSON.stringify(appState)); }
+function resetToLoggedOutDefaults() {
+  appState.groups = { 'No Group': [] };
+  appState.profile = { name: 'User', role: 'Administrator' };
+  appState.activeGroup = 'No Group';
+  activeGroup = 'No Group';
+  history = [];
+  profileBeforeAuth = { ...appState.profile };
+  localStorage.removeItem('modforge-theme');
+  localStorage.removeItem('modlogs-font-size');
+  shiftState = { status: 'idle', activeMs: 0, lastResumedAt: null };
+  saveShiftState();
+  saveState();
+  applyTheme('dark');
+  applyFontSize('medium');
+  renderGroupSelect();
+  renderProfile();
+  renderSettings();
+  renderHistory();
+  renderHistoryView();
+  renderShiftTracker();
+}
 function profileInitials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'; }
 function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; userAvatar.textContent = initials; topAvatar.textContent = initials; workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); }
 function renderGroupSelect() { groupSelect.innerHTML = ''; Object.keys(appState.groups).forEach((name) => groupSelect.add(new Option(name, name))); groupSelect.value = activeGroup; }
@@ -337,7 +385,7 @@ function stopShift() {
   addDebugLog(`Stopped shift at ${formatShiftTime(shiftState.activeMs)}`);
   showToast(`Shift stopped at ${formatShiftTime(shiftState.activeMs)}`);
 }
-function saveProfile() { const name = document.querySelector('#profile-name-input').value.trim() || 'Moderator'; appState.profile = { ...appState.profile, name }; saveState(); renderProfile(); renderSettings(); addDebugLog('Saved profile settings'); showToast('Profile saved'); }
+function saveProfile() { const name = document.querySelector('#profile-name-input').value.trim() || 'User'; appState.profile = { ...appState.profile, name }; profileBeforeAuth = { ...appState.profile }; saveState(); renderProfile(); renderSettings(); addDebugLog('Saved profile settings'); showToast('Profile saved'); }
 function renameGroup() {
   const newName = document.querySelector('#group-name-input').value.trim();
   if (!newName) { showToast('Enter a group name first'); return; }
@@ -532,7 +580,7 @@ function clearHistory() { history = []; saveState(); renderHistory(); renderHist
 document.querySelector('#clear-history').addEventListener('click', clearHistory);
 document.querySelector('#clear-history-page').addEventListener('click', clearHistory);
 historyDayFilter.addEventListener('change', renderHistoryView);
-groupSelect.addEventListener('change', () => { loadGroup(groupSelect.value); showToast(`${activeGroup} selected`); });
+groupSelect.addEventListener('change', () => { if (!isAuthenticated) { showToast('Sign in to switch groups'); return; } loadGroup(groupSelect.value); showToast(`${activeGroup} selected`); });
 document.querySelector('#save-profile').addEventListener('click', saveProfile);
 document.querySelector('#profile-name-input').addEventListener('input', (event) => {
   const name = event.target.value.trim();
@@ -541,19 +589,20 @@ document.querySelector('#profile-name-input').addEventListener('input', (event) 
   saveState();
   renderProfile();
 });
-document.querySelector('#rename-group').addEventListener('click', renameGroup);
-document.querySelector('#add-group').addEventListener('click', addGroup);
-document.querySelector('#new-group-input').addEventListener('keydown', (event) => { if (event.key === 'Enter') addGroup(); });
+document.querySelector('#rename-group').addEventListener('click', () => { if (!isAuthenticated) { showToast('Sign in to manage groups'); return; } renameGroup(); });
+document.querySelector('#add-group').addEventListener('click', () => { if (!isAuthenticated) { showToast('Sign in to manage groups'); return; } addGroup(); });
+document.querySelector('#new-group-input').addEventListener('keydown', (event) => { if (event.key === 'Enter') { if (!isAuthenticated) { showToast('Sign in to manage groups'); return; } addGroup(); } });
 document.querySelector('#unlock-dev').addEventListener('click', unlockDeveloperPanel);
 document.querySelector('#dev-passcode').addEventListener('keydown', (event) => { if (event.key === 'Enter') unlockDeveloperPanel(); });
 document.querySelector('#export-data').addEventListener('click', exportData);
 document.querySelector('#import-data').addEventListener('click', () => document.querySelector('#import-file').click());
 document.querySelector('#import-file').addEventListener('change', (event) => { importData(event.target.files[0]); event.target.value = ''; });
 document.querySelector('#reset-demo').addEventListener('click', resetDemoData);
-document.querySelector('#profile-link').addEventListener('click', () => { switchView('account'); window.history.replaceState(null, '', '#account'); });
-document.querySelector('#profile-link').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('account'); window.history.replaceState(null, '', '#account'); } });
-document.querySelector('#top-avatar').addEventListener('click', () => { switchView('account'); window.history.replaceState(null, '', '#account'); });
-document.querySelector('#top-avatar').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('account'); window.history.replaceState(null, '', '#account'); } });
+function openAccountOrSignIn() { const target = isAuthenticated ? 'account' : 'signin'; switchView(target); window.history.replaceState(null, '', `#${target}`); }
+document.querySelector('#profile-link').addEventListener('click', openAccountOrSignIn);
+document.querySelector('#profile-link').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAccountOrSignIn(); } });
+document.querySelector('#top-avatar').addEventListener('click', openAccountOrSignIn);
+document.querySelector('#top-avatar').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAccountOrSignIn(); } });
 authSignInButton.addEventListener('click', signInFromTab);
 authSignUpButton.addEventListener('click', signUpWithEmail);
 authResetButton.addEventListener('click', resetPassword);
@@ -563,7 +612,7 @@ accountModalTryAgain.addEventListener('click', () => { forgetAccountEmail(authEm
 accountModalClose.addEventListener('click', hideAccountExistsModal);
 rateLimitClose.addEventListener('click', hideRateLimitModal);
 firstStartClose.addEventListener('click', () => { firstStartModal.hidden = true; });
-firstStartSettings.addEventListener('click', () => { firstStartModal.hidden = true; switchView('account'); window.history.replaceState(null, '', '#account'); });
+firstStartSettings.addEventListener('click', () => { firstStartModal.hidden = true; const target = isAuthenticated ? 'account' : 'signin'; switchView(target); window.history.replaceState(null, '', `#${target}`); });
 accountExistsModal.addEventListener('click', (event) => { if (event.target === accountExistsModal) hideAccountExistsModal(); });
 rateLimitModal.addEventListener('click', (event) => { if (event.target === rateLimitModal) hideRateLimitModal(); });
 firstStartModal.addEventListener('click', (event) => { if (event.target === firstStartModal) firstStartModal.hidden = true; });
@@ -576,11 +625,12 @@ function applyTheme(theme) { document.documentElement.dataset.theme = theme; the
 function applyFontSize(size) { const nextSize = ['small', 'medium', 'large'].includes(size) ? size : 'medium'; document.documentElement.dataset.fontSize = nextSize; fontSizeSelect.value = nextSize; localStorage.setItem('modlogs-font-size', nextSize); }
 themeToggle.addEventListener('click', () => { const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('modforge-theme', nextTheme); applyTheme(nextTheme); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); addDebugLog(`Theme changed to ${nextTheme}`); showToast(`${nextTheme === 'light' ? 'Light' : 'Dark'} mode enabled`); });
 fontSizeSelect.addEventListener('change', () => { applyFontSize(fontSizeSelect.value); showToast(`${fontSizeSelect.options[fontSizeSelect.selectedIndex].text} text enabled`); });
-document.querySelector('#workspace-button').addEventListener('click', (event) => { if (event.target.closest('#group-select')) return; switchView('account'); window.history.replaceState(null, '', '#account'); });
-document.querySelector('#workspace-button').addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('#group-select')) { event.preventDefault(); switchView('account'); window.history.replaceState(null, '', '#account'); } });
+document.querySelector('#workspace-button').addEventListener('click', (event) => { if (event.target.closest('#group-select')) return; openAccountOrSignIn(); });
+document.querySelector('#workspace-button').addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('#group-select')) { event.preventDefault(); openAccountOrSignIn(); } });
 document.querySelector('#start-modforge').addEventListener('click', () => { const firstStart = localStorage.getItem('modlogs-start-help-shown') !== 'true'; saveState(); localStorage.setItem('modforge-onboarded', 'true'); localStorage.setItem('modlogs-start-help-shown', 'true'); switchView('generator'); window.history.replaceState(null, '', '#generator'); addDebugLog('Started ModLogs'); showToast('Welcome to ModLogs'); if (firstStart) { firstStartModal.hidden = false; firstStartClose.focus(); } });
 document.querySelector('#create-account').addEventListener('click', () => { switchView('signin'); window.history.replaceState(null, '', '#signin'); window.setTimeout(() => authEmail.focus(), 0); showToast('Open account access'); });
 document.querySelector('#group-list').addEventListener('click', (event) => {
+  if (!isAuthenticated) { showToast('Sign in to manage groups'); return; }
   const deleteButton = event.target.closest('[data-delete-group]');
   if (!deleteButton || deleteButton.disabled) return;
   const name = deleteButton.dataset.deleteGroup;
@@ -599,7 +649,8 @@ historyGroups.addEventListener('click', (event) => {
   showToast('Message deleted');
 });
 function switchView(view) {
-  const currentView = ['home', 'generator', 'history', 'settings', 'account', 'signin'].includes(view) ? view : 'generator';
+  const requestedView = ['home', 'generator', 'history', 'settings', 'account', 'signin'].includes(view) ? view : 'generator';
+  const currentView = requestedView === 'account' && !isAuthenticated ? 'signin' : requestedView;
   activeView = currentView;
   document.querySelector('#home-view').hidden = currentView !== 'home';
   document.querySelector('#generator-view').hidden = currentView !== 'generator';
@@ -611,7 +662,7 @@ function switchView(view) {
   if (currentView === 'history') renderHistoryView();
   if (currentView === 'settings' || currentView === 'account') renderSettings();
 }
-document.querySelectorAll('[data-view]').forEach((item) => item.addEventListener('click', (event) => { event.preventDefault(); switchView(item.dataset.view); window.history.replaceState(null, '', `#${item.dataset.view}`); }));
+document.querySelectorAll('[data-view]').forEach((item) => item.addEventListener('click', (event) => { event.preventDefault(); const target = item.dataset.view === 'account' && !isAuthenticated ? 'signin' : item.dataset.view; switchView(target); window.history.replaceState(null, '', `#${target}`); }));
 window.addEventListener('hashchange', () => switchView(window.location.hash.slice(1)));
 charCount.textContent = `${promptInput.value.length} / 500`;
 renderGroupSelect();

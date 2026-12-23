@@ -134,6 +134,8 @@ html[data-font-size="small"] { --font-scale:.92; }
 html[data-font-size="medium"] { --font-scale:1; }
 html[data-font-size="large"] { --font-scale:1.1; }
 html[data-font-size] body { zoom:var(--font-scale); min-height:calc(100vh / var(--font-scale)); }
+.nav-item[data-view="account"] { display:none !important; }
+html[data-authenticated="true"] .nav-item[data-view="account"] { display:flex !important; }
 .history-copy strong { font-size:12px; }
 .history-copy small { font-size:10px; }
 .history-time { font-size:10px; }
