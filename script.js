@@ -1,4 +1,4 @@
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.2';
 const promptInput = document.querySelector('#prompt');
 const generatedMessage = document.querySelector('#generated-message');
 const resultAction = document.querySelector('#result-action');
@@ -7,7 +7,10 @@ const charCount = document.querySelector('#char-count');
 const historyList = document.querySelector('#history-list');
 const historyGroups = document.querySelector('#history-groups');
 const historyDayFilter = document.querySelector('#history-day-filter');
+const historySearch = document.querySelector('#history-search-input');
 const historyTotal = document.querySelector('#history-total');
+const shiftHistoryList = document.querySelector('#shift-history-list');
+const shiftHistoryTotal = document.querySelector('#shift-history-total');
 const toast = document.querySelector('#toast');
 const todayWarnings = document.querySelector('#today-warnings');
 const todayKicks = document.querySelector('#today-kicks');
@@ -31,6 +34,10 @@ const startShiftButton = document.querySelector('#start-shift');
 const startBreakButton = document.querySelector('#start-break');
 const stopBreakButton = document.querySelector('#stop-break');
 const stopShiftButton = document.querySelector('#stop-shift');
+const resultTitle = document.querySelector('#result-card h2');
+const shiftTracker = document.querySelector('#shift-tracker');
+const sidebarShiftSlot = document.querySelector('#sidebar-shift-slot');
+if (shiftTracker && sidebarShiftSlot) sidebarShiftSlot.append(shiftTracker);
 let activeView = 'generator';
 const debugEvents = [];
 
@@ -41,6 +48,14 @@ try {
   shiftState = { status: 'idle', activeMs: 0 };
 }
 let shiftTimer;
+let shiftResetTimer;
+let shiftHistory = [];
+try {
+  const savedShiftHistory = JSON.parse(localStorage.getItem('modlogs-shift-history') || '[]');
+  shiftHistory = Array.isArray(savedShiftHistory) ? savedShiftHistory : [];
+} catch {
+  shiftHistory = [];
+}
 const authEmail = document.querySelector('#auth-email');
 const authPassword = document.querySelector('#auth-password');
 const authSignInButton = document.querySelector('#auth-sign-in');
@@ -69,6 +84,12 @@ const rateLimitClose = document.querySelector('#rate-limit-close');
 const firstStartModal = document.querySelector('#first-start-modal');
 const firstStartSettings = document.querySelector('#first-start-settings');
 const firstStartClose = document.querySelector('#first-start-close');
+const clearHistoryModal = document.querySelector('#clear-history-modal');
+const confirmClearHistoryButton = document.querySelector('#confirm-clear-history');
+const cancelClearHistoryButton = document.querySelector('#cancel-clear-history');
+const privacyModal = document.querySelector('#privacy-modal');
+const closePrivacyButton = document.querySelector('#close-privacy');
+const privacyLink = document.querySelector('.footer a[href="#privacy"]');
 let supabaseClient = null;
 let isAuthenticated = false;
 
@@ -131,6 +152,8 @@ function updateAuthUI(session) {
   authResetButton.hidden = Boolean(session);
   signinNavItem.hidden = Boolean(session);
   accountNavItem.hidden = !session;
+  if (session) accountNavItem.removeAttribute('hidden');
+  else accountNavItem.setAttribute('hidden', '');
   groupSelect.disabled = !session;
   authSignOutButton.hidden = !session;
   authUser.hidden = !session;
@@ -314,6 +337,46 @@ function unlockDeveloperPanel() {
   }
 }
 function saveShiftState() { localStorage.setItem('modlogs-shift', JSON.stringify(shiftState)); }
+function saveShiftHistory() { localStorage.setItem('modlogs-shift-history', JSON.stringify(shiftHistory.slice(0, 100))); }
+function recordShiftCompletion() {
+  const durationMs = Math.min(SHIFT_LIMIT_MS, shiftState.activeMs || 0);
+  const entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, durationMs, endedAt: new Date().toISOString(), group: activeGroup || 'No Group' };
+  shiftHistory = [entry, ...shiftHistory].slice(0, 100);
+  saveShiftHistory();
+  renderShiftHistory();
+}
+function renderShiftHistory() {
+  if (!shiftHistoryList || !shiftHistoryTotal) return;
+  const cutoff = Date.now() - HISTORY_MAX_AGE;
+  const current = shiftHistory.filter((item) => {
+    const time = new Date(item.endedAt).getTime();
+    return Number.isNaN(time) || time >= cutoff;
+  });
+  if (current.length !== shiftHistory.length) {
+    shiftHistory = current;
+    saveShiftHistory();
+  }
+  shiftHistoryTotal.textContent = `${current.length} shift${current.length === 1 ? '' : 's'}`;
+  if (!current.length) {
+    shiftHistoryList.innerHTML = '<div class="empty-history">No completed shifts yet.</div>';
+    return;
+  }
+  shiftHistoryList.innerHTML = current.slice(0, 8).map((item) => {
+    const ended = new Date(item.endedAt);
+    const dateText = `${dayLabel(dayKey(ended))} · ${ended.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+    return `<div class="shift-history-item"><div><strong>${formatShiftTime(item.durationMs || 0)}</strong><small>${escapeHtml(item.group || 'No Group')}</small></div><span>${dateText}</span></div>`;
+  }).join('');
+}
+function scheduleShiftReset() {
+  window.clearTimeout(shiftResetTimer);
+  shiftResetTimer = window.setTimeout(() => {
+    if (shiftState.status !== 'finished') return;
+    shiftState = { status: 'idle', activeMs: 0, lastResumedAt: null };
+    saveShiftState();
+    renderShiftTracker();
+    addDebugLog('Completed shift cleared after 5 seconds');
+  }, 5000);
+}
 function formatShiftTime(milliseconds) {
   const totalSeconds = Math.floor(milliseconds / 1000);
   const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
@@ -338,6 +401,7 @@ function updateShiftTimer() {
   renderTodayStats();
   if (shiftState.status === 'working' && getShiftActiveMs() >= SHIFT_LIMIT_MS) {
     shiftState.activeMs = SHIFT_LIMIT_MS;
+    recordShiftCompletion();
     shiftState.status = 'finished';
     shiftState.lastResumedAt = null;
     saveShiftState();
@@ -349,6 +413,7 @@ function updateShiftTimer() {
   renderShiftTracker();
 }
 function startShift() {
+  window.clearTimeout(shiftResetTimer);
   const now = Date.now();
   shiftState = { status: 'working', activeMs: 0, startedAt: now, lastResumedAt: now };
   saveShiftState();
@@ -381,9 +446,11 @@ function stopShift() {
   shiftState.status = 'finished';
   shiftState.lastResumedAt = null;
   saveShiftState();
+  recordShiftCompletion();
   renderShiftTracker();
   addDebugLog(`Stopped shift at ${formatShiftTime(shiftState.activeMs)}`);
   showToast(`Shift stopped at ${formatShiftTime(shiftState.activeMs)}`);
+  scheduleShiftReset();
 }
 function saveProfile() { const name = document.querySelector('#profile-name-input').value.trim() || 'User'; appState.profile = { ...appState.profile, name }; profileBeforeAuth = { ...appState.profile }; saveState(); renderProfile(); renderSettings(); addDebugLog('Saved profile settings'); showToast('Profile saved'); }
 function renameGroup() {
@@ -550,9 +617,10 @@ function renderHistoryView() {
   [...historyDayFilter.options].forEach((option) => { if (option.value !== 'all' && !keys.includes(option.value)) option.remove(); });
   historyDayFilter.value = keys.includes(selected) || selected === 'all' ? selected : 'all';
 
-  const entries = history.filter((item) => historyDayFilter.value === 'all' || dayKey(item.createdAt) === historyDayFilter.value);
+  const searchTerm = (historySearch?.value || '').trim().toLowerCase();
+  const entries = history.filter((item) => (historyDayFilter.value === 'all' || dayKey(item.createdAt) === historyDayFilter.value) && (!searchTerm || item.prompt.toLowerCase().includes(searchTerm)));
   historyTotal.textContent = `${entries.length} message${entries.length === 1 ? '' : 's'}`;
-  if (!entries.length) { historyGroups.innerHTML = '<div class="card empty-history-page">No messages saved for this day yet.</div>'; return; }
+  if (!entries.length) { historyGroups.innerHTML = `<div class="card empty-history-page">${searchTerm ? 'No messages found for that username.' : 'No messages saved for this day yet.'}</div>`; return; }
   const groups = entries.reduce((result, item) => { const key = dayKey(item.createdAt); (result[key] ||= []).push(item); return result; }, {});
   historyGroups.innerHTML = Object.entries(groups).map(([key, items]) => `<section class="history-group"><div class="history-group-heading"><div><span class="section-kicker">${dayLabel(key).toUpperCase()}</span><h2>${items.length} message${items.length === 1 ? '' : 's'}</h2></div><span class="history-date">${key}</span></div>${items.map((item) => `<article class="history-full-item"><div class="history-full-top"><div><span class="history-icon">${iconForAction(item.action)}</span><strong>${escapeHtml(item.prompt)}</strong></div><div class="history-item-actions"><span class="history-action">${escapeHtml(item.action)}</span><button type="button" class="delete-history-button" data-delete-history="${item.id}" aria-label="Delete ${escapeHtml(item.prompt)}">Delete</button></div></div><p>${escapeHtml(item.message || createMessage(parsePrompt(item.prompt)))}</p><small>${new Date(item.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small></article>`).join('')}</section>`).join('');
 }
@@ -563,6 +631,7 @@ function generate() {
 
   const details = parsePrompt(raw);
   generatedMessage.textContent = createMessage(details);
+  resultTitle.textContent = 'Your message is ready';
   resultAction.textContent = actionLabel(details);
   resultTime.textContent = 'JUST NOW';
   saveHistory(details);
@@ -576,10 +645,34 @@ promptInput.addEventListener('keydown', (event) => { if ((event.metaKey || event
 document.querySelector('#generate').addEventListener('click', generate);
 document.querySelectorAll('[data-prompt]').forEach((button) => button.addEventListener('click', () => { promptInput.value = button.dataset.prompt; promptInput.dispatchEvent(new Event('input')); promptInput.focus(); }));
 document.querySelector('#copy-button').addEventListener('click', async () => { try { await navigator.clipboard.writeText(generatedMessage.textContent); showToast('Message copied to clipboard'); } catch { showToast('Select and copy the message manually'); } });
-function clearHistory() { history = []; saveState(); renderHistory(); renderHistoryView(); addDebugLog(`Cleared history for ${activeGroup}`); showToast('History cleared'); }
+function clearHistory() {
+  if (!history.length) { showToast('There is no history to clear'); return; }
+  clearHistoryModal.hidden = false;
+  cancelClearHistoryButton.focus();
+}
+function hideClearHistoryModal() {
+  clearHistoryModal.hidden = true;
+}
+function confirmClearHistory() {
+  hideClearHistoryModal();
+  history = [];
+  saveState();
+  renderHistory();
+  renderHistoryView();
+  addDebugLog(`Cleared history for ${activeGroup}`);
+  showToast('History cleared');
+}
+function showPrivacyModal() {
+  privacyModal.hidden = false;
+  closePrivacyButton.focus();
+}
+function hidePrivacyModal() {
+  privacyModal.hidden = true;
+}
 document.querySelector('#clear-history').addEventListener('click', clearHistory);
 document.querySelector('#clear-history-page').addEventListener('click', clearHistory);
 historyDayFilter.addEventListener('change', renderHistoryView);
+historySearch?.addEventListener('input', renderHistoryView);
 groupSelect.addEventListener('change', () => { if (!isAuthenticated) { showToast('Sign in to switch groups'); return; } loadGroup(groupSelect.value); showToast(`${activeGroup} selected`); });
 document.querySelector('#save-profile').addEventListener('click', saveProfile);
 document.querySelector('#profile-name-input').addEventListener('input', (event) => {
@@ -612,11 +705,17 @@ accountModalTryAgain.addEventListener('click', () => { forgetAccountEmail(authEm
 accountModalClose.addEventListener('click', hideAccountExistsModal);
 rateLimitClose.addEventListener('click', hideRateLimitModal);
 firstStartClose.addEventListener('click', () => { firstStartModal.hidden = true; });
+confirmClearHistoryButton.addEventListener('click', confirmClearHistory);
+cancelClearHistoryButton.addEventListener('click', hideClearHistoryModal);
+privacyLink.addEventListener('click', (event) => { event.preventDefault(); showPrivacyModal(); });
+closePrivacyButton.addEventListener('click', hidePrivacyModal);
 firstStartSettings.addEventListener('click', () => { firstStartModal.hidden = true; const target = isAuthenticated ? 'account' : 'signin'; switchView(target); window.history.replaceState(null, '', `#${target}`); });
 accountExistsModal.addEventListener('click', (event) => { if (event.target === accountExistsModal) hideAccountExistsModal(); });
 rateLimitModal.addEventListener('click', (event) => { if (event.target === rateLimitModal) hideRateLimitModal(); });
 firstStartModal.addEventListener('click', (event) => { if (event.target === firstStartModal) firstStartModal.hidden = true; });
-document.addEventListener('keydown', (event) => { if (event.key !== 'Escape') return; if (!accountExistsModal.hidden) hideAccountExistsModal(); if (!rateLimitModal.hidden) hideRateLimitModal(); if (!firstStartModal.hidden) firstStartModal.hidden = true; });
+clearHistoryModal.addEventListener('click', (event) => { if (event.target === clearHistoryModal) hideClearHistoryModal(); });
+privacyModal.addEventListener('click', (event) => { if (event.target === privacyModal) hidePrivacyModal(); });
+document.addEventListener('keydown', (event) => { if (event.key !== 'Escape') return; if (!accountExistsModal.hidden) hideAccountExistsModal(); if (!rateLimitModal.hidden) hideRateLimitModal(); if (!firstStartModal.hidden) firstStartModal.hidden = true; if (!clearHistoryModal.hidden) hideClearHistoryModal(); if (!privacyModal.hidden) hidePrivacyModal(); });
 startShiftButton.addEventListener('click', startShift);
 startBreakButton.addEventListener('click', startBreak);
 stopBreakButton.addEventListener('click', stopBreak);
@@ -665,9 +764,14 @@ function switchView(view) {
 document.querySelectorAll('[data-view]').forEach((item) => item.addEventListener('click', (event) => { event.preventDefault(); const target = item.dataset.view === 'account' && !isAuthenticated ? 'signin' : item.dataset.view; switchView(target); window.history.replaceState(null, '', `#${target}`); }));
 window.addEventListener('hashchange', () => switchView(window.location.hash.slice(1)));
 charCount.textContent = `${promptInput.value.length} / 500`;
+resultTitle.textContent = 'Ready for your command';
+generatedMessage.textContent = 'Your generated message will appear here.';
+resultAction.textContent = 'WAITING FOR INPUT';
+resultTime.textContent = 'READY';
 renderGroupSelect();
 renderProfile();
 renderHistory();
+renderShiftHistory();
 const savedView = window.location.hash.slice(1);
 const hasExistingWorkspace = Boolean(savedState || legacyHistory);
 const isFirstVisit = !hasExistingWorkspace && localStorage.getItem('modforge-onboarded') !== 'true';
