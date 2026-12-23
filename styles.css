@@ -99,7 +99,10 @@ html[data-theme="light"] .stat-icon.red { background:#fff0f2; color:#b34f60; }
 html[data-theme="light"] .stat-icon.jail { background:#eaf1ff; color:#4d74ae; }
 html[data-theme="light"] .stat-icon.mute { background:#f0eafd; color:#7251b2; }
 @media (max-width:560px) { .mini-stats.today-stats { grid-template-columns:1fr; }.mini-stats.today-stats > div { border-left:0; border-top:1px solid var(--line); }.mini-stats.today-stats > div:first-child { border-top:0; } }
-.account-card { min-height:205px; }
+.account-card { min-height:320px; padding:30px; }
+.account-groups-card { margin-bottom:20px; }
+.account-preferences-grid { margin-bottom:20px; }
+.account-preferences-grid .account-groups-card { margin-bottom:0; }
 .auth-actions { margin-top:4px; }
 .auth-message { display:block; min-height:16px; margin-top:12px; color:var(--theme-text-soft); font:9px var(--mono); }
 .auth-message.success { color:#399468; }
