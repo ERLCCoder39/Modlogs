@@ -44,7 +44,29 @@ const authSignUpButton = document.querySelector('#auth-sign-up');
 const authSignOutButton = document.querySelector('#auth-sign-out');
 const authMessage = document.querySelector('#auth-message');
 const authUser = document.querySelector('#auth-user');
+const accountExistsModal = document.querySelector('#account-exists-modal');
+const accountModalSignIn = document.querySelector('#account-modal-sign-in');
+const accountModalClose = document.querySelector('#account-modal-close');
 let supabaseClient = null;
+
+function knownAccountEmails() {
+  try {
+    const emails = JSON.parse(localStorage.getItem('modlogs-account-emails') || '[]');
+    return Array.isArray(emails) ? emails : [];
+  } catch {
+    return [];
+  }
+}
+function rememberAccountEmail(email) {
+  const emails = knownAccountEmails();
+  if (!emails.includes(email)) localStorage.setItem('modlogs-account-emails', JSON.stringify([...emails, email]));
+}
+function showAccountExistsModal() { accountExistsModal.hidden = false; accountModalClose.focus(); }
+function hideAccountExistsModal() { accountExistsModal.hidden = true; }
+function isExistingAccountError(error) {
+  const text = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
+  return /already registered|already exists|user already|email.*already|email_address_exists|user_already_exists/.test(text);
+}
 
 function updateAuthUI(session) {
   authEmail.hidden = Boolean(session);
@@ -65,6 +87,7 @@ async function initializeEmailAuth() {
   }
   supabaseClient = window.supabase.createClient(config.url, config.anonKey);
   const { data } = await supabaseClient.auth.getSession();
+  if (data.session?.user?.email) rememberAccountEmail(data.session.user.email.trim().toLowerCase());
   updateAuthUI(data.session);
   supabaseClient.auth.onAuthStateChange((_event, session) => updateAuthUI(session));
 }
@@ -75,8 +98,14 @@ async function signInWithEmail() {
 }
 async function signUpWithEmail() {
   if (!supabaseClient) { authMessage.textContent = 'Supabase is not configured yet.'; return; }
+  const email = authEmail.value.trim().toLowerCase();
+  if (!email || !authPassword.value) { authMessage.textContent = 'Enter an email and password first.'; return; }
+  if (knownAccountEmails().includes(email)) { showAccountExistsModal(); return; }
   const options = window.location.protocol === 'file:' ? {} : { emailRedirectTo: `${window.location.origin}${window.location.pathname}` };
-  const { data, error } = await supabaseClient.auth.signUp({ email: authEmail.value.trim(), password: authPassword.value, options });
+  const { data, error } = await supabaseClient.auth.signUp({ email, password: authPassword.value, options });
+  if (error && isExistingAccountError(error)) { showAccountExistsModal(); authMessage.textContent = 'This email already has an account. Try signing in.'; return; }
+  if (!error && data.user?.identities && data.user.identities.length === 0) { rememberAccountEmail(email); showAccountExistsModal(); authMessage.textContent = 'This email already has an account. Try signing in.'; return; }
+  if (!error) rememberAccountEmail(email);
   authMessage.textContent = error ? error.message : data.session ? 'Account created and signed in.' : 'Account created. Check your email to confirm it.';
 }
 async function signOutEmail() {
@@ -434,6 +463,10 @@ document.querySelector('#notifications-button').addEventListener('click', () => 
 authSignInButton.addEventListener('click', signInWithEmail);
 authSignUpButton.addEventListener('click', signUpWithEmail);
 authSignOutButton.addEventListener('click', signOutEmail);
+accountModalSignIn.addEventListener('click', () => { hideAccountExistsModal(); authSignInButton.focus(); authMessage.textContent = 'Enter your password, then choose Sign in.'; });
+accountModalClose.addEventListener('click', hideAccountExistsModal);
+accountExistsModal.addEventListener('click', (event) => { if (event.target === accountExistsModal) hideAccountExistsModal(); });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !accountExistsModal.hidden) hideAccountExistsModal(); });
 startShiftButton.addEventListener('click', startShift);
 startBreakButton.addEventListener('click', startBreak);
 stopBreakButton.addEventListener('click', stopBreak);
