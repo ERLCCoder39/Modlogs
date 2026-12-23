@@ -475,6 +475,7 @@ function switchView(view) {
   if (currentView === 'settings') renderSettings();
 }
 document.querySelectorAll('[data-view]').forEach((item) => item.addEventListener('click', (event) => { event.preventDefault(); switchView(item.dataset.view); window.history.replaceState(null, '', `#${item.dataset.view}`); }));
+window.addEventListener('hashchange', () => switchView(window.location.hash.slice(1)));
 charCount.textContent = `${promptInput.value.length} / 500`;
 renderGroupSelect();
 renderProfile();

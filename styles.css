@@ -92,4 +92,4 @@ html[data-theme="light"] .stat-icon.red { background:#fff0f2; color:#b34f60; }
 .home-create-account:hover { background:#30214d; transform:translateY(-1px); }
 html[data-theme="light"] .home-create-account { color:#6243a0; background:#eeeafd; border-color:#c8b9ef; }
 html[data-theme="light"] .home-create-account:hover { background:#e4dcfb; }
-@media (max-width:560px) { .home-actions { flex-direction:column; width:100%; }.home-actions .home-start,.home-create-account { width:min(250px,100%); } }
+@media (max-width:560px) { .home-actions { flex-direction:row; flex-wrap:wrap; width:100%; }.home-actions .home-start,.home-create-account { width:auto; min-width:140px; } }
