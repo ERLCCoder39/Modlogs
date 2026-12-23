@@ -199,7 +199,7 @@ function addGroup() {
   renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Added group ${name}`); showToast(`${name} added`);
 }
 function exportData() {
-  const payload = { app: 'ModLogs', version: '1.1', exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups };
+  const payload = { app: 'ModLogs', version: '1.2', exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `modlogs-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(link.href); addDebugLog('Exported workspace backup'); showToast('Backup exported');
 }
