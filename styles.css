@@ -1933,6 +1933,89 @@ html[data-theme="light"] .home-guide-step p,
 html[data-theme="light"] .sidebar-identity-stack .combined-group select {
   color:#536B5C !important;
 }
+
+/* Sign-in colors only. The existing layout and spacing stay unchanged. */
+html[data-theme="light"] .signin-view {
+  color:#14251B;
+}
+html[data-theme="light"] .signin-view .signin-page-heading h1,
+html[data-theme="light"] .signin-card label {
+  color:#14251B !important;
+}
+html[data-theme="light"] .signin-card input {
+  color:#14251B !important;
+  background:#FFFFFF !important;
+  border-color:#D8E5DD !important;
+}
+html[data-theme="light"] .signin-card input::placeholder,
+html[data-theme="light"] .signin-card .auth-message,
+html[data-theme="light"] .signin-actions::after {
+  color:#536B5C !important;
+}
+html[data-theme="light"] .signin-actions #auth-reset,
+html[data-theme="light"] .signin-actions #auth-sign-up {
+  color:#047857 !important;
+}
+html[data-theme="light"] .signin-actions #auth-sign-in {
+  color:#FFFFFF !important;
+  background:#047857 !important;
+}
+html[data-theme="light"] .signin-actions #auth-sign-in:hover {
+  background:#065F46 !important;
+}
+html[data-theme="light"] .signin-actions #auth-sign-up {
+  border-color:#047857 !important;
+}
+html[data-theme="light"] .signin-actions #auth-sign-up:hover {
+  color:#065F46 !important;
+  background:#D1FAE5 !important;
+}
+
+html[data-theme="dark"] .signin-view {
+  color:#F0FDF4;
+}
+html[data-theme="dark"] .signin-view .signin-page-heading h1,
+html[data-theme="dark"] .signin-card label {
+  color:#F0FDF4 !important;
+}
+html[data-theme="dark"] .signin-card input {
+  color:#F0FDF4 !important;
+  background:#151E19 !important;
+  border-color:#314239 !important;
+}
+html[data-theme="dark"] .signin-card input::placeholder,
+html[data-theme="dark"] .signin-card .auth-message,
+html[data-theme="dark"] .signin-actions::after {
+  color:#A3B8AB !important;
+}
+html[data-theme="dark"] .signin-actions #auth-reset,
+html[data-theme="dark"] .signin-actions #auth-sign-up {
+  color:#34D399 !important;
+}
+html[data-theme="dark"] .signin-actions #auth-sign-in {
+  color:#101714 !important;
+  background:#34D399 !important;
+}
+html[data-theme="dark"] .signin-actions #auth-sign-in:hover {
+  background:#10B981 !important;
+}
+html[data-theme="dark"] .signin-actions #auth-sign-up {
+  border-color:#34D399 !important;
+}
+html[data-theme="dark"] .signin-actions #auth-sign-up:hover {
+  color:#F0FDF4 !important;
+  background:#1D3D2E !important;
+}
+
+/* Let the sign-in form sit naturally on the page instead of looking like a
+   separate pasted panel. This changes color only; spacing and sizing remain.
+*/
+html[data-theme="light"] .signin-view .signin-card,
+html[data-theme="dark"] .signin-view .signin-card {
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
 @media (max-width:850px) {
   .sidebar-identity-stack {
     margin:0;
