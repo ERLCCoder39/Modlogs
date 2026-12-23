@@ -1,4 +1,4 @@
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 const promptInput = document.querySelector('#prompt');
 const generatedMessage = document.querySelector('#generated-message');
 const resultAction = document.querySelector('#result-action');
