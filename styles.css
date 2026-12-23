@@ -1320,3 +1320,383 @@ html[data-theme="dark"] .shift-stop {
     min-height:78px;
   }
 }
+
+.home-hero .eyebrow {
+  font-size:16px;
+  font-weight:600;
+  letter-spacing:2px;
+}
+.home-hero h1 {
+  font-size:clamp(30px,3.6vw,44px);
+  letter-spacing:-2.2px;
+}
+@media (max-width:560px) {
+  .home-hero .eyebrow {
+    font-size:14px;
+  }
+  .home-hero h1 {
+    font-size:32px;
+  }
+}
+
+/* Final Emerald Frost pass: remove leftover purple accents from icons, links,
+   hover states, and small controls in both themes. */
+html[data-theme="light"] .nav-icon,
+html[data-theme="light"] .nav-item.active .nav-icon,
+html[data-theme="light"] .message-meta,
+html[data-theme="light"] .tips-icon,
+html[data-theme="light"] .home-feature-icon,
+html[data-theme="light"] .section-kicker,
+html[data-theme="light"] .eyebrow,
+html[data-theme="light"] .text-button,
+html[data-theme="light"] .footer a,
+html[data-theme="light"] .history-action {
+  color:#047857 !important;
+}
+html[data-theme="light"] .roblox-dot {
+  background:#047857 !important;
+}
+html[data-theme="light"] .text-button:hover,
+html[data-theme="light"] .footer a:hover,
+html[data-theme="light"] .quick-prompts button:hover {
+  color:#065F46 !important;
+}
+html[data-theme="light"] .quick-prompts button:hover {
+  border-color:#A7DCC2 !important;
+  background:#B7F0D2 !important;
+}
+html[data-theme="light"] .prompt-wrap:focus-within,
+html[data-theme="light"] .history-toolbar select:focus,
+html[data-theme="light"] .settings-card input:focus {
+  border-color:#047857 !important;
+  box-shadow:0 0 0 3px rgba(4,120,87,.14) !important;
+}
+html[data-theme="light"] .copy-button,
+html[data-theme="light"] .small-action,
+html[data-theme="light"] .home-create-account,
+html[data-theme="light"] .shift-button,
+html[data-theme="light"] .theme-button {
+  color:#065F46 !important;
+  border-color:#A7DCC2 !important;
+}
+html[data-theme="light"] .copy-button:hover,
+html[data-theme="light"] .small-action:hover,
+html[data-theme="light"] .home-create-account:hover,
+html[data-theme="light"] .shift-button:hover,
+html[data-theme="light"] .theme-button:hover {
+  color:#065F46 !important;
+  background:#B7F0D2 !important;
+}
+
+html[data-theme="dark"] .nav-icon,
+html[data-theme="dark"] .nav-item.active .nav-icon,
+html[data-theme="dark"] .message-meta,
+html[data-theme="dark"] .tips-icon,
+html[data-theme="dark"] .home-feature-icon,
+html[data-theme="dark"] .section-kicker,
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .text-button,
+html[data-theme="dark"] .footer a,
+html[data-theme="dark"] .history-action {
+  color:#34D399 !important;
+}
+html[data-theme="dark"] .roblox-dot {
+  background:#34D399 !important;
+}
+html[data-theme="dark"] .text-button:hover,
+html[data-theme="dark"] .footer a:hover,
+html[data-theme="dark"] .quick-prompts button:hover {
+  color:#10B981 !important;
+}
+html[data-theme="dark"] .quick-prompts button:hover {
+  border-color:#3B7058 !important;
+  background:#254B39 !important;
+}
+html[data-theme="dark"] .prompt-wrap:focus-within,
+html[data-theme="dark"] .history-toolbar select:focus,
+html[data-theme="dark"] .settings-card input:focus {
+  border-color:#34D399 !important;
+  box-shadow:0 0 0 3px rgba(52,211,153,.16) !important;
+}
+html[data-theme="dark"] .copy-button,
+html[data-theme="dark"] .small-action,
+html[data-theme="dark"] .home-create-account,
+html[data-theme="dark"] .shift-button,
+html[data-theme="dark"] .theme-button {
+  color:#34D399 !important;
+  border-color:#3B7058 !important;
+}
+html[data-theme="dark"] .copy-button:hover,
+html[data-theme="dark"] .small-action:hover,
+html[data-theme="dark"] .home-create-account:hover,
+html[data-theme="dark"] .shift-button:hover,
+html[data-theme="dark"] .theme-button:hover {
+  color:#34D399 !important;
+  background:#254B39 !important;
+}
+
+/* Action colors stay distinct from the global theme so moderation types are
+   easy to scan at a glance. */
+html[data-theme="light"] .history-icon.action-warning,
+html[data-theme="light"] .stat-icon.purple,
+html[data-theme="light"] .message-box.action-warning .roblox-dot {
+  color:#B45309 !important;
+  background:#FEF3C7 !important;
+}
+html[data-theme="light"] .history-icon.action-ban,
+html[data-theme="light"] .stat-icon.red,
+html[data-theme="light"] .message-box.action-ban .roblox-dot {
+  color:#B91C1C !important;
+  background:#FEE2E2 !important;
+}
+html[data-theme="light"] .history-icon.action-kick,
+html[data-theme="light"] .stat-icon.orange,
+html[data-theme="light"] .message-box.action-kick .roblox-dot {
+  color:#C2410C !important;
+  background:#FFEDD5 !important;
+}
+html[data-theme="light"] .history-icon.action-jail,
+html[data-theme="light"] .stat-icon.jail,
+html[data-theme="light"] .message-box.action-jail .roblox-dot {
+  color:#1D4ED8 !important;
+  background:#DBEAFE !important;
+}
+html[data-theme="light"] .history-icon.action-mute,
+html[data-theme="light"] .stat-icon.mute,
+html[data-theme="light"] .message-box.action-mute .roblox-dot {
+  color:#7E22CE !important;
+  background:#F3E8FF !important;
+}
+html[data-theme="light"] .history-icon.action-load,
+html[data-theme="light"] .stat-icon.load,
+html[data-theme="light"] .message-box.action-load .roblox-dot {
+  color:#047857 !important;
+  background:#D1FAE5 !important;
+}
+
+html[data-theme="dark"] .history-icon.action-warning,
+html[data-theme="dark"] .stat-icon.purple,
+html[data-theme="dark"] .message-box.action-warning .roblox-dot {
+  color:#FBBF24 !important;
+  background:#5A4315 !important;
+}
+html[data-theme="dark"] .history-icon.action-ban,
+html[data-theme="dark"] .stat-icon.red,
+html[data-theme="dark"] .message-box.action-ban .roblox-dot {
+  color:#FCA5A5 !important;
+  background:#5B2028 !important;
+}
+html[data-theme="dark"] .history-icon.action-kick,
+html[data-theme="dark"] .stat-icon.orange,
+html[data-theme="dark"] .message-box.action-kick .roblox-dot {
+  color:#FB923C !important;
+  background:#5A2E16 !important;
+}
+html[data-theme="dark"] .history-icon.action-jail,
+html[data-theme="dark"] .stat-icon.jail,
+html[data-theme="dark"] .message-box.action-jail .roblox-dot {
+  color:#93C5FD !important;
+  background:#1F3552 !important;
+}
+html[data-theme="dark"] .history-icon.action-mute,
+html[data-theme="dark"] .stat-icon.mute,
+html[data-theme="dark"] .message-box.action-mute .roblox-dot {
+  color:#D8B4FE !important;
+  background:#3F2A56 !important;
+}
+html[data-theme="dark"] .history-icon.action-load,
+html[data-theme="dark"] .stat-icon.load,
+html[data-theme="dark"] .message-box.action-load .roblox-dot {
+  color:#34D399 !important;
+  background:#1D3D2E !important;
+}
+html[data-theme="light"] .message-box.action-warning .message-meta { color:#B45309 !important; }
+html[data-theme="light"] .message-box.action-ban .message-meta { color:#B91C1C !important; }
+html[data-theme="light"] .message-box.action-kick .message-meta { color:#C2410C !important; }
+html[data-theme="light"] .message-box.action-jail .message-meta { color:#1D4ED8 !important; }
+html[data-theme="light"] .message-box.action-mute .message-meta { color:#7E22CE !important; }
+html[data-theme="light"] .message-box.action-load .message-meta { color:#047857 !important; }
+html[data-theme="dark"] .message-box.action-warning .message-meta { color:#FBBF24 !important; }
+html[data-theme="dark"] .message-box.action-ban .message-meta { color:#FCA5A5 !important; }
+html[data-theme="dark"] .message-box.action-kick .message-meta { color:#FB923C !important; }
+html[data-theme="dark"] .message-box.action-jail .message-meta { color:#93C5FD !important; }
+html[data-theme="dark"] .message-box.action-mute .message-meta { color:#D8B4FE !important; }
+html[data-theme="dark"] .message-box.action-load .message-meta { color:#34D399 !important; }
+
+/* Contrast pass for secondary copy and action badges. */
+html[data-theme="light"] .history-action.action-warning { color:#92400E !important; background:#FEF3C7 !important; border-color:#F6D365 !important; }
+html[data-theme="light"] .history-action.action-ban { color:#991B1B !important; background:#FEE2E2 !important; border-color:#FCA5A5 !important; }
+html[data-theme="light"] .history-action.action-kick { color:#9A3412 !important; background:#FFEDD5 !important; border-color:#FDBA74 !important; }
+html[data-theme="light"] .history-action.action-jail { color:#1E40AF !important; background:#DBEAFE !important; border-color:#93C5FD !important; }
+html[data-theme="light"] .history-action.action-mute { color:#6B21A8 !important; background:#F3E8FF !important; border-color:#D8B4FE !important; }
+html[data-theme="light"] .history-action.action-load { color:#065F46 !important; background:#D1FAE5 !important; border-color:#A7DCC2 !important; }
+html[data-theme="dark"] .history-action.action-warning { color:#FDE68A !important; background:#5A4315 !important; border-color:#8A6A20 !important; }
+html[data-theme="dark"] .history-action.action-ban { color:#FECACA !important; background:#5B2028 !important; border-color:#8C3A46 !important; }
+html[data-theme="dark"] .history-action.action-kick { color:#FED7AA !important; background:#5A2E16 !important; border-color:#9A5225 !important; }
+html[data-theme="dark"] .history-action.action-jail { color:#BFDBFE !important; background:#1F3552 !important; border-color:#41658F !important; }
+html[data-theme="dark"] .history-action.action-mute { color:#E9D5FF !important; background:#3F2A56 !important; border-color:#71529A !important; }
+html[data-theme="dark"] .history-action.action-load { color:#A7F3D0 !important; background:#1D3D2E !important; border-color:#3B7058 !important; }
+
+html[data-theme="light"] .step-number,
+html[data-theme="light"] .home-guide-step>span,
+html[data-theme="light"] .keyboard-hint {
+  color:#065F46 !important;
+  background:#D1FAE5 !important;
+  border-color:#A7DCC2 !important;
+}
+html[data-theme="dark"] .step-number,
+html[data-theme="dark"] .home-guide-step>span,
+html[data-theme="dark"] .keyboard-hint {
+  color:#34D399 !important;
+  background:#1D3D2E !important;
+  border-color:#3B7058 !important;
+}
+html[data-theme="light"] .message-time,
+html[data-theme="light"] .confidence,
+html[data-theme="light"] .history-time,
+html[data-theme="light"] .prompt-footer,
+html[data-theme="light"] .quick-prompts>span,
+html[data-theme="light"] .section-label small,
+html[data-theme="light"] .home-hero p,
+html[data-theme="light"] .home-note,
+html[data-theme="light"] .home-features small,
+html[data-theme="light"] .more,
+html[data-theme="light"] .chevron,
+html[data-theme="light"] .tips-card button {
+  color:#536B5C !important;
+}
+html[data-theme="dark"] .message-time,
+html[data-theme="dark"] .confidence,
+html[data-theme="dark"] .history-time,
+html[data-theme="dark"] .prompt-footer,
+html[data-theme="dark"] .quick-prompts>span,
+html[data-theme="dark"] .section-label small,
+html[data-theme="dark"] .home-hero p,
+html[data-theme="dark"] .home-note,
+html[data-theme="dark"] .home-features small,
+html[data-theme="dark"] .more,
+html[data-theme="dark"] .chevron,
+html[data-theme="dark"] .tips-card button {
+  color:#A3B8AB !important;
+}
+html[data-theme="light"] .user-avatar,
+html[data-theme="light"] .top-avatar {
+  color:#065F46 !important;
+  background:#D1FAE5 !important;
+  border-color:#A7DCC2 !important;
+}
+html[data-theme="dark"] .user-avatar,
+html[data-theme="dark"] .top-avatar {
+  color:#34D399 !important;
+  background:#1D3D2E !important;
+  border-color:#3B7058 !important;
+}
+
+/* Keep the sidebar shift card on the same Emerald Frost surfaces as the rest
+   of the app, including the compact sidebar layout. */
+html[data-theme="light"] .sidebar .shift-tracker {
+  background:#FFFFFF !important;
+  border-color:#D8E5DD !important;
+}
+html[data-theme="light"] .sidebar .shift-button {
+  color:#065F46 !important;
+  background:#D1FAE5 !important;
+  border-color:#A7DCC2 !important;
+}
+html[data-theme="light"] .sidebar .shift-button:hover {
+  background:#B7F0D2 !important;
+}
+html[data-theme="dark"] .sidebar .shift-tracker {
+  background:#1B2821 !important;
+  border-color:#314239 !important;
+}
+html[data-theme="dark"] .sidebar .shift-button {
+  color:#34D399 !important;
+  background:#1D3D2E !important;
+  border-color:#3B7058 !important;
+}
+html[data-theme="dark"] .sidebar .shift-button:hover {
+  background:#254B39 !important;
+}
+
+/* The empty result is only a placeholder. Generated text becomes editable
+   after the first message is created, and Copy stays unavailable beforehand. */
+.message-box p[contenteditable="false"] {
+  cursor:default;
+}
+.message-box p.is-editable {
+  cursor:text;
+  outline:0;
+  border-radius:5px;
+  transition:outline .15s ease, background .15s ease;
+}
+html[data-theme="light"] .message-box p.is-editable:focus {
+  outline:2px solid #A7DCC2;
+  outline-offset:4px;
+  background:#F3F7F4;
+}
+html[data-theme="dark"] .message-box p.is-editable:focus {
+  outline:2px solid #3B7058;
+  outline-offset:4px;
+  background:#203229;
+}
+html[data-theme="light"] .copy-button:disabled,
+html[data-theme="dark"] .copy-button:disabled {
+  color:var(--theme-text-soft) !important;
+  background:var(--theme-surface-alt) !important;
+  border-color:var(--theme-border) !important;
+  box-shadow:none !important;
+  cursor:not-allowed;
+  opacity:.7;
+}
+
+.history-empty-prompt {
+  min-height:280px;
+  display:grid;
+  place-items:center;
+  text-align:center;
+}
+.history-empty-prompt h2 {
+  color:var(--theme-text);
+  font-size:20px;
+  margin:9px 0 8px;
+}
+.history-empty-prompt p {
+  color:var(--theme-text-soft);
+  font-size:13px;
+  margin:0 0 20px;
+}
+.history-empty-prompt .small-action {
+  min-width:190px;
+}
+
+.copy-history-button {
+  min-height:30px;
+  height:30px;
+  padding:0 9px;
+  border:1px solid var(--theme-border);
+  border-radius:6px;
+  color:var(--theme-accent-text);
+  background:var(--theme-surface-alt);
+  font:9px var(--mono);
+  cursor:pointer;
+}
+.copy-history-button:hover {
+  filter:brightness(1.08);
+}
+.history-item-actions .delete-history-button {
+  margin-left:0;
+}
+@media (max-width:560px) {
+  .history-item-actions {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .history-item-actions .delete-history-button {
+    display:inline-flex;
+    margin:0;
+  }
+}

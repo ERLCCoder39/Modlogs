@@ -35,6 +35,8 @@ const startBreakButton = document.querySelector('#start-break');
 const stopBreakButton = document.querySelector('#stop-break');
 const stopShiftButton = document.querySelector('#stop-shift');
 const resultTitle = document.querySelector('#result-card h2');
+const resultMessageBox = document.querySelector('#message-box');
+const copyButton = document.querySelector('#copy-button');
 const shiftTracker = document.querySelector('#shift-tracker');
 const sidebarShiftSlot = document.querySelector('#sidebar-shift-slot');
 if (shiftTracker && sidebarShiftSlot) sidebarShiftSlot.append(shiftTracker);
@@ -518,7 +520,7 @@ const reasonMap = { rdm:'RDM (Random Deathmatch)', 'random deathmatch':'RDM (Ran
 
 function parsePrompt(raw) {
   const text = raw.trim().replace(/\s+/g, ' ');
-  const actionMatch = text.match(/\b(verbal\s+warning|vw|w([1-3])|warn(?:ing)?|kick(?:ed)?|ban(?:ned)?|jail(?:ed)?|mute|unmute|remind)\b/i);
+  const actionMatch = text.match(/\b(verbal\s+warning|vw|w([1-3])|warn(?:ing)?|kick(?:ed)?|ban(?:ned)?|jail(?:ed)?|load(?:ed)?|mute|unmute|remind)\b/i);
   let action = 'warn';
   let level = 1;
   let player = '';
@@ -569,6 +571,7 @@ function createMessage(details) {
     case 'kick': return `${name}, you are being kicked for ${reasonText}. Do not return within 30 minutes or you may be banned.`;
     case 'ban': return `${name}, you are being banned for ${reasonText}. Do not attempt to evade this ban with an alternate account.`;
     case 'jail': return `${name}, you are being jailed for ${reasonText}. Please follow the server rules before returning.`;
+    case 'load': return `${name}, you are about to be loaded for ${reasonText}. Please do not repeat this action again as you will be moderated.`;
     case 'mute': return `${name}, you are being muted for ${reasonText}. You may speak again when the moderation period ends. Please keep chat respectful.`;
     case 'unmute': return `${name}, your mute has been removed. Please keep chat respectful and follow the server rules going forward.`;
     case 'remind': return `${name}, this is a reminder to follow the server rules regarding ${reasonText}. Thank you for helping keep the server fair.`;
@@ -576,7 +579,12 @@ function createMessage(details) {
   }
 }
 
-function actionLabel(details) { if (details.action === 'warn') return `WARNING · LEVEL ${details.level}`; if (details.action === 'verbal') return 'VERBAL WARNING'; return details.action.toUpperCase(); }
+function ordinal(value) {
+  const number = Number(value);
+  const suffix = number % 100 >= 11 && number % 100 <= 13 ? 'TH' : ({ 1:'ST', 2:'ND', 3:'RD' }[number % 10] || 'TH');
+  return `${number}${suffix}`;
+}
+function actionLabel(details) { if (details.action === 'warn') return `WARNING · ${ordinal(details.level)} WARNING`; if (details.action === 'verbal') return 'VERBAL WARNING'; return details.action.toUpperCase(); }
 function saveHistory(details) {
   removeExpiredHistory();
   const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, prompt: details.raw, action: details.action === 'warn' ? 'WARNING' : details.action === 'verbal' ? 'VERBAL WARNING' : details.action.toUpperCase(), time: 'Just now', createdAt: new Date().toISOString(), message: createMessage(details) };
@@ -585,11 +593,23 @@ function saveHistory(details) {
   renderHistory();
   renderHistoryView();
 }
-function iconForAction(action) { return action === 'BAN' ? '⊘' : action === 'KICK' ? '↗' : action === 'JAIL' ? '▣' : action === 'MUTE' ? '◌' : action === 'WARNING' || action === 'VERBAL WARNING' ? '!' : '✓'; }
+function actionTone(action) {
+  const normalized = String(action || '').toUpperCase();
+  if (normalized === 'BAN') return 'ban';
+  if (normalized === 'KICK') return 'kick';
+  if (normalized === 'JAIL') return 'jail';
+  if (normalized === 'MUTE' || normalized === 'UNMUTE') return 'mute';
+  if (normalized.startsWith('WARNING') || normalized.startsWith('VERBAL WARNING') || normalized === 'REMIND') return 'warning';
+  return 'load';
+}
+function iconForAction(action) {
+  const tone = actionTone(action);
+  return tone === 'ban' ? '⊘' : tone === 'kick' ? '↗' : tone === 'jail' ? '🔒' : tone === 'mute' ? '◌' : tone === 'warning' ? '!' : '▤';
+}
 function renderHistory() {
   renderTodayStats();
   if (!history.length) { historyList.innerHTML = '<div class="empty-history">No recent messages yet.</div>'; return; }
-  historyList.innerHTML = history.slice(0, 4).map((item) => `<div class="history-item"><span class="history-icon">${iconForAction(item.action)}</span><div class="history-copy"><strong>${escapeHtml(item.prompt)}</strong><small>${item.action} · Local template</small></div><span class="history-time">${item.time}</span></div>`).join('');
+  historyList.innerHTML = history.slice(0, 4).map((item) => `<div class="history-item"><span class="history-icon action-${actionTone(item.action)}">${iconForAction(item.action)}</span><div class="history-copy"><strong>${escapeHtml(item.prompt)}</strong><small>${item.action} · Local template</small></div><span class="history-time">${item.time}</span></div>`).join('');
 }
 function dayKey(value) { const date = new Date(value); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
 function dayLabel(key) {
@@ -607,7 +627,7 @@ function renderTodayStats() {
   todayBans.textContent = todayEntries.filter((item) => item.action === 'BAN').length;
   todayJails.textContent = todayEntries.filter((item) => item.action === 'JAIL').length;
   todayMutes.textContent = todayEntries.filter((item) => item.action === 'MUTE').length;
-  todayLoads.textContent = todayEntries.length;
+  todayLoads.textContent = todayEntries.filter((item) => item.action === 'LOAD').length;
 }
 function renderHistoryView() {
   const keys = [...new Set(history.map((item) => dayKey(item.createdAt)))];
@@ -620,9 +640,15 @@ function renderHistoryView() {
   const searchTerm = (historySearch?.value || '').trim().toLowerCase();
   const entries = history.filter((item) => (historyDayFilter.value === 'all' || dayKey(item.createdAt) === historyDayFilter.value) && (!searchTerm || item.prompt.toLowerCase().includes(searchTerm)));
   historyTotal.textContent = `${entries.length} message${entries.length === 1 ? '' : 's'}`;
-  if (!entries.length) { historyGroups.innerHTML = `<div class="card empty-history-page">${searchTerm ? 'No messages found for that username.' : 'No messages saved for this day yet.'}</div>`; return; }
+  if (!entries.length) {
+    const completelyEmpty = history.length === 0 && !searchTerm && historyDayFilter.value === 'all';
+    historyGroups.innerHTML = completelyEmpty
+      ? '<div class="card empty-history-page history-empty-prompt"><div><span class="section-kicker">YOUR HISTORY</span><h2>No messages yet</h2><p>Generate a moderation message and it will appear here.</p><button class="small-action" id="empty-history-generator" type="button">Go to message generator</button></div></div>'
+      : `<div class="card empty-history-page">${searchTerm ? 'No messages found for that username.' : 'No messages saved for this day yet.'}</div>`;
+    return;
+  }
   const groups = entries.reduce((result, item) => { const key = dayKey(item.createdAt); (result[key] ||= []).push(item); return result; }, {});
-  historyGroups.innerHTML = Object.entries(groups).map(([key, items]) => `<section class="history-group"><div class="history-group-heading"><div><span class="section-kicker">${dayLabel(key).toUpperCase()}</span><h2>${items.length} message${items.length === 1 ? '' : 's'}</h2></div><span class="history-date">${key}</span></div>${items.map((item) => `<article class="history-full-item"><div class="history-full-top"><div><span class="history-icon">${iconForAction(item.action)}</span><strong>${escapeHtml(item.prompt)}</strong></div><div class="history-item-actions"><span class="history-action">${escapeHtml(item.action)}</span><button type="button" class="delete-history-button" data-delete-history="${item.id}" aria-label="Delete ${escapeHtml(item.prompt)}">Delete</button></div></div><p>${escapeHtml(item.message || createMessage(parsePrompt(item.prompt)))}</p><small>${new Date(item.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small></article>`).join('')}</section>`).join('');
+  historyGroups.innerHTML = Object.entries(groups).map(([key, items]) => `<section class="history-group"><div class="history-group-heading"><div><span class="section-kicker">${dayLabel(key).toUpperCase()}</span><h2>${items.length} message${items.length === 1 ? '' : 's'}</h2></div><span class="history-date">${key}</span></div>${items.map((item) => `<article class="history-full-item"><div class="history-full-top"><div><span class="history-icon action-${actionTone(item.action)}">${iconForAction(item.action)}</span><strong>${escapeHtml(item.prompt)}</strong></div><div class="history-item-actions"><span class="history-action action-${actionTone(item.action)}">${escapeHtml(item.action)}</span><button type="button" class="copy-history-button" data-copy-history="${item.id}" aria-label="Copy ${escapeHtml(item.prompt)}">Copy</button><button type="button" class="delete-history-button" data-delete-history="${item.id}" aria-label="Delete ${escapeHtml(item.prompt)}">Delete</button></div></div><p>${escapeHtml(item.message || createMessage(parsePrompt(item.prompt)))}</p><small>${new Date(item.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small></article>`).join('')}</section>`).join('');
 }
 function escapeHtml(value) { return value.replace(/[&<>'"]/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#039;', '"':'&quot;' }[char])); }
 function generate() {
@@ -634,6 +660,10 @@ function generate() {
   resultTitle.textContent = 'Your message is ready';
   resultAction.textContent = actionLabel(details);
   resultTime.textContent = 'JUST NOW';
+  resultMessageBox.className = `message-box action-${actionTone(actionLabel(details))}`;
+  generatedMessage.contentEditable = 'true';
+  generatedMessage.classList.add('is-editable');
+  copyButton.disabled = false;
   saveHistory(details);
   addDebugLog(`Generated ${details.action} for ${details.player}`);
   showToast('Message generated');
@@ -644,7 +674,7 @@ promptInput.addEventListener('input', () => { charCount.textContent = `${promptI
 promptInput.addEventListener('keydown', (event) => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') generate(); });
 document.querySelector('#generate').addEventListener('click', generate);
 document.querySelectorAll('[data-prompt]').forEach((button) => button.addEventListener('click', () => { promptInput.value = button.dataset.prompt; promptInput.dispatchEvent(new Event('input')); promptInput.focus(); }));
-document.querySelector('#copy-button').addEventListener('click', async () => { try { await navigator.clipboard.writeText(generatedMessage.textContent); showToast('Message copied to clipboard'); } catch { showToast('Select and copy the message manually'); } });
+copyButton.addEventListener('click', async () => { if (copyButton.disabled) return; try { await navigator.clipboard.writeText(generatedMessage.textContent.trim()); showToast('Message copied to clipboard'); } catch { showToast('Select and copy the message manually'); } });
 function clearHistory() {
   if (!history.length) { showToast('There is no history to clear'); return; }
   clearHistoryModal.hidden = false;
@@ -739,6 +769,22 @@ document.querySelector('#group-list').addEventListener('click', (event) => {
   saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Deleted group ${name}`); showToast(`${name} deleted`);
 });
 historyGroups.addEventListener('click', (event) => {
+  const generatorButton = event.target.closest('#empty-history-generator');
+  if (generatorButton) {
+    switchView('generator');
+    window.history.replaceState(null, '', '#generator');
+    promptInput.focus();
+    return;
+  }
+  const copyButton = event.target.closest('[data-copy-history]');
+  if (copyButton) {
+    const item = history.find((entry) => entry.id === copyButton.dataset.copyHistory);
+    if (!item) return;
+    navigator.clipboard.writeText(item.message || createMessage(parsePrompt(item.prompt)))
+      .then(() => showToast('Past message copied'))
+      .catch(() => showToast('Select and copy the message manually'));
+    return;
+  }
   const deleteButton = event.target.closest('[data-delete-history]');
   if (!deleteButton) return;
   history = history.filter((item) => item.id !== deleteButton.dataset.deleteHistory);
@@ -764,8 +810,11 @@ function switchView(view) {
 document.querySelectorAll('[data-view]').forEach((item) => item.addEventListener('click', (event) => { event.preventDefault(); const target = item.dataset.view === 'account' && !isAuthenticated ? 'signin' : item.dataset.view; switchView(target); window.history.replaceState(null, '', `#${target}`); }));
 window.addEventListener('hashchange', () => switchView(window.location.hash.slice(1)));
 charCount.textContent = `${promptInput.value.length} / 500`;
-resultTitle.textContent = 'Ready for your command';
+resultTitle.textContent = 'Waiting for your command';
 generatedMessage.textContent = 'Your generated message will appear here.';
+generatedMessage.contentEditable = 'false';
+generatedMessage.classList.remove('is-editable');
+copyButton.disabled = true;
 resultAction.textContent = 'WAITING FOR INPUT';
 resultTime.textContent = 'READY';
 renderGroupSelect();
@@ -781,6 +830,8 @@ applyFontSize(localStorage.getItem('modlogs-font-size') || 'medium');
 document.querySelector('.footer span').textContent = `MODLOGS v${APP_VERSION}`;
 document.querySelector('.developer-grid > div:first-child strong').textContent = `ModLogs v${APP_VERSION}`;
 document.querySelector('#create-account').textContent = 'Create account or sign in';
+const homeEyebrow = document.querySelector('.home-hero .eyebrow');
+if (homeEyebrow) homeEyebrow.textContent = '- ModForge -';
 document.querySelector('#account-view .history-page-heading p').textContent = 'Manage your ModLogs account and profile settings.';
 document.querySelector('.account-card .settings-help').textContent = 'Use your email and password for your ModLogs account.';
 accountCardTitle.textContent = 'Sign in or create an account';

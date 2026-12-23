@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1.11.4" />
+    <link rel="stylesheet" href="styles.css?v=1.12.2" />
   </head>
   <body>
     <div class="app-shell">
@@ -42,14 +42,14 @@
               <div class="card composer-card">
                 <div class="card-topline"><div class="section-label"><div><strong>Describe the situation</strong><small>username + punishment + reason</small></div></div></div>
                 <div class="prompt-wrap"><textarea id="prompt" placeholder="e.g. user123 w1 fail rp" spellcheck="false">user123 w1 fail rp</textarea><div class="prompt-footer"><span><span class="green-dot"></span> Ready to generate</span><span id="char-count">0 / 500</span></div></div>
-                <div class="quick-prompts"><span>Try an example</span><button type="button" data-prompt="user123 w1 fail rp">Warning 1</button><button type="button" data-prompt="user123 vw fail rp">Verbal warning</button><button type="button" data-prompt="user123 kick fail rp">Kick</button><button type="button" data-prompt="user123 ban fail rp">Ban</button></div>
+                <div class="quick-prompts"><span>Try an example</span><button type="button" data-prompt="user123 w1 fail rp">Warning 1</button><button type="button" data-prompt="user123 vw fail rp">Verbal warning</button><button type="button" data-prompt="user123 kick fail rp">Kick</button><button type="button" data-prompt="user123 ban fail rp">Ban</button><button type="button" data-prompt="user123 mute fail rp">Mute</button><button type="button" data-prompt="user123 load fail rp">Load</button></div>
                 <button class="generate-button" id="generate" type="button"><span>Generate message</span><span class="button-arrow">→</span></button>
               </div>
               <div class="card recent-card" id="history"><div class="recent-heading"><div><span class="section-kicker">YOUR WORKSPACE</span><h2>Recent messages</h2></div><button type="button" class="text-button" id="clear-history">Clear history</button></div><div id="history-list" class="history-list"></div></div>
             </div>
             <div class="result-column">
-              <div class="result-card" id="result-card"><div class="result-glow"></div><div class="result-header"><div><h2>Your message is ready</h2></div></div><div class="message-box" id="message-box"><div class="message-meta"><span class="roblox-dot"></span><span id="result-action">WARNING · LEVEL 1</span><span class="message-time" id="result-time">JUST NOW</span></div><p id="generated-message">User123, you are being given warning 1 for FailRP. Please correct this behavior before continuing. Further violations may result in additional moderation action.</p></div><div class="result-footer"><button class="copy-button" id="copy-button" type="button"><span>▣</span> Copy message</button></div></div>
-              <div class="mini-stats today-stats"><div><span class="stat-icon purple">!</span><div><strong id="today-warnings">0</strong><small>Warnings today</small></div></div><div><span class="stat-icon orange">↗</span><div><strong id="today-kicks">0</strong><small>Kicks today</small></div></div><div><span class="stat-icon red">⊘</span><div><strong id="today-bans">0</strong><small>Bans today</small></div></div><div><span class="stat-icon jail">▣</span><div><strong id="today-jails">0</strong><small>Jails today</small></div></div><div><span class="stat-icon mute">◌</span><div><strong id="today-mutes">0</strong><small>Mutes today</small></div></div><div><span class="stat-icon load">▤</span><div><strong id="today-loads">0</strong><small>Loads today</small></div></div></div>
+              <div class="result-card" id="result-card"><div class="result-glow"></div><div class="result-header"><div><h2>Your message is ready</h2></div></div><div class="message-box" id="message-box"><div class="message-meta"><span class="roblox-dot"></span><span id="result-action">WARNING · LEVEL 1</span><span class="message-time" id="result-time">JUST NOW</span></div><p id="generated-message" contenteditable="false" role="textbox" aria-label="Generated moderation message" spellcheck="true">User123, you are being given warning 1 for FailRP. Please correct this behavior before continuing. Further violations may result in additional moderation action.</p></div><div class="result-footer"><button class="copy-button" id="copy-button" type="button" disabled><span>▣</span> Copy message</button></div></div>
+              <div class="mini-stats today-stats"><div><span class="stat-icon purple">!</span><div><strong id="today-warnings">0</strong><small>Warnings today</small></div></div><div><span class="stat-icon orange">↗</span><div><strong id="today-kicks">0</strong><small>Kicks today</small></div></div><div><span class="stat-icon red">⊘</span><div><strong id="today-bans">0</strong><small>Bans today</small></div></div><div><span class="stat-icon jail">🔒</span><div><strong id="today-jails">0</strong><small>Jails today</small></div></div><div><span class="stat-icon mute">◌</span><div><strong id="today-mutes">0</strong><small>Mutes today</small></div></div><div><span class="stat-icon load">▤</span><div><strong id="today-loads">0</strong><small>Loads today</small></div></div></div>
             </div>
           </section>
           <footer class="footer"><span>MODLOGS v2.2</span><span>Rule-based templates · No API key needed</span><a href="#privacy">Privacy &amp; safety</a></footer>
@@ -84,6 +84,6 @@
     <div class="account-modal-backdrop" id="privacy-modal" hidden><div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title" aria-describedby="privacy-copy"><div class="account-modal-icon privacy-icon">i</div><span class="section-kicker">PRIVACY &amp; SAFETY</span><h2 id="privacy-title">How your information is kept</h2><p id="privacy-copy">ModLogs keeps your generated messages, groups, profile name, preferences, and shift history in this browser so the app can remember your workspace. You can remove saved messages and reset local data from the app. If you use an account, your sign-in email is used only to provide account access. We do not use your moderation notes to create advertisements.</p><div class="account-modal-actions"><button class="small-action modal-secondary" id="close-privacy" type="button">Close</button></div></div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=2.2.8"></script>
+    <script src="script.js?v=2.2.18"></script>
   </body>
 </html>
