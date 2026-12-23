@@ -2027,6 +2027,27 @@ html[data-theme="dark"] .signin-view .signin-card {
 .history-view .message-history-card .history-groups {
   margin-top:18px;
 }
+.history-view .message-history-card {
+  padding:18px 20px;
+}
+.history-view .message-history-card .history-groups {
+  grid-column:auto;
+  grid-row:auto;
+  margin-top:16px;
+}
+.history-view .shift-history-list {
+  border-top:0;
+  margin-top:16px;
+}
+.history-view .message-history-card > .recent-heading,
+.history-view .shift-history-card > .recent-heading {
+  padding-bottom:14px;
+  border-bottom:1px solid var(--theme-border);
+}
+.history-view .history-toolbar {
+  border-bottom:0;
+  padding-bottom:0;
+}
 .history-card-actions {
   display:flex;
   align-items:center;
@@ -2100,6 +2121,16 @@ html[data-theme="dark"] .signin-view .signin-card {
   background:var(--theme-surface-alt);
   font:9px var(--mono);
   cursor:pointer;
+}
+html[data-theme="light"] .delete-shift-button {
+  color:#536B5C !important;
+  background:#EEF5F1 !important;
+  border-color:#D8E5DD !important;
+}
+html[data-theme="dark"] .delete-shift-button {
+  color:#A3B8AB !important;
+  background:#203229 !important;
+  border-color:#314239 !important;
 }
 .delete-shift-button:hover {
   color:#9F1239;
