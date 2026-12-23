@@ -16,7 +16,7 @@ user123 kick fail rp
 user123 ban fail rp
 ```
 
-Supported punishment words include `w1`, `w2`, `w3`, `warn`, `warning`, `vw`, `verbal warning`, `kick`, `ban`, `mute`, `unmute`,`load` and `remind`. The reason is everything after the punishment. Common reasons such as `fail rp`, `rdm`, `exploiting`, `harassment`, `spam`, and `trolling` are formatted automatically.
+Supported punishment words include `w1`, `w2`, `w3`, `warn`, `warning`, `vw`, `verbal warning`, `kick`, `ban`, `mute`, `unmute`,`load`, and `remind`. The reason is everything after the punishment. Common reasons such as `fail rp`, `rdm`, `exploiting`, `harassment`, `spam`, and `trolling` are formatted automatically.
 
 The app also understands the older format `warn 1 randomuser_123 RDM`.
 
