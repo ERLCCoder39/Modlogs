@@ -37,6 +37,53 @@ try {
   shiftState = { status: 'idle', activeMs: 0 };
 }
 let shiftTimer;
+const authEmail = document.querySelector('#auth-email');
+const authPassword = document.querySelector('#auth-password');
+const authSignInButton = document.querySelector('#auth-sign-in');
+const authSignUpButton = document.querySelector('#auth-sign-up');
+const authSignOutButton = document.querySelector('#auth-sign-out');
+const authMessage = document.querySelector('#auth-message');
+const authUser = document.querySelector('#auth-user');
+let supabaseClient = null;
+
+function updateAuthUI(session) {
+  authEmail.hidden = Boolean(session);
+  authPassword.hidden = Boolean(session);
+  authSignInButton.hidden = Boolean(session);
+  authSignUpButton.hidden = Boolean(session);
+  authSignOutButton.hidden = !session;
+  authUser.hidden = !session;
+  authUser.textContent = session?.user?.email || '';
+  authMessage.textContent = session ? 'Signed in.' : 'Not signed in.';
+  authMessage.className = `auth-message${session ? ' success' : ''}`;
+}
+async function initializeEmailAuth() {
+  const config = window.MODLOGS_SUPABASE_CONFIG || {};
+  if (!window.supabase || !config.url || !config.anonKey) {
+    authMessage.textContent = 'Add Supabase settings to enable accounts.';
+    return;
+  }
+  supabaseClient = window.supabase.createClient(config.url, config.anonKey);
+  const { data } = await supabaseClient.auth.getSession();
+  updateAuthUI(data.session);
+  supabaseClient.auth.onAuthStateChange((_event, session) => updateAuthUI(session));
+}
+async function signInWithEmail() {
+  if (!supabaseClient) { authMessage.textContent = 'Supabase is not configured yet.'; return; }
+  const { error } = await supabaseClient.auth.signInWithPassword({ email: authEmail.value.trim(), password: authPassword.value });
+  authMessage.textContent = error ? error.message : 'Signed in.';
+}
+async function signUpWithEmail() {
+  if (!supabaseClient) { authMessage.textContent = 'Supabase is not configured yet.'; return; }
+  const options = window.location.protocol === 'file:' ? {} : { emailRedirectTo: `${window.location.origin}${window.location.pathname}` };
+  const { data, error } = await supabaseClient.auth.signUp({ email: authEmail.value.trim(), password: authPassword.value, options });
+  authMessage.textContent = error ? error.message : data.session ? 'Account created and signed in.' : 'Account created. Check your email to confirm it.';
+}
+async function signOutEmail() {
+  if (!supabaseClient) return;
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) authMessage.textContent = error.message;
+}
 
 const starterHistory = [
   { prompt: 'warn 1 randomuser_123 RDM', action: 'WARNING', time: '2 min ago', createdAt: new Date(Date.now() - 2 * 60000).toISOString() },
@@ -384,6 +431,9 @@ document.querySelector('#profile-link').addEventListener('keydown', (event) => {
 document.querySelector('#top-avatar').addEventListener('click', () => { switchView('settings'); window.history.replaceState(null, '', '#settings'); });
 document.querySelector('#top-avatar').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
 document.querySelector('#notifications-button').addEventListener('click', () => showToast('No new notifications'));
+authSignInButton.addEventListener('click', signInWithEmail);
+authSignUpButton.addEventListener('click', signUpWithEmail);
+authSignOutButton.addEventListener('click', signOutEmail);
 startShiftButton.addEventListener('click', startShift);
 startBreakButton.addEventListener('click', startBreak);
 stopBreakButton.addEventListener('click', stopBreak);
@@ -436,3 +486,4 @@ applyTheme(localStorage.getItem('modforge-theme') || 'dark');
 switchView(initialView);
 renderShiftTracker();
 shiftTimer = window.setInterval(updateShiftTimer, 1000);
+initializeEmailAuth();

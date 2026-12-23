@@ -38,3 +38,5 @@ The top-left workspace breadcrumb has been removed. Use the sun/moon button in t
 
 The top bar also includes a shift timer. Start a shift to count active time up to two hours, use Start break and Stop break to pause and resume the timer, and use Stop shift to finish. The current shift is saved in this browser so it can continue after a refresh.
 
+Email accounts are prepared through Supabase. Add your Supabase project URL and public anon key to `supabase-config.js`, keep Email enabled under Supabase Authentication → Providers, and publish the site over HTTP/HTTPS. Users can create accounts, sign in, and sign out from Settings. Never put a Supabase `service_role` key in the browser.
+
