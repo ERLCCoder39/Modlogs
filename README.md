@@ -28,7 +28,7 @@ The generator also shows today’s warning, kick, and ban totals for the active 
 
 Use the workspace selector in the sidebar to switch groups. Settings lets you add groups, rename the active group, and change the profile display name and role. Each group stores a separate history.
 
-New visitors see a Home screen with a **Start ModLogs** button. No login is required. The workspace card opens Settings when clicked, while the dropdown inside it switches groups directly.
+New visitors see a Home screen with centered **Start ModLogs** and **Create account** buttons. The account button opens the email/password form in Settings. No login is required to use the generator. The workspace card opens Settings when clicked, while the dropdown inside it switches groups directly.
 
 Returning to Home or clicking **Start ModLogs** again never clears history; group history remains stored in the browser.
 

@@ -249,7 +249,7 @@ function addGroup() {
   renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Added group ${name}`); showToast(`${name} added`);
 }
 function exportData() {
-  const payload = { app: 'ModLogs', version: '1.3', exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups };
+  const payload = { app: 'ModLogs', version: '1.5', exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `modlogs-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(link.href); addDebugLog('Exported workspace backup'); showToast('Backup exported');
 }
@@ -443,6 +443,7 @@ themeToggle.addEventListener('click', () => { const nextTheme = document.documen
 document.querySelector('#workspace-button').addEventListener('click', (event) => { if (event.target.closest('#group-select')) return; switchView('settings'); window.history.replaceState(null, '', '#settings'); });
 document.querySelector('#workspace-button').addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('#group-select')) { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
 document.querySelector('#start-modforge').addEventListener('click', () => { saveState(); localStorage.setItem('modforge-onboarded', 'true'); switchView('generator'); window.history.replaceState(null, '', '#generator'); addDebugLog('Started ModLogs'); showToast('Welcome to ModLogs'); });
+document.querySelector('#create-account').addEventListener('click', () => { switchView('settings'); window.history.replaceState(null, '', '#settings'); window.setTimeout(() => authEmail.focus(), 0); showToast('Create your account in Settings'); });
 document.querySelector('#group-list').addEventListener('click', (event) => {
   const deleteButton = event.target.closest('[data-delete-group]');
   if (!deleteButton || deleteButton.disabled) return;
