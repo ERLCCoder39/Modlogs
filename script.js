@@ -27,7 +27,8 @@ const topAvatar = document.querySelector('#top-avatar');
 const themeToggle = document.querySelector('#theme-toggle');
 const fontSizeSelect = document.querySelector('#font-size-select');
 const DEV_PASSCODE_HASH = 2322038802;
-const SHIFT_LIMIT_MS = 2 * 60 * 60 * 1000;
+// Internal safeguard only: shifts automatically finish at 24 hours.
+const SHIFT_AUTO_STOP_MS = 24 * 60 * 60 * 1000;
 const shiftLabel = document.querySelector('#shift-label');
 const shiftTime = document.querySelector('#shift-time');
 const startShiftButton = document.querySelector('#start-shift');
@@ -89,11 +90,16 @@ const firstStartClose = document.querySelector('#first-start-close');
 const clearHistoryModal = document.querySelector('#clear-history-modal');
 const confirmClearHistoryButton = document.querySelector('#confirm-clear-history');
 const cancelClearHistoryButton = document.querySelector('#cancel-clear-history');
+const clearHistoryKicker = document.querySelector('#clear-history-kicker');
+let pendingConfirmAction = null;
 const privacyModal = document.querySelector('#privacy-modal');
 const closePrivacyButton = document.querySelector('#close-privacy');
 const privacyLink = document.querySelector('.footer a[href="#privacy"]');
 let supabaseClient = null;
 let isAuthenticated = false;
+let remoteWorkspaceSyncTimer;
+let remoteWorkspaceApplying = false;
+let remoteWorkspaceUserId = '';
 
 function knownAccountEmails() {
   try {
@@ -128,6 +134,68 @@ function isExistingAccountError(error) {
 function isEmailRateLimitError(error) {
   const text = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
   return /rate limit exceeded|over_email_send_rate_limit|email.*rate limit/.test(text);
+}
+
+function workspaceSnapshot() {
+  return {
+    version: 1,
+    savedAt: new Date().toISOString(),
+    activeGroup,
+    profile: { name: appState.profile.name || 'User' },
+    groups: Object.fromEntries(Object.entries(appState.groups).map(([name, entries]) => [name, Array.isArray(entries) ? entries.slice(0, 500) : []])),
+    shiftHistory: Array.isArray(shiftHistory) ? shiftHistory.slice(0, 100) : [],
+    shiftState: { ...shiftState }
+  };
+}
+
+function scheduleWorkspaceSync() {
+  if (!isAuthenticated || !supabaseClient || remoteWorkspaceApplying) return;
+  window.clearTimeout(remoteWorkspaceSyncTimer);
+  remoteWorkspaceSyncTimer = window.setTimeout(() => { syncWorkspaceToAccount(); }, 700);
+}
+
+async function syncWorkspaceToAccount() {
+  if (!isAuthenticated || !supabaseClient || remoteWorkspaceApplying) return;
+  const { error } = await supabaseClient.auth.updateUser({ data: { modlogsWorkspace: workspaceSnapshot() } });
+  if (error) addDebugLog(`Account workspace sync failed: ${error.message}`);
+}
+
+function normalizedRemoteWorkspace(value) {
+  if (!value || typeof value !== 'object' || !value.groups || typeof value.groups !== 'object') return null;
+  const groups = Object.fromEntries(Object.entries(value.groups).filter(([name, entries]) => typeof name === 'string' && name.trim() && Array.isArray(entries)).map(([name, entries]) => [name, entries.slice(0, 500)]));
+  if (!Object.keys(groups).length) return null;
+  const profileName = typeof value.profile?.name === 'string' && value.profile.name.trim() ? value.profile.name.trim() : 'User';
+  return { groups, activeGroup: groups[value.activeGroup] ? value.activeGroup : Object.keys(groups)[0], profile: { name: profileName }, shiftHistory: Array.isArray(value.shiftHistory) ? value.shiftHistory.slice(0, 100) : null, shiftState: value.shiftState && typeof value.shiftState === 'object' ? value.shiftState : null };
+}
+
+async function loadWorkspaceFromAccount(session) {
+  const remote = normalizedRemoteWorkspace(session?.user?.user_metadata?.modlogsWorkspace);
+  remoteWorkspaceUserId = session?.user?.id || '';
+  if (!remote) {
+    scheduleWorkspaceSync();
+    return;
+  }
+  remoteWorkspaceApplying = true;
+  try {
+    appState.groups = remote.groups;
+    appState.activeGroup = remote.activeGroup;
+    appState.profile = { ...appState.profile, ...remote.profile };
+    activeGroup = remote.activeGroup;
+    history = appState.groups[activeGroup] || [];
+    if (remote.shiftHistory) shiftHistory = remote.shiftHistory;
+    if (remote.shiftState && ['idle', 'working', 'break', 'finished'].includes(remote.shiftState.status)) shiftState = remote.shiftState;
+    saveState();
+    saveShiftHistory();
+    renderGroupSelect();
+    renderProfile();
+    renderSettings();
+    renderHistory();
+    renderHistoryView();
+    renderShiftHistory();
+    renderShiftTracker();
+  } finally {
+    remoteWorkspaceApplying = false;
+  }
 }
 
 function updateAuthUI(session) {
@@ -180,7 +248,8 @@ async function initializeEmailAuth() {
   const { data } = await supabaseClient.auth.getSession();
   if (data.session?.user?.email) rememberAccountEmail(data.session.user.email.trim().toLowerCase());
   updateAuthUI(data.session);
-  supabaseClient.auth.onAuthStateChange((_event, session) => updateAuthUI(session));
+  if (data.session) await loadWorkspaceFromAccount(data.session);
+  supabaseClient.auth.onAuthStateChange((_event, session) => { updateAuthUI(session); if (session) void loadWorkspaceFromAccount(session); });
 }
 async function signInWithEmail() {
   if (!supabaseClient) { authMessage.textContent = 'Email accounts are not connected yet.'; return; }
@@ -206,11 +275,16 @@ async function signOutEmail() {
   const { error } = await supabaseClient.auth.signOut();
   if (error) authMessage.textContent = error.message;
   if (!error) {
-    appState.profile = { ...appState.profile, name: 'User' };
-    profileBeforeAuth = { ...appState.profile };
-    saveState();
-    renderProfile();
-    renderSettings();
+    remoteWorkspaceApplying = true;
+    try {
+      appState.profile = { ...appState.profile, name: 'User' };
+      profileBeforeAuth = { ...appState.profile };
+      saveState();
+      renderProfile();
+      renderSettings();
+    } finally {
+      remoteWorkspaceApplying = false;
+    }
     updateAuthUI(null);
     showToast('Signed out. Profile reset.');
   }
@@ -222,7 +296,7 @@ async function signInFromTab() {
   const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: authPassword.value });
   authMessage.textContent = error ? error.message : 'Signed in.';
   authMessage.className = `auth-message${error ? ' error' : ' success'}`;
-  if (!error) { updateAuthUI(data.session); switchView('account'); window.history.replaceState(null, '', '#account'); }
+  if (!error) { updateAuthUI(data.session); await loadWorkspaceFromAccount(data.session); switchView('account'); window.history.replaceState(null, '', '#account'); }
 }
 async function resetPassword() {
   if (!supabaseClient) { authMessage.textContent = 'Email accounts are not connected yet.'; authMessage.className = 'auth-message error'; return; }
@@ -258,7 +332,7 @@ let profileBeforeAuth = { ...appState.profile };
 appState.profile = { ...appState.profile, name: 'User' };
 let activeGroup = appState.groups[appState.activeGroup] ? appState.activeGroup : Object.keys(appState.groups)[0];
 let history = appState.groups[activeGroup] || [];
-function saveState() { appState.activeGroup = activeGroup; appState.groups[activeGroup] = history; localStorage.setItem('modforge-state', JSON.stringify(appState)); }
+function saveState() { appState.activeGroup = activeGroup; appState.groups[activeGroup] = history; localStorage.setItem('modforge-state', JSON.stringify(appState)); scheduleWorkspaceSync(); }
 function resetToLoggedOutDefaults() {
   appState.groups = { 'No Group': [] };
   appState.profile = { name: 'User', role: 'Administrator' };
@@ -338,10 +412,10 @@ function unlockDeveloperPanel() {
     showToast('Developer panel locked');
   }
 }
-function saveShiftState() { localStorage.setItem('modlogs-shift', JSON.stringify(shiftState)); }
-function saveShiftHistory() { localStorage.setItem('modlogs-shift-history', JSON.stringify(shiftHistory.slice(0, 100))); }
+function saveShiftState() { localStorage.setItem('modlogs-shift', JSON.stringify(shiftState)); scheduleWorkspaceSync(); }
+function saveShiftHistory() { localStorage.setItem('modlogs-shift-history', JSON.stringify(shiftHistory.slice(0, 100))); scheduleWorkspaceSync(); }
 function recordShiftCompletion() {
-  const durationMs = Math.min(SHIFT_LIMIT_MS, shiftState.activeMs || 0);
+  const durationMs = Math.min(SHIFT_AUTO_STOP_MS, shiftState.activeMs || 0);
   const entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, durationMs, endedAt: new Date().toISOString(), group: activeGroup || 'No Group' };
   shiftHistory = [entry, ...shiftHistory].slice(0, 100);
   saveShiftHistory();
@@ -388,11 +462,11 @@ function formatShiftTime(milliseconds) {
 }
 function getShiftActiveMs() {
   const runningMs = shiftState.status === 'working' && shiftState.lastResumedAt ? Date.now() - shiftState.lastResumedAt : 0;
-  return Math.min(SHIFT_LIMIT_MS, (shiftState.activeMs || 0) + runningMs);
+  return Math.min(SHIFT_AUTO_STOP_MS, (shiftState.activeMs || 0) + runningMs);
 }
 function renderShiftTracker() {
   const activeMs = getShiftActiveMs();
-  shiftTime.textContent = `${formatShiftTime(activeMs)} / 02:00:00`;
+  shiftTime.textContent = formatShiftTime(activeMs);
   shiftLabel.textContent = shiftState.status === 'working' ? 'Shift active' : shiftState.status === 'break' ? 'On break' : shiftState.status === 'finished' ? 'Shift complete' : 'Ready to start';
   startShiftButton.hidden = !['idle', 'finished'].includes(shiftState.status);
   startBreakButton.hidden = shiftState.status !== 'working';
@@ -401,15 +475,15 @@ function renderShiftTracker() {
 }
 function updateShiftTimer() {
   renderTodayStats();
-  if (shiftState.status === 'working' && getShiftActiveMs() >= SHIFT_LIMIT_MS) {
-    shiftState.activeMs = SHIFT_LIMIT_MS;
+  if (shiftState.status === 'working' && getShiftActiveMs() >= SHIFT_AUTO_STOP_MS) {
+    shiftState.activeMs = SHIFT_AUTO_STOP_MS;
     recordShiftCompletion();
     shiftState.status = 'finished';
     shiftState.lastResumedAt = null;
     saveShiftState();
     renderShiftTracker();
-    addDebugLog('Shift reached the 2-hour limit');
-    showToast('Shift reached the 2-hour limit');
+    addDebugLog('Shift reached the 24-hour automatic stop');
+    showToast('Shift automatically stopped after 24 hours');
     return;
   }
   renderShiftTracker();
@@ -491,16 +565,18 @@ function importData(file) {
       const imported = JSON.parse(reader.result);
       const groups = Object.fromEntries(Object.entries(imported.groups || {}).filter(([name, entries]) => typeof name === 'string' && Array.isArray(entries)));
       if (!Object.keys(groups).length) throw new Error('No groups found');
-      if (!window.confirm('Import this backup and replace the current groups and history?')) return;
-      appState.groups = groups; appState.profile = imported.profile || appState.profile; activeGroup = groups[imported.activeGroup] ? imported.activeGroup : Object.keys(groups)[0]; history = appState.groups[activeGroup] || [];
-      saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog('Imported workspace backup'); showToast('Backup imported');
+      showConfirmModal('Import backup?', 'This will replace the current groups and message history with the selected backup.', 'Import backup', 'IMPORT BACKUP', () => {
+        appState.groups = groups; appState.profile = imported.profile || appState.profile; activeGroup = groups[imported.activeGroup] ? imported.activeGroup : Object.keys(groups)[0]; history = appState.groups[activeGroup] || [];
+        saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog('Imported workspace backup'); showToast('Backup imported');
+      });
     } catch { showToast('That backup file is not valid.'); }
   };
   reader.readAsText(file);
 }
 function resetDemoData() {
-  if (!window.confirm('Reset all groups, history, and profile data to the demo state?')) return;
-  appState.groups = { 'No Group': starterHistory.map((item) => ({ ...item })) }; appState.profile = { name: 'User', role: 'Administrator' }; activeGroup = 'No Group'; history = appState.groups[activeGroup]; saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog('Reset demo data'); showToast('Demo data reset');
+  showConfirmModal('Reset demo data?', 'This will replace all groups, history, and profile data with the demo state.', 'Reset demo', 'RESET DEMO DATA', () => {
+    appState.groups = { 'No Group': starterHistory.map((item) => ({ ...item })) }; appState.profile = { name: 'User', role: 'Administrator' }; activeGroup = 'No Group'; history = appState.groups[activeGroup]; saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog('Reset demo data'); showToast('Demo data reset');
+  });
 }
 
 function removeExpiredHistory() {
@@ -675,31 +751,45 @@ promptInput.addEventListener('keydown', (event) => { if ((event.metaKey || event
 document.querySelector('#generate').addEventListener('click', generate);
 document.querySelectorAll('[data-prompt]').forEach((button) => button.addEventListener('click', () => { promptInput.value = button.dataset.prompt; promptInput.dispatchEvent(new Event('input')); promptInput.focus(); }));
 copyButton.addEventListener('click', async () => { if (copyButton.disabled) return; try { await navigator.clipboard.writeText(generatedMessage.textContent.trim()); showToast('Message copied to clipboard'); } catch { showToast('Select and copy the message manually'); } });
-function clearHistory() {
-  if (!history.length) { showToast('There is no history to clear'); return; }
+function showConfirmModal(title, copy, confirmLabel, kicker, action) {
+  pendingConfirmAction = action;
+  clearHistoryKicker.textContent = kicker;
+  document.querySelector('#clear-history-title').textContent = title;
+  document.querySelector('#clear-history-copy').textContent = copy;
+  confirmClearHistoryButton.textContent = confirmLabel;
   clearHistoryModal.hidden = false;
   cancelClearHistoryButton.focus();
 }
+function clearHistory() {
+  if (!history.length) { showToast('There is no history to clear'); return; }
+  showConfirmModal('Delete all history?', 'This removes every saved message from the current group. This action cannot be undone.', 'Delete history', 'CLEAR HISTORY', () => {
+    history = [];
+    saveState();
+    renderHistory();
+    renderHistoryView();
+    addDebugLog(`Cleared history for ${activeGroup}`);
+    showToast('History cleared');
+  });
+}
 function hideClearHistoryModal() {
   clearHistoryModal.hidden = true;
+  pendingConfirmAction = null;
 }
 function confirmClearHistory() {
+  const action = pendingConfirmAction;
+  pendingConfirmAction = null;
   hideClearHistoryModal();
-  history = [];
-  saveState();
-  renderHistory();
-  renderHistoryView();
-  addDebugLog(`Cleared history for ${activeGroup}`);
-  showToast('History cleared');
+  if (action) action();
 }
 function clearShiftHistory() {
   if (!shiftHistory.length) { showToast('There is no shift history to clear'); return; }
-  if (!window.confirm('Delete all shift history?')) return;
-  shiftHistory = [];
-  saveShiftHistory();
-  renderShiftHistory();
-  addDebugLog('Cleared shift history');
-  showToast('Shift history cleared');
+  showConfirmModal('Delete all shift history?', 'This removes every completed shift from your history. This action cannot be undone.', 'Delete shifts', 'CLEAR SHIFT HISTORY', () => {
+    shiftHistory = [];
+    saveShiftHistory();
+    renderShiftHistory();
+    addDebugLog('Cleared shift history');
+    showToast('Shift history cleared');
+  });
 }
 function showPrivacyModal() {
   privacyModal.hidden = false;
@@ -763,11 +853,12 @@ stopShiftButton.addEventListener('click', stopShift);
 shiftHistoryList.addEventListener('click', (event) => {
   const deleteButton = event.target.closest('[data-delete-shift]');
   if (!deleteButton) return;
-  if (!window.confirm('Delete this shift from history?')) return;
-  shiftHistory = shiftHistory.filter((item) => item.id !== deleteButton.dataset.deleteShift);
-  saveShiftHistory();
-  renderShiftHistory();
-  showToast('Shift deleted');
+  showConfirmModal('Delete this shift?', 'This completed shift will be removed from your shift history.', 'Delete shift', 'DELETE SHIFT', () => {
+    shiftHistory = shiftHistory.filter((item) => item.id !== deleteButton.dataset.deleteShift);
+    saveShiftHistory();
+    renderShiftHistory();
+    showToast('Shift deleted');
+  });
 });
 function applyTheme(theme) { document.documentElement.dataset.theme = theme; themeToggle.querySelector('.theme-symbol').textContent = theme === 'light' ? '☾' : '☼'; themeToggle.querySelector('.theme-label').textContent = theme === 'light' ? 'Dark' : 'Light'; themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false'); themeToggle.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'); }
 function applyFontSize(size) { const nextSize = ['small', 'medium', 'large'].includes(size) ? size : 'medium'; document.documentElement.dataset.fontSize = nextSize; fontSizeSelect.value = nextSize; localStorage.setItem('modlogs-font-size', nextSize); }
@@ -782,10 +873,11 @@ document.querySelector('#group-list').addEventListener('click', (event) => {
   const deleteButton = event.target.closest('[data-delete-group]');
   if (!deleteButton || deleteButton.disabled) return;
   const name = deleteButton.dataset.deleteGroup;
-  if (!window.confirm(`Delete ${name} and its history?`)) return;
-  delete appState.groups[name];
-  if (activeGroup === name) { activeGroup = Object.keys(appState.groups)[0]; history = appState.groups[activeGroup] || []; }
-  saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Deleted group ${name}`); showToast(`${name} deleted`);
+  showConfirmModal(`Delete ${name}?`, `This will delete the group and all of its saved message history.`, 'Delete group', 'DELETE GROUP', () => {
+    delete appState.groups[name];
+    if (activeGroup === name) { activeGroup = Object.keys(appState.groups)[0]; history = appState.groups[activeGroup] || []; }
+    saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Deleted group ${name}`); showToast(`${name} deleted`);
+  });
 });
 historyGroups.addEventListener('click', (event) => {
   const generatorButton = event.target.closest('#empty-history-generator');

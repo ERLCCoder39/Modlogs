@@ -2016,6 +2016,33 @@ html[data-theme="dark"] .signin-view .signin-card {
   border-color:transparent !important;
   box-shadow:none !important;
 }
+
+/* Keep each history action in the top-right corner of its own card. */
+.history-view .message-history-card {
+  grid-column:1;
+  grid-row:3;
+  min-width:0;
+  margin:0;
+}
+.history-view .message-history-card .history-groups {
+  margin-top:18px;
+}
+.history-card-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.history-card-actions .text-button,
+.message-history-card .text-button {
+  white-space:nowrap;
+}
+@media (max-width:900px) {
+  .history-view .message-history-card {
+    margin-bottom:18px;
+  }
+}
 @media (max-width:850px) {
   .sidebar-identity-stack {
     margin:0;
@@ -2079,6 +2106,65 @@ html[data-theme="dark"] .signin-view .signin-card {
   border-color:#F2B8C6;
   background:#FFF1F2;
 }
+html[data-theme="light"] .shift-history-meta > span {
+  color:#536B5C !important;
+  font:9px var(--mono) !important;
+}
+html[data-theme="dark"] .shift-history-meta > span {
+  color:#A3B8AB !important;
+  font:8px var(--mono) !important;
+  line-height:1.3 !important;
+}
+html[data-theme="light"] .shift-history-meta > span {
+  font:8px var(--mono) !important;
+  line-height:1.3 !important;
+}
+html[data-theme="light"] .delete-shift-button:hover {
+  color:#991B1B !important;
+  border-color:#FCA5A5 !important;
+  background:#FEE2E2 !important;
+}
+html[data-theme="dark"] .delete-shift-button:hover {
+  color:#FECACA !important;
+  border-color:#71404A !important;
+  background:#3B2028 !important;
+}
+
+/* All app confirmation/warning dialogs use the active Emerald Frost palette. */
+html[data-theme="light"] .account-modal-backdrop {
+  background:rgba(20,37,27,.30) !important;
+}
+html[data-theme="dark"] .account-modal-backdrop {
+  background:rgba(16,23,20,.76) !important;
+}
+html[data-theme="light"] .account-modal {
+  background:#FFFFFF !important;
+  color:#14251B !important;
+  border-color:#047857 !important;
+  box-shadow:0 0 0 5px rgba(4,120,87,.14),0 24px 70px rgba(20,37,27,.28) !important;
+}
+html[data-theme="dark"] .account-modal {
+  background:#1B2821 !important;
+  color:#F0FDF4 !important;
+  border-color:#34D399 !important;
+  box-shadow:0 0 0 5px rgba(52,211,153,.14),0 24px 70px rgba(0,0,0,.42) !important;
+}
+html[data-theme="light"] .account-modal h2 { color:#14251B !important; }
+html[data-theme="dark"] .account-modal h2 { color:#F0FDF4 !important; }
+html[data-theme="light"] .account-modal p { color:#536B5C !important; }
+html[data-theme="dark"] .account-modal p { color:#A3B8AB !important; }
+html[data-theme="light"] .account-modal .modal-secondary {
+  color:#536B5C !important;
+  background:#EEF5F1 !important;
+  border-color:#D8E5DD !important;
+}
+html[data-theme="dark"] .account-modal .modal-secondary {
+  color:#A3B8AB !important;
+  background:#203229 !important;
+  border-color:#314239 !important;
+}
+html[data-theme="light"] .account-modal .modal-secondary:hover { background:#D1FAE5 !important; color:#065F46 !important; }
+html[data-theme="dark"] .account-modal .modal-secondary:hover { background:#254B39 !important; color:#F0FDF4 !important; }
 @media (max-width:560px) {
   .history-page-heading .history-clear-actions {
     align-items:flex-start;
