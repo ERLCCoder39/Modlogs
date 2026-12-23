@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1.6.6" />
+    <link rel="stylesheet" href="styles.css?v=1.6.7" />
   </head>
   <body>
     <div class="app-shell">
@@ -38,7 +38,7 @@
           <section class="workspace-grid">
             <div class="composer-column">
               <div class="card composer-card">
-                <div class="card-topline"><div class="section-label"><span class="step-number">01</span><div><strong>Describe the situation</strong><small>username + punishment + reason</small></div></div><span class="keyboard-hint">⌘ ↵</span></div>
+                <div class="card-topline"><div class="section-label"><div><strong>Describe the situation</strong><small>username + punishment + reason</small></div></div></div>
                 <div class="prompt-wrap"><textarea id="prompt" placeholder="e.g. user123 w1 fail rp" spellcheck="false">user123 w1 fail rp</textarea><div class="prompt-footer"><span><span class="green-dot"></span> Ready to generate</span><span id="char-count">0 / 500</span></div></div>
                 <div class="quick-prompts"><span>Try an example</span><button type="button" data-prompt="user123 w1 fail rp">Warning 1</button><button type="button" data-prompt="user123 vw fail rp">Verbal warning</button><button type="button" data-prompt="user123 kick fail rp">Kick</button><button type="button" data-prompt="user123 ban fail rp">Ban</button></div>
                 <button class="generate-button" id="generate" type="button"><span>Generate message</span><span class="button-arrow">→</span></button>
@@ -78,6 +78,6 @@
     <div class="account-modal-backdrop" id="first-start-modal" hidden><div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="first-start-title" aria-describedby="first-start-copy"><div class="account-modal-icon">✦</div><span class="section-kicker">WELCOME TO MODLOGS</span><h2 id="first-start-title">You’re ready to start!</h2><p id="first-start-copy">Change your username in Settings under Profile. Add or rename group names in Settings under Workspaces. Your histories stay separate for each group.</p><div class="account-modal-actions"><button class="small-action" id="first-start-settings" type="button">Open Settings</button><button class="small-action modal-secondary" id="first-start-close" type="button">Got it</button></div></div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=1.6.2"></script>
+    <script src="script.js?v=1.6.3"></script>
   </body>
 </html>

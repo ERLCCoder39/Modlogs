@@ -493,6 +493,13 @@ document.querySelector('#clear-history-page').addEventListener('click', clearHis
 historyDayFilter.addEventListener('change', renderHistoryView);
 groupSelect.addEventListener('change', () => { loadGroup(groupSelect.value); showToast(`${activeGroup} selected`); });
 document.querySelector('#save-profile').addEventListener('click', saveProfile);
+document.querySelector('#profile-name-input').addEventListener('input', (event) => {
+  const name = event.target.value.trim();
+  if (!name) return;
+  appState.profile = { ...appState.profile, name };
+  saveState();
+  renderProfile();
+});
 document.querySelector('#rename-group').addEventListener('click', renameGroup);
 document.querySelector('#add-group').addEventListener('click', addGroup);
 document.querySelector('#new-group-input').addEventListener('keydown', (event) => { if (event.key === 'Enter') addGroup(); });
