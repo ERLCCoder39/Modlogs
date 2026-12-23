@@ -46,6 +46,7 @@ const authMessage = document.querySelector('#auth-message');
 const authUser = document.querySelector('#auth-user');
 const accountExistsModal = document.querySelector('#account-exists-modal');
 const accountModalSignIn = document.querySelector('#account-modal-sign-in');
+const accountModalTryAgain = document.querySelector('#account-modal-try-again');
 const accountModalClose = document.querySelector('#account-modal-close');
 let supabaseClient = null;
 
@@ -60,6 +61,10 @@ function knownAccountEmails() {
 function rememberAccountEmail(email) {
   const emails = knownAccountEmails();
   if (!emails.includes(email)) localStorage.setItem('modlogs-account-emails', JSON.stringify([...emails, email]));
+}
+function forgetAccountEmail(email) {
+  const nextEmails = knownAccountEmails().filter((knownEmail) => knownEmail !== email);
+  localStorage.setItem('modlogs-account-emails', JSON.stringify(nextEmails));
 }
 function hideCreateAccountButtons() {
   authSignUpButton.hidden = true;
@@ -111,7 +116,8 @@ async function signUpWithEmail() {
   if (error && isExistingAccountError(error)) { showAccountExistsModal(); authMessage.textContent = 'This email already has an account. Try signing in.'; return; }
   if (!error && data.user?.identities && data.user.identities.length === 0) { rememberAccountEmail(email); showAccountExistsModal(); authMessage.textContent = 'This email already has an account. Try signing in.'; return; }
   if (!error) rememberAccountEmail(email);
-  authMessage.textContent = error ? error.message : data.session ? 'Account created and signed in.' : 'Account created. Check your email to confirm it.';
+  authMessage.textContent = error ? error.message : data.session ? 'Thank you for creating an account! Your account is ready.' : 'Thank you for creating an account! Please check your confirmation email.';
+  authMessage.className = `auth-message${error ? '' : ' success'}`;
 }
 async function signOutEmail() {
   if (!supabaseClient) return;
@@ -469,6 +475,7 @@ authSignInButton.addEventListener('click', signInWithEmail);
 authSignUpButton.addEventListener('click', signUpWithEmail);
 authSignOutButton.addEventListener('click', signOutEmail);
 accountModalSignIn.addEventListener('click', () => { hideAccountExistsModal(); authSignInButton.focus(); authMessage.textContent = 'Enter your password, then choose Sign in.'; });
+accountModalTryAgain.addEventListener('click', () => { forgetAccountEmail(authEmail.value.trim().toLowerCase()); authSignUpButton.hidden = false; const homeCreateAccount = document.querySelector('#create-account'); if (homeCreateAccount) homeCreateAccount.hidden = false; hideAccountExistsModal(); authMessage.textContent = 'Try Create account again for this test email.'; authSignUpButton.focus(); });
 accountModalClose.addEventListener('click', hideAccountExistsModal);
 accountExistsModal.addEventListener('click', (event) => { if (event.target === accountExistsModal) hideAccountExistsModal(); });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !accountExistsModal.hidden) hideAccountExistsModal(); });

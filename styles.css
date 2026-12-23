@@ -64,7 +64,7 @@ html[data-theme="light"] .profile-link:hover { background:#eef0f6 !important; co
 .account-modal-icon { width:31px; height:31px; display:grid; place-items:center; margin-bottom:14px; border-radius:50%; color:#fff; background:#9b6cff; font-size:20px; font-weight:800; box-shadow:0 0 18px rgba(155,108,255,.65); }
 .account-modal h2 { margin:9px 0 8px; font-size:18px; letter-spacing:-.5px; }
 .account-modal p { margin:0; color:var(--theme-text-soft); font-size:10px; line-height:1.7; }
-.account-modal-actions { display:flex; gap:9px; margin-top:20px; }
+.account-modal-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:20px; }
 .account-modal-actions .small-action { min-height:34px; padding:0 13px; }
 .account-modal .modal-secondary { color:var(--theme-text-soft); background:var(--theme-surface-alt); border-color:var(--theme-border); }
 @keyframes accountModalPop { from { opacity:0; transform:scale(.92) translateY(8px); } to { opacity:1; transform:scale(1) translateY(0); } }
