@@ -2047,6 +2047,7 @@ html[data-theme="dark"] .signin-view .signin-card {
 .history-view .history-toolbar {
   border-bottom:0;
   padding-bottom:0;
+  margin-bottom:20px;
 }
 .history-card-actions {
   display:flex;
