@@ -96,6 +96,7 @@ html[data-theme="light"] .stat-icon.red { background:#fff0f2; color:#b34f60; }
 .auth-actions { margin-top:4px; }
 .auth-message { display:block; min-height:16px; margin-top:12px; color:var(--theme-text-soft); font:9px var(--mono); }
 .auth-message.success { color:#399468; }
+.auth-message.error { color:#c45f6f; }
 .auth-user { display:block; margin-top:5px; color:var(--theme-text); font:10px var(--mono); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .home-actions { position:relative; z-index:1; display:flex; justify-content:center; align-items:center; gap:10px; margin-top:28px; }
 .home-actions .home-start { margin:0; }

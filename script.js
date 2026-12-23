@@ -48,6 +48,8 @@ const accountExistsModal = document.querySelector('#account-exists-modal');
 const accountModalSignIn = document.querySelector('#account-modal-sign-in');
 const accountModalTryAgain = document.querySelector('#account-modal-try-again');
 const accountModalClose = document.querySelector('#account-modal-close');
+const rateLimitModal = document.querySelector('#rate-limit-modal');
+const rateLimitClose = document.querySelector('#rate-limit-close');
 let supabaseClient = null;
 
 function knownAccountEmails() {
@@ -73,9 +75,15 @@ function hideCreateAccountButtons() {
 }
 function showAccountExistsModal() { hideCreateAccountButtons(); accountExistsModal.hidden = false; accountModalClose.focus(); }
 function hideAccountExistsModal() { accountExistsModal.hidden = true; }
+function showRateLimitModal() { rateLimitModal.hidden = false; rateLimitClose.focus(); }
+function hideRateLimitModal() { rateLimitModal.hidden = true; }
 function isExistingAccountError(error) {
   const text = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
   return /already registered|already exists|user already|email.*already|email_address_exists|user_already_exists/.test(text);
+}
+function isEmailRateLimitError(error) {
+  const text = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
+  return /rate limit exceeded|over_email_send_rate_limit|email.*rate limit/.test(text);
 }
 
 function updateAuthUI(session) {
@@ -114,6 +122,7 @@ async function signUpWithEmail() {
   const options = window.location.protocol === 'file:' ? {} : { emailRedirectTo: `${window.location.origin}${window.location.pathname}` };
   const { data, error } = await supabaseClient.auth.signUp({ email, password: authPassword.value, options });
   if (error && isExistingAccountError(error)) { showAccountExistsModal(); authMessage.textContent = 'This email already has an account. Try signing in.'; return; }
+  if (error && isEmailRateLimitError(error)) { authMessage.textContent = 'Supabase has reached its email limit. Wait before trying again, or configure custom SMTP.'; authMessage.className = 'auth-message error'; showRateLimitModal(); return; }
   if (!error && data.user?.identities && data.user.identities.length === 0) { rememberAccountEmail(email); showAccountExistsModal(); authMessage.textContent = 'This email already has an account. Try signing in.'; return; }
   if (!error) rememberAccountEmail(email);
   authMessage.textContent = error ? error.message : data.session ? 'Thank you for creating an account! Your account is ready.' : 'Thank you for creating an account! Please check your confirmation email.';
@@ -477,8 +486,10 @@ authSignOutButton.addEventListener('click', signOutEmail);
 accountModalSignIn.addEventListener('click', () => { hideAccountExistsModal(); authSignInButton.focus(); authMessage.textContent = 'Enter your password, then choose Sign in.'; });
 accountModalTryAgain.addEventListener('click', () => { forgetAccountEmail(authEmail.value.trim().toLowerCase()); authSignUpButton.hidden = false; const homeCreateAccount = document.querySelector('#create-account'); if (homeCreateAccount) homeCreateAccount.hidden = false; hideAccountExistsModal(); authMessage.textContent = 'Try Create account again for this test email.'; authSignUpButton.focus(); });
 accountModalClose.addEventListener('click', hideAccountExistsModal);
+rateLimitClose.addEventListener('click', hideRateLimitModal);
 accountExistsModal.addEventListener('click', (event) => { if (event.target === accountExistsModal) hideAccountExistsModal(); });
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !accountExistsModal.hidden) hideAccountExistsModal(); });
+rateLimitModal.addEventListener('click', (event) => { if (event.target === rateLimitModal) hideRateLimitModal(); });
+document.addEventListener('keydown', (event) => { if (event.key !== 'Escape') return; if (!accountExistsModal.hidden) hideAccountExistsModal(); if (!rateLimitModal.hidden) hideRateLimitModal(); });
 startShiftButton.addEventListener('click', startShift);
 startBreakButton.addEventListener('click', startBreak);
 stopBreakButton.addEventListener('click', stopBreak);
