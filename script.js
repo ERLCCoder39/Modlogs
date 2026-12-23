@@ -488,7 +488,7 @@ themeToggle.addEventListener('click', () => { const nextTheme = document.documen
 document.querySelector('#workspace-button').addEventListener('click', (event) => { if (event.target.closest('#group-select')) return; switchView('settings'); window.history.replaceState(null, '', '#settings'); });
 document.querySelector('#workspace-button').addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('#group-select')) { event.preventDefault(); switchView('settings'); window.history.replaceState(null, '', '#settings'); } });
 document.querySelector('#start-modforge').addEventListener('click', () => { saveState(); localStorage.setItem('modforge-onboarded', 'true'); switchView('generator'); window.history.replaceState(null, '', '#generator'); addDebugLog('Started ModLogs'); showToast('Welcome to ModLogs'); });
-document.querySelector('#create-account').addEventListener('click', () => { switchView('settings'); window.history.replaceState(null, '', '#settings'); window.setTimeout(() => authEmail.focus(), 0); showToast('Create your account in Settings'); });
+document.querySelector('#create-account').addEventListener('click', () => { switchView('account'); window.history.replaceState(null, '', '#account'); window.setTimeout(() => authEmail.focus(), 0); showToast('Open your ModLogs account'); });
 document.querySelector('#group-list').addEventListener('click', (event) => {
   const deleteButton = event.target.closest('[data-delete-group]');
   if (!deleteButton || deleteButton.disabled) return;
@@ -509,12 +509,13 @@ historyGroups.addEventListener('click', (event) => {
 });
 document.querySelector('#dismiss-tip').addEventListener('click', (event) => { event.currentTarget.closest('.tips-card').style.display = 'none'; });
 function switchView(view) {
-  const currentView = ['home', 'generator', 'history', 'settings'].includes(view) ? view : 'generator';
+  const currentView = ['home', 'generator', 'history', 'settings', 'account'].includes(view) ? view : 'generator';
   activeView = currentView;
   document.querySelector('#home-view').hidden = currentView !== 'home';
   document.querySelector('#generator-view').hidden = currentView !== 'generator';
   document.querySelector('#history-view').hidden = currentView !== 'history';
   document.querySelector('#settings-view').hidden = currentView !== 'settings';
+  document.querySelector('#account-view').hidden = currentView !== 'account';
   document.querySelectorAll('[data-view]').forEach((item) => item.classList.toggle('active', item.dataset.view === currentView));
   if (currentView === 'history') renderHistoryView();
   if (currentView === 'settings') renderSettings();
@@ -528,7 +529,7 @@ renderHistory();
 const savedView = window.location.hash.slice(1);
 const hasExistingWorkspace = Boolean(savedState || legacyHistory);
 const isFirstVisit = !hasExistingWorkspace && localStorage.getItem('modforge-onboarded') !== 'true';
-const initialView = isFirstVisit && !['history', 'settings'].includes(savedView) ? 'home' : (['generator', 'history', 'settings', 'home'].includes(savedView) ? savedView : 'generator');
+const initialView = isFirstVisit && !['history', 'settings', 'account'].includes(savedView) ? 'home' : (['generator', 'history', 'settings', 'account', 'home'].includes(savedView) ? savedView : 'generator');
 applyTheme(localStorage.getItem('modforge-theme') || 'dark');
 switchView(initialView);
 renderShiftTracker();
