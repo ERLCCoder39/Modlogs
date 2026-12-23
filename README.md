@@ -24,6 +24,8 @@ The app also understands the older format `warn 1 randomuser_123 RDM`.
 
 Generated messages are saved in the browser and kept in the History tab in the sidebar. The History tab keeps up to 500 entries, groups them by day, includes a day filter, and has a Delete button for each message. Entries older than 30 days are automatically removed when the app opens or a new message is generated. Clearing history removes the saved entries from this browser.
 
+The generator also shows today’s warning, kick, and ban totals for the active group. These counters are calculated from today’s messages and reset automatically when the date changes.
+
 Use the workspace selector in the sidebar to switch groups. Settings lets you add groups, rename the active group, and change the profile display name and role. Each group stores a separate history.
 
 New visitors see a Home screen with a **Start ModLogs** button. No login is required. The workspace card opens Settings when clicked, while the dropdown inside it switches groups directly.

@@ -8,7 +8,9 @@ const historyGroups = document.querySelector('#history-groups');
 const historyDayFilter = document.querySelector('#history-day-filter');
 const historyTotal = document.querySelector('#history-total');
 const toast = document.querySelector('#toast');
-const generatedCount = document.querySelector('#generated-count');
+const todayWarnings = document.querySelector('#today-warnings');
+const todayKicks = document.querySelector('#today-kicks');
+const todayBans = document.querySelector('#today-bans');
 const HISTORY_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 const groupSelect = document.querySelector('#group-select');
 const workspaceAvatar = document.querySelector('#workspace-avatar');
@@ -125,6 +127,7 @@ function renderShiftTracker() {
   stopShiftButton.hidden = !['working', 'break'].includes(shiftState.status);
 }
 function updateShiftTimer() {
+  renderTodayStats();
   if (shiftState.status === 'working' && getShiftActiveMs() >= SHIFT_LIMIT_MS) {
     shiftState.activeMs = SHIFT_LIMIT_MS;
     shiftState.status = 'finished';
@@ -199,7 +202,7 @@ function addGroup() {
   renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Added group ${name}`); showToast(`${name} added`);
 }
 function exportData() {
-  const payload = { app: 'ModLogs', version: '1.2', exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups };
+  const payload = { app: 'ModLogs', version: '1.3', exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `modlogs-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(link.href); addDebugLog('Exported workspace backup'); showToast('Backup exported');
 }
@@ -307,6 +310,7 @@ function saveHistory(details) {
 }
 function iconForAction(action) { return action === 'BAN' ? '⊘' : action === 'KICK' ? '↗' : action === 'MUTE' ? '◌' : '✓'; }
 function renderHistory() {
+  renderTodayStats();
   if (!history.length) { historyList.innerHTML = '<div class="empty-history">No recent messages yet.</div>'; return; }
   historyList.innerHTML = history.slice(0, 4).map((item) => `<div class="history-item"><span class="history-icon">${iconForAction(item.action)}</span><div class="history-copy"><strong>${escapeHtml(item.prompt)}</strong><small>${item.action} · Local template</small></div><span class="history-time">${item.time}</span></div>`).join('');
 }
@@ -317,6 +321,13 @@ function dayLabel(key) {
   if (key === today) return 'Today';
   if (key === yesterday) return 'Yesterday';
   return new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(`${key}T12:00:00`));
+}
+function renderTodayStats() {
+  const today = dayKey(new Date());
+  const todayEntries = history.filter((item) => dayKey(item.createdAt) === today);
+  todayWarnings.textContent = todayEntries.filter((item) => item.action === 'WARNING').length;
+  todayKicks.textContent = todayEntries.filter((item) => item.action === 'KICK').length;
+  todayBans.textContent = todayEntries.filter((item) => item.action === 'BAN').length;
 }
 function renderHistoryView() {
   const keys = [...new Set(history.map((item) => dayKey(item.createdAt)))];
@@ -341,7 +352,6 @@ function generate() {
   generatedMessage.textContent = createMessage(details);
   resultAction.textContent = actionLabel(details);
   resultTime.textContent = 'JUST NOW';
-  generatedCount.textContent = Number(generatedCount.textContent) + 1;
   saveHistory(details);
   addDebugLog(`Generated ${details.action} for ${details.player}`);
   showToast('Message generated');

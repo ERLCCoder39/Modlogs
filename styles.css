@@ -77,3 +77,7 @@ html[data-theme="light"] .shift-stop { color:#a34f5e; background:#fff0f2; border
 html[data-theme="light"] .shift-stop:hover { background:#ffe4e8; }
 @media (max-width:850px) { .shift-tracker { gap:7px; }.shift-summary { min-width:112px; }.shift-button { padding:7px 7px; } }
 @media (max-width:560px) { .shift-tracker { padding:5px; gap:6px; }.shift-summary { min-width:94px; }.shift-time { font-size:7px; }.shift-button { padding:6px 6px; font-size:8px; }.topbar-actions { gap:8px; } }
+.mini-stats.today-stats { grid-template-columns:repeat(3,1fr); }
+.stat-icon.red { background:#351f29; color:#f09aa9; }
+html[data-theme="light"] .stat-icon.red { background:#fff0f2; color:#b34f60; }
+@media (max-width:560px) { .mini-stats.today-stats { grid-template-columns:1fr; } }
