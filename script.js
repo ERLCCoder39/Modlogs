@@ -48,10 +48,6 @@ const authSignUpButton = document.querySelector('#auth-sign-up');
 const authSignOutButton = document.querySelector('#auth-sign-out');
 const authMessage = document.querySelector('#auth-message');
 const authUser = document.querySelector('#auth-user');
-const signinEmail = document.querySelector('#signin-email');
-const signinPassword = document.querySelector('#signin-password');
-const signinSubmit = document.querySelector('#signin-submit');
-const signinMessage = document.querySelector('#signin-message');
 const signinNavItem = document.querySelector('[data-view="signin"]');
 const accountCardTitle = document.querySelector('.account-card h2');
 const authResetButton = document.createElement('button');
@@ -60,7 +56,6 @@ authResetButton.id = 'auth-reset';
 authResetButton.className = 'small-action modal-secondary';
 authResetButton.textContent = 'Forgot password?';
 document.querySelector('.signin-actions').append(authResetButton);
-authSignInButton.hidden = true;
 accountCardTitle.textContent = 'Create an account';
 const accountExistsModal = document.querySelector('#account-exists-modal');
 const accountModalSignIn = document.querySelector('#account-modal-sign-in');
@@ -111,21 +106,16 @@ function isEmailRateLimitError(error) {
 function updateAuthUI(session) {
   authEmail.hidden = Boolean(session);
   authPassword.hidden = Boolean(session);
-  authSignInButton.hidden = true;
+  authSignInButton.hidden = Boolean(session);
   authSignUpButton.hidden = Boolean(session) || authSignUpButton.dataset.suppressed === 'true';
   authResetButton.hidden = Boolean(session);
-  signinEmail.hidden = Boolean(session);
-  signinPassword.hidden = Boolean(session);
-  signinSubmit.hidden = Boolean(session);
-  signinMessage.textContent = session ? 'Signed in.' : 'Not signed in.';
-  signinMessage.className = `auth-message${session ? ' success' : ''}`;
   signinNavItem.hidden = Boolean(session);
   authSignOutButton.hidden = !session;
   authUser.hidden = !session;
   authUser.textContent = session?.user?.email || '';
   authMessage.textContent = session ? 'Signed in.' : 'Not signed in.';
   authMessage.className = `auth-message${session ? ' success' : ''}`;
-  accountCardTitle.textContent = session ? 'Account connected' : 'Create an account';
+  accountCardTitle.textContent = session ? 'Account connected' : 'Sign in or create an account';
   const homeCreateAccount = document.querySelector('#create-account');
   const homeActions = document.querySelector('.home-actions');
   if (homeCreateAccount) homeCreateAccount.hidden = Boolean(session) || homeCreateAccount.dataset.suppressed === 'true';
@@ -176,22 +166,22 @@ async function signOutEmail() {
   }
 }
 async function signInFromTab() {
-  if (!supabaseClient) { signinMessage.textContent = 'Email accounts are not connected yet.'; signinMessage.className = 'auth-message error'; return; }
-  const email = signinEmail.value.trim().toLowerCase();
-  if (!email || !signinPassword.value) { signinMessage.textContent = 'Enter your email and password first.'; signinMessage.className = 'auth-message error'; return; }
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: signinPassword.value });
-  signinMessage.textContent = error ? error.message : 'Signed in.';
-  signinMessage.className = `auth-message${error ? ' error' : ' success'}`;
+  if (!supabaseClient) { authMessage.textContent = 'Email accounts are not connected yet.'; authMessage.className = 'auth-message error'; return; }
+  const email = authEmail.value.trim().toLowerCase();
+  if (!email || !authPassword.value) { authMessage.textContent = 'Enter your email and password first.'; authMessage.className = 'auth-message error'; return; }
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: authPassword.value });
+  authMessage.textContent = error ? error.message : 'Signed in.';
+  authMessage.className = `auth-message${error ? ' error' : ' success'}`;
   if (!error) { updateAuthUI(data.session); switchView('account'); window.history.replaceState(null, '', '#account'); }
 }
 async function resetPassword() {
-  if (!supabaseClient) { signinMessage.textContent = 'Email accounts are not connected yet.'; signinMessage.className = 'auth-message error'; return; }
-  const email = signinEmail.value.trim().toLowerCase();
-  if (!email) { signinMessage.textContent = 'Enter your email first.'; signinMessage.className = 'auth-message error'; return; }
+  if (!supabaseClient) { authMessage.textContent = 'Email accounts are not connected yet.'; authMessage.className = 'auth-message error'; return; }
+  const email = authEmail.value.trim().toLowerCase();
+  if (!email) { authMessage.textContent = 'Enter your email first.'; authMessage.className = 'auth-message error'; return; }
   const options = window.location.protocol === 'file:' ? {} : { redirectTo: `${window.location.origin}${window.location.pathname}#account` };
   const { error } = await supabaseClient.auth.resetPasswordForEmail(email, options);
-  signinMessage.textContent = error ? error.message : 'Password reset email sent. Check your inbox.';
-  signinMessage.className = `auth-message${error ? ' error' : ' success'}`;
+  authMessage.textContent = error ? error.message : 'Password reset email sent. Check your inbox.';
+  authMessage.className = `auth-message${error ? ' error' : ' success'}`;
 }
 
 const starterHistory = [];
@@ -564,9 +554,8 @@ document.querySelector('#profile-link').addEventListener('click', () => { switch
 document.querySelector('#profile-link').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('account'); window.history.replaceState(null, '', '#account'); } });
 document.querySelector('#top-avatar').addEventListener('click', () => { switchView('account'); window.history.replaceState(null, '', '#account'); });
 document.querySelector('#top-avatar').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); switchView('account'); window.history.replaceState(null, '', '#account'); } });
-authSignInButton.addEventListener('click', signInWithEmail);
+authSignInButton.addEventListener('click', signInFromTab);
 authSignUpButton.addEventListener('click', signUpWithEmail);
-signinSubmit.addEventListener('click', signInFromTab);
 authResetButton.addEventListener('click', resetPassword);
 authSignOutButton.addEventListener('click', signOutEmail);
 accountModalSignIn.addEventListener('click', () => { hideAccountExistsModal(); authSignInButton.focus(); authMessage.textContent = 'Enter your password, then choose Sign in.'; });
@@ -590,7 +579,7 @@ fontSizeSelect.addEventListener('change', () => { applyFontSize(fontSizeSelect.v
 document.querySelector('#workspace-button').addEventListener('click', (event) => { if (event.target.closest('#group-select')) return; switchView('account'); window.history.replaceState(null, '', '#account'); });
 document.querySelector('#workspace-button').addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('#group-select')) { event.preventDefault(); switchView('account'); window.history.replaceState(null, '', '#account'); } });
 document.querySelector('#start-modforge').addEventListener('click', () => { const firstStart = localStorage.getItem('modlogs-start-help-shown') !== 'true'; saveState(); localStorage.setItem('modforge-onboarded', 'true'); localStorage.setItem('modlogs-start-help-shown', 'true'); switchView('generator'); window.history.replaceState(null, '', '#generator'); addDebugLog('Started ModLogs'); showToast('Welcome to ModLogs'); if (firstStart) { firstStartModal.hidden = false; firstStartClose.focus(); } });
-document.querySelector('#create-account').addEventListener('click', () => { switchView('account'); window.history.replaceState(null, '', '#account'); window.setTimeout(() => authEmail.focus(), 0); showToast('Open your ModLogs account'); });
+document.querySelector('#create-account').addEventListener('click', () => { switchView('signin'); window.history.replaceState(null, '', '#signin'); window.setTimeout(() => authEmail.focus(), 0); showToast('Open account access'); });
 document.querySelector('#group-list').addEventListener('click', (event) => {
   const deleteButton = event.target.closest('[data-delete-group]');
   if (!deleteButton || deleteButton.disabled) return;
@@ -639,7 +628,7 @@ document.querySelector('.developer-grid > div:first-child strong').textContent =
 document.querySelector('#create-account').textContent = 'Create account or sign in';
 document.querySelector('#account-view .history-page-heading p').textContent = 'Manage your ModLogs account and profile settings.';
 document.querySelector('.account-card .settings-help').textContent = 'Use your email and password for your ModLogs account.';
-accountCardTitle.textContent = 'Create an account';
+accountCardTitle.textContent = 'Sign in or create an account';
 const developerAccountLink = document.querySelector('.developer-link');
 if (developerAccountLink) { developerAccountLink.textContent = 'Open account manager ↗'; if (developerAccountLink.previousElementSibling) developerAccountLink.previousElementSibling.textContent = 'Open the account manager, find the test email, then choose Delete user.'; }
 document.querySelector('#first-start-copy').textContent = 'Change your profile name and add or rename groups in Account. Your histories stay separate for each group.';

@@ -107,6 +107,7 @@ html[data-theme="light"] .stat-icon.load { background:#e6f5f3; color:#438f8b; }
 .account-groups-card { margin-bottom:20px; }
 .account-preferences-grid { margin-bottom:20px; }
 .account-preferences-grid .account-groups-card { margin-bottom:0; }
+.account-sign-out { margin-top:12px; }
 .auth-actions { margin-top:4px; flex-wrap:wrap; }
 .auth-message { display:block; min-height:16px; margin-top:12px; color:var(--theme-text-soft); font:9px var(--mono); }
 .auth-message.success { color:#399468; }
