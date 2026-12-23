@@ -14,6 +14,7 @@ const todayKicks = document.querySelector('#today-kicks');
 const todayBans = document.querySelector('#today-bans');
 const todayJails = document.querySelector('#today-jails');
 const todayMutes = document.querySelector('#today-mutes');
+const todayLoads = document.querySelector('#today-loads');
 const HISTORY_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 const groupSelect = document.querySelector('#group-select');
 const workspaceAvatar = document.querySelector('#workspace-avatar');
@@ -455,6 +456,7 @@ function renderTodayStats() {
   todayBans.textContent = todayEntries.filter((item) => item.action === 'BAN').length;
   todayJails.textContent = todayEntries.filter((item) => item.action === 'JAIL').length;
   todayMutes.textContent = todayEntries.filter((item) => item.action === 'MUTE').length;
+  todayLoads.textContent = todayEntries.length;
 }
 function renderHistoryView() {
   const keys = [...new Set(history.map((item) => dayKey(item.createdAt)))];

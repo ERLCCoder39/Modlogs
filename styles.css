@@ -91,13 +91,17 @@ html[data-theme="light"] .shift-stop:hover { background:#ffe4e8; }
 .mini-stats.today-stats { grid-template-columns:repeat(3,1fr); }
 .mini-stats.today-stats > div:nth-child(4),.mini-stats.today-stats > div:nth-child(5) { border-top:1px solid var(--line); }
 .mini-stats.today-stats > div:nth-child(4) { border-left:0; }
-.mini-stats.today-stats > div:nth-child(5) { border-right:1px solid var(--line); }
+.mini-stats.today-stats > div:nth-child(5) { border-right:0; }
+.mini-stats.today-stats > div:nth-child(6) { border-left:1px solid #ffffff; }
+html[data-theme="light"] .mini-stats.today-stats > div:nth-child(6) { border-left-color:#cbd5e1; }
 .stat-icon.red { background:#351f29; color:#f09aa9; }
 html[data-theme="light"] .stat-icon.red { background:#fff0f2; color:#b34f60; }
 .stat-icon.jail { background:#253044; color:#8fb4ee; }
 .stat-icon.mute { background:#2a2440; color:#bd9cff; }
+.stat-icon.load { background:#20343a; color:#8fd5d1; }
 html[data-theme="light"] .stat-icon.jail { background:#eaf1ff; color:#4d74ae; }
 html[data-theme="light"] .stat-icon.mute { background:#f0eafd; color:#7251b2; }
+html[data-theme="light"] .stat-icon.load { background:#e6f5f3; color:#438f8b; }
 @media (max-width:560px) { .mini-stats.today-stats { grid-template-columns:1fr; }.mini-stats.today-stats > div { border-left:0; border-top:1px solid var(--line); }.mini-stats.today-stats > div:first-child { border-top:0; } }
 .account-card { min-height:320px; padding:30px; }
 .account-groups-card { margin-bottom:20px; }
