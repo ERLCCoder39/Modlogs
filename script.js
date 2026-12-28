@@ -4,6 +4,8 @@ const generatedMessage = document.querySelector('#generated-message');
 const resultAction = document.querySelector('#result-action');
 const resultTime = document.querySelector('#result-time');
 const charCount = document.querySelector('#char-count');
+const commandSuggestionsMenu = document.querySelector('#command-suggestions');
+const commandFeedback = document.querySelector('#command-feedback');
 const historyList = document.querySelector('#history-list');
 const historyGroups = document.querySelector('#history-groups');
 const historyDayFilter = document.querySelector('#history-day-filter');
@@ -40,6 +42,7 @@ const resultMessageBox = document.querySelector('#message-box');
 const copyButton = document.querySelector('#copy-button');
 const shiftTracker = document.querySelector('#shift-tracker');
 const sidebarShiftSlot = document.querySelector('#sidebar-shift-slot');
+let suggestionState = { items: [], activeIndex: -1, tokenStart: 0, caret: 0, kind: '' };
 if (shiftTracker && sidebarShiftSlot) sidebarShiftSlot.append(shiftTracker);
 let activeView = 'generator';
 const debugEvents = [];
@@ -67,9 +70,20 @@ const authSignOutButton = document.querySelector('#auth-sign-out');
 const authMessage = document.querySelector('#auth-message');
 const authUser = document.querySelector('#auth-user');
 const signinNavItem = document.querySelector('[data-view="signin"]');
+const groupsNavItem = document.querySelector('[data-view="groups"]');
 const accountNavItem = document.querySelector('[data-view="account"]');
 const accountCardTitle = document.querySelector('.account-card h2');
+const groupsActiveName = document.querySelector('#groups-active-name');
+const rulesGroupName = document.querySelector('#rules-group-name');
+const ranksGroupName = document.querySelector('#ranks-group-name');
+const groupRulesInput = document.querySelector('#group-rules-input');
+const groupRanksInput = document.querySelector('#group-ranks-input');
+const rulesSearch = document.querySelector('#rules-search');
+const ranksSearch = document.querySelector('#ranks-search');
+const rulesSearchStatus = document.querySelector('#rules-search-status');
+const ranksSearchStatus = document.querySelector('#ranks-search-status');
 accountNavItem.hidden = true;
+groupsNavItem.hidden = true;
 groupSelect.disabled = true;
 const authResetButton = document.createElement('button');
 authResetButton.type = 'button';
@@ -143,6 +157,7 @@ function workspaceSnapshot() {
     activeGroup,
     profile: { name: appState.profile.name || 'User' },
     groups: Object.fromEntries(Object.entries(appState.groups).map(([name, entries]) => [name, Array.isArray(entries) ? entries.slice(0, 500) : []])),
+    groupDetails: Object.fromEntries(Object.keys(appState.groups).map((name) => [name, { ...ensureGroupDetails(name) }])),
     shiftHistory: Array.isArray(shiftHistory) ? shiftHistory.slice(0, 100) : [],
     shiftState: { ...shiftState }
   };
@@ -165,7 +180,8 @@ function normalizedRemoteWorkspace(value) {
   const groups = Object.fromEntries(Object.entries(value.groups).filter(([name, entries]) => typeof name === 'string' && name.trim() && Array.isArray(entries)).map(([name, entries]) => [name, entries.slice(0, 500)]));
   if (!Object.keys(groups).length) return null;
   const profileName = typeof value.profile?.name === 'string' && value.profile.name.trim() ? value.profile.name.trim() : 'User';
-  return { groups, activeGroup: groups[value.activeGroup] ? value.activeGroup : Object.keys(groups)[0], profile: { name: profileName }, shiftHistory: Array.isArray(value.shiftHistory) ? value.shiftHistory.slice(0, 100) : null, shiftState: value.shiftState && typeof value.shiftState === 'object' ? value.shiftState : null };
+  const groupDetails = Object.fromEntries(Object.entries(value.groupDetails || {}).filter(([name, details]) => groups[name] && details && typeof details === 'object').map(([name, details]) => [name, { rules: typeof details.rules === 'string' ? details.rules : '', ranks: typeof details.ranks === 'string' ? details.ranks : '' }]));
+  return { groups, groupDetails, activeGroup: groups[value.activeGroup] ? value.activeGroup : Object.keys(groups)[0], profile: { name: profileName }, shiftHistory: Array.isArray(value.shiftHistory) ? value.shiftHistory.slice(0, 100) : null, shiftState: value.shiftState && typeof value.shiftState === 'object' ? value.shiftState : null };
 }
 
 async function loadWorkspaceFromAccount(session) {
@@ -178,6 +194,8 @@ async function loadWorkspaceFromAccount(session) {
   remoteWorkspaceApplying = true;
   try {
     appState.groups = remote.groups;
+    appState.groupDetails = remote.groupDetails || {};
+    normalizeGroupDetails();
     appState.activeGroup = remote.activeGroup;
     appState.profile = { ...appState.profile, ...remote.profile };
     activeGroup = remote.activeGroup;
@@ -210,7 +228,7 @@ function updateAuthUI(session) {
   if (!session) {
     resetToLoggedOutDefaults();
     accountNavItem.hidden = true;
-    if (activeView === 'account') {
+    if (['account', 'groups'].includes(activeView)) {
       switchView('signin');
       window.history.replaceState(null, '', '#signin');
     }
@@ -221,6 +239,7 @@ function updateAuthUI(session) {
   authSignUpButton.hidden = Boolean(session) || authSignUpButton.dataset.suppressed === 'true';
   authResetButton.hidden = Boolean(session);
   signinNavItem.hidden = Boolean(session);
+  groupsNavItem.hidden = !session;
   accountNavItem.hidden = !session;
   if (session) accountNavItem.removeAttribute('hidden');
   else accountNavItem.setAttribute('hidden', '');
@@ -314,7 +333,20 @@ const legacyHistory = JSON.parse(localStorage.getItem('modforge-history') || 'nu
 const appState = savedState || { activeGroup: 'No Group', groups: { 'No Group': legacyHistory || starterHistory }, profile: { name: 'User', role: 'Administrator' } };
 appState.groups ||= { 'No Group': starterHistory };
 appState.profile ||= { name: 'User', role: 'Administrator' };
+appState.groupDetails ||= {};
 if (!Object.keys(appState.groups).length) appState.groups['No Group'] = [];
+function ensureGroupDetails(name) {
+  appState.groupDetails ||= {};
+  const existing = appState.groupDetails[name];
+  if (!existing || typeof existing !== 'object') appState.groupDetails[name] = { rules:'', ranks:'' };
+  else appState.groupDetails[name] = { rules:typeof existing.rules === 'string' ? existing.rules : '', ranks:typeof existing.ranks === 'string' ? existing.ranks : '' };
+  return appState.groupDetails[name];
+}
+function normalizeGroupDetails() {
+  appState.groupDetails ||= {};
+  Object.keys(appState.groups).forEach((name) => ensureGroupDetails(name));
+  Object.keys(appState.groupDetails).forEach((name) => { if (!appState.groups[name]) delete appState.groupDetails[name]; });
+}
 const oldDemoPrompts = new Set(['warn 1 randomuser_123 RDM', 'kick BuilderMan exploiting', 'ban PixelPilot harassment']);
 const oldDemoActions = new Set(['WARNING', 'KICK', 'BAN']);
 Object.keys(appState.groups).forEach((groupName) => {
@@ -328,13 +360,15 @@ if (appState.groups['Northstar RP'] && appState.groups['Northstar RP'].length ==
   if (appState.activeGroup === 'Northstar RP') appState.activeGroup = 'No Group';
 }
 if (appState.profile.name === 'Jordan Davis' && appState.profile.role === 'Administrator') appState.profile.name = 'User';
+normalizeGroupDetails();
 let profileBeforeAuth = { ...appState.profile };
 appState.profile = { ...appState.profile, name: 'User' };
 let activeGroup = appState.groups[appState.activeGroup] ? appState.activeGroup : Object.keys(appState.groups)[0];
 let history = appState.groups[activeGroup] || [];
-function saveState() { appState.activeGroup = activeGroup; appState.groups[activeGroup] = history; localStorage.setItem('modforge-state', JSON.stringify(appState)); scheduleWorkspaceSync(); }
+function saveState() { appState.activeGroup = activeGroup; appState.groups[activeGroup] = history; normalizeGroupDetails(); localStorage.setItem('modforge-state', JSON.stringify(appState)); scheduleWorkspaceSync(); }
 function resetToLoggedOutDefaults() {
   appState.groups = { 'No Group': [] };
+  appState.groupDetails = { 'No Group': { rules:'', ranks:'' } };
   appState.profile = { name: 'User', role: 'Administrator' };
   appState.activeGroup = 'No Group';
   activeGroup = 'No Group';
@@ -357,11 +391,34 @@ function resetToLoggedOutDefaults() {
 function profileInitials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'; }
 function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; if (userAvatar) userAvatar.textContent = initials; topAvatar.textContent = initials; if (workspaceAvatar) workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); }
 function renderGroupSelect() { groupSelect.innerHTML = ''; Object.keys(appState.groups).forEach((name) => groupSelect.add(new Option(name, name))); groupSelect.value = activeGroup; }
-function loadGroup(name) { saveState(); activeGroup = name; history = appState.groups[activeGroup] || []; history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` })); removeExpiredHistory(); saveState(); renderGroupSelect(); renderProfile(); renderHistory(); renderHistoryView(); renderGroupsList(); addDebugLog(`Switched to group ${name}`); }
+function loadGroup(name) { saveState(); activeGroup = name; history = appState.groups[activeGroup] || []; history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` })); removeExpiredHistory(); saveState(); renderGroupSelect(); renderProfile(); renderHistory(); renderHistoryView(); renderGroupsView(); addDebugLog(`Switched to group ${name}`); }
 history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` }));
 function renderGroupsList() {
   const groupList = document.querySelector('#group-list');
   groupList.innerHTML = Object.entries(appState.groups).map(([name, entries]) => `<div class="group-row"><div><strong>${escapeHtml(name)}</strong><small>${entries.length} saved message${entries.length === 1 ? '' : 's'}</small></div><div>${name === activeGroup ? '<span class="active-group-label">Active</span>' : ''}<button type="button" class="delete-group-button" data-delete-group="${escapeHtml(name)}" ${Object.keys(appState.groups).length === 1 ? 'disabled' : ''}>Delete</button></div></div>`).join('');
+}
+function renderGroupsView() {
+  const details = ensureGroupDetails(activeGroup);
+  groupsActiveName.textContent = activeGroup;
+  rulesGroupName.textContent = activeGroup;
+  ranksGroupName.textContent = activeGroup;
+  if (document.activeElement !== groupRulesInput) groupRulesInput.value = details.rules;
+  if (document.activeElement !== groupRanksInput) groupRanksInput.value = details.ranks;
+  if (!rulesSearch.value) rulesSearchStatus.textContent = 'Search within this group’s rules.';
+  if (!ranksSearch.value) ranksSearchStatus.textContent = 'Search within this group’s ranks.';
+  renderGroupsList();
+}
+function saveGroupDocument(field, value) {
+  ensureGroupDetails(activeGroup)[field] = value;
+  saveState();
+}
+function searchGroupDocument(input, documentInput, status, label) {
+  const query = input.value.trim().toLowerCase();
+  if (!query) { status.textContent = `Search within this group’s ${label}.`; return; }
+  const text = documentInput.value.toLowerCase();
+  const index = text.indexOf(query);
+  status.textContent = index === -1 ? `No matches found in ${label}.` : `Match found in ${label}.`;
+  if (index !== -1) documentInput.setSelectionRange(index, index + query.length);
 }
 function renderSettings() { document.querySelector('#profile-name-input').value = appState.profile.name; document.querySelector('#group-name-input').value = activeGroup; renderGroupsList(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
 function addDebugLog(message) { debugEvents.unshift(`[${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}] ${message}`); if (debugEvents.length > 30) debugEvents.pop(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
@@ -535,10 +592,12 @@ function renameGroup() {
   if (newName === activeGroup) { showToast('Group name is unchanged'); return; }
   if (appState.groups[newName]) { showToast('That group already exists'); return; }
   appState.groups[newName] = appState.groups[activeGroup];
+  appState.groupDetails[newName] = ensureGroupDetails(activeGroup);
   delete appState.groups[activeGroup];
+  delete appState.groupDetails[activeGroup];
   activeGroup = newName;
   saveState();
-  renderGroupSelect(); renderProfile(); renderSettings(); addDebugLog(`Renamed group to ${newName}`); showToast('Group renamed');
+  renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); addDebugLog(`Renamed group to ${newName}`); showToast('Group renamed');
 }
 function addGroup() {
   const input = document.querySelector('#new-group-input');
@@ -546,14 +605,15 @@ function addGroup() {
   if (!name) { showToast('Enter a group name first'); return; }
   if (appState.groups[name]) { showToast('That group already exists'); return; }
   appState.groups[name] = [];
+  appState.groupDetails[name] = { rules:'', ranks:'' };
   activeGroup = name;
   history = [];
   saveState();
   input.value = '';
-  renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Added group ${name}`); showToast(`${name} added`);
+  renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); addDebugLog(`Added group ${name}`); showToast(`${name} added`);
 }
 function exportData() {
-  const payload = { app: 'ModLogs', version: APP_VERSION, exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups };
+  const payload = { app: 'ModLogs', version: APP_VERSION, exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups, groupDetails: appState.groupDetails };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `modlogs-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(link.href); addDebugLog('Exported workspace backup'); showToast('Backup exported');
 }
@@ -566,8 +626,8 @@ function importData(file) {
       const groups = Object.fromEntries(Object.entries(imported.groups || {}).filter(([name, entries]) => typeof name === 'string' && Array.isArray(entries)));
       if (!Object.keys(groups).length) throw new Error('No groups found');
       showConfirmModal('Import backup?', 'This will replace the current groups and message history with the selected backup.', 'Import backup', 'IMPORT BACKUP', () => {
-        appState.groups = groups; appState.profile = imported.profile || appState.profile; activeGroup = groups[imported.activeGroup] ? imported.activeGroup : Object.keys(groups)[0]; history = appState.groups[activeGroup] || [];
-        saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog('Imported workspace backup'); showToast('Backup imported');
+        appState.groups = groups; appState.groupDetails = imported.groupDetails || {}; normalizeGroupDetails(); appState.profile = imported.profile || appState.profile; activeGroup = groups[imported.activeGroup] ? imported.activeGroup : Object.keys(groups)[0]; history = appState.groups[activeGroup] || [];
+        saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); addDebugLog('Imported workspace backup'); showToast('Backup imported');
       });
     } catch { showToast('That backup file is not valid.'); }
   };
@@ -575,7 +635,7 @@ function importData(file) {
 }
 function resetDemoData() {
   showConfirmModal('Reset demo data?', 'This will replace all groups, history, and profile data with the demo state.', 'Reset demo', 'RESET DEMO DATA', () => {
-    appState.groups = { 'No Group': starterHistory.map((item) => ({ ...item })) }; appState.profile = { name: 'User', role: 'Administrator' }; activeGroup = 'No Group'; history = appState.groups[activeGroup]; saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog('Reset demo data'); showToast('Demo data reset');
+    appState.groups = { 'No Group': starterHistory.map((item) => ({ ...item })) }; appState.groupDetails = { 'No Group': { rules:'', ranks:'' } }; appState.profile = { name: 'User', role: 'Administrator' }; activeGroup = 'No Group'; history = appState.groups[activeGroup]; saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); addDebugLog('Reset demo data'); showToast('Demo data reset');
   });
 }
 
@@ -592,20 +652,53 @@ function removeExpiredHistory() {
 }
 removeExpiredHistory();
 
+const COMMAND_DEFINITIONS = Object.freeze([
+  { action:'warn', label:'Warning 1', aliases:['w1'], preferred:'w1', level:1 },
+  { action:'warn', label:'Warning 2', aliases:['w2'], preferred:'w2', level:2 },
+  { action:'warn', label:'Warning 3', aliases:['w3'], preferred:'w3', level:3 },
+  { action:'warn', label:'Warning', aliases:['warn', 'warning'], preferred:'warn', level:1 },
+  { action:'verbal', label:'Verbal warning', aliases:['vw', 'verbal warning'], preferred:'vw' },
+  { action:'kick', label:'Kick', aliases:['kick', 'kicked'], preferred:'kick' },
+  { action:'ban', label:'Ban', aliases:['ban', 'banned'], preferred:'ban' },
+  { action:'jail', label:'Jail', aliases:['jail', 'jailed'], preferred:'jail' },
+  { action:'load', label:'Load', aliases:['load', 'loaded'], preferred:'load' },
+  { action:'mute', label:'Mute', aliases:['mute'], preferred:'mute' },
+  { action:'unmute', label:'Unmute', aliases:['unmute'], preferred:'unmute' },
+  { action:'remind', label:'Reminder', aliases:['remind'], preferred:'remind' }
+]);
 const reasonMap = { rdm:'RDM (Random Deathmatch)', 'random deathmatch':'RDM (Random Deathmatch)', exploiting:'exploiting', exploit:'exploiting', harassment:'harassment', spam:'spam', trolling:'trolling', 'fail rp':'FailRP', failrp:'FailRP', disrespect:'disrespectful behavior', 'safe chat':'using inappropriate language' };
+const commandAliasLookup = new Map(COMMAND_DEFINITIONS.flatMap((definition) => definition.aliases.map((alias) => [alias, definition])));
+const commandPattern = COMMAND_DEFINITIONS.flatMap((definition) => definition.aliases).sort((a, b) => b.length - a.length).map((alias) => alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+const commandMatcher = new RegExp(`\\b(${commandPattern})\\b`, 'i');
+const punishmentSuggestions = COMMAND_DEFINITIONS.map((definition) => ({ kind:'punishment', insert:definition.preferred, code:definition.preferred, label:definition.label }));
+const preferredViolationKeys = { failrp:'fail rp', 'random deathmatch':'rdm', exploit:'exploiting' };
+const violationSuggestionKeys = [...new Set(Object.keys(reasonMap).map((key) => preferredViolationKeys[key] || key))];
+const violationSuggestions = violationSuggestionKeys.map((key) => ({ kind:'violation', insert:key, code:key, label:reasonMap[key] }));
 
+function getCommandDefinition(token) {
+  return commandAliasLookup.get(String(token || '').toLowerCase());
+}
+function findCommandMatch(text) {
+  return String(text || '').match(commandMatcher);
+}
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 function parsePrompt(raw) {
   const text = raw.trim().replace(/\s+/g, ' ');
-  const actionMatch = text.match(/\b(verbal\s+warning|vw|w([1-3])|warn(?:ing)?|kick(?:ed)?|ban(?:ned)?|jail(?:ed)?|load(?:ed)?|mute|unmute|remind)\b/i);
+  const actionMatch = findCommandMatch(text);
   let action = 'warn';
   let level = 1;
   let player = '';
   let reasonInput = '';
+  let commandToken = '';
 
   if (actionMatch) {
     const token = actionMatch[1].toLowerCase();
-    action = token === 'vw' || token === 'verbal warning' ? 'verbal' : token.startsWith('w') ? 'warn' : token.replace(/ned$|ed$/g, '');
-    if (token.startsWith('w') && token.length > 1) level = Number(token.slice(1));
+    const definition = getCommandDefinition(token);
+    commandToken = token;
+    action = definition?.action || 'warn';
+    level = definition?.level || 1;
     const before = text.slice(0, actionMatch.index).trim();
     const after = text.slice(actionMatch.index + actionMatch[0].length).trim();
 
@@ -636,7 +729,248 @@ function parsePrompt(raw) {
   const lowerReason = reasonInput.toLowerCase();
   const reasonKey = lowerReason.includes('random deathmatch') ? 'random deathmatch' : Object.keys(reasonMap).find((key) => lowerReason.includes(key));
   const reason = reasonKey ? reasonMap[reasonKey] : (reasonInput || 'a rule violation');
-  return { raw:text, action, player:player || 'the player', reason, level };
+  return { raw:text, action, player:player || 'the player', reason, reasonInput, reasonKey:reasonKey || '', commandToken, level };
+}
+
+function editDistance(left, right) {
+  const a = String(left || '').toLowerCase();
+  const b = String(right || '').toLowerCase();
+  const row = Array.from({ length:b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    let previous = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const current = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1));
+      previous = current;
+    }
+  }
+  return row[b.length];
+}
+
+function closestCommand(query) {
+  const normalized = String(query || '').toLowerCase();
+  const candidates = COMMAND_DEFINITIONS.flatMap((definition) => definition.aliases.map((alias) => ({ alias, preferred:definition.preferred })));
+  return candidates.sort((left, right) => editDistance(normalized, left.alias) - editDistance(normalized, right.alias))[0];
+}
+
+function closestReason(query) {
+  const normalized = String(query || '').toLowerCase().trim();
+  return Object.keys(reasonMap).map((key) => ({ key, distance:editDistance(normalized, key) })).sort((left, right) => left.distance - right.distance)[0];
+}
+
+function looksLikePunishmentCode(value) {
+  const token = String(value || '').toLowerCase();
+  return /^(?:w\d*|vw|verbal|warn|warning|kick|kicked|ban|banned|jail|jailed|load|loaded|mute|unmute|remind)/i.test(token);
+}
+
+function validateCommand(raw) {
+  const text = String(raw || '').trim().replace(/\s+/g, ' ');
+  if (!text) return { valid:false, status:'incomplete', message:'Type a username, punishment, and reason.' };
+
+  const commandMatch = findCommandMatch(text);
+  if (!commandMatch) {
+    const tokens = text.split(' ');
+    if (tokens.length < 2) return { valid:false, status:'incomplete', message:'Add a punishment code, such as w1, kick, or ban.' };
+    const candidate = looksLikePunishmentCode(tokens[0]) ? tokens[0] : tokens[1];
+    const correction = closestCommand(candidate);
+    const correctionText = correction && editDistance(candidate, correction.alias) <= 3 ? ` Did you mean ${correction.preferred}?` : '';
+    return { valid:false, status:'error', message:`Unknown punishment code “${candidate}”.${correctionText}` };
+  }
+
+  const details = parsePrompt(text);
+  if (!details.reasonInput.trim()) return { valid:false, status:'incomplete', details, message:'Add a rule violation after the punishment code.' };
+  if (!details.player || details.player === 'the player') return { valid:false, status:'incomplete', details, message:'Add the player username.' };
+
+  const normalizedReason = details.reasonInput.toLowerCase().replace(/\s+/g, ' ').trim();
+  const exactReasonKey = Object.keys(reasonMap).find((key) => normalizedReason === key);
+  if (details.reasonKey && !exactReasonKey) {
+    const closest = closestReason(details.reasonInput);
+    const canSuggest = closest && closest.distance <= Math.max(2, Math.floor(details.reasonInput.length * .4));
+    if (canSuggest) {
+      return { valid:true, status:'warning', details, message:`Custom reason. Did you mean ${closest.key}?` };
+    }
+  }
+
+  if (!details.reasonKey) {
+    const closest = closestReason(details.reasonInput);
+    const canSuggest = closest && closest.distance <= Math.max(2, Math.floor(details.reasonInput.length * .4));
+    return {
+      valid:true,
+      status:'warning',
+      details,
+      message:canSuggest ? `Custom reason. Did you mean ${closest.key}?` : 'Custom reason accepted; it is not in the quick suggestions.'
+    };
+  }
+  return { valid:true, status:'success', details, message:'Ready to preview.' };
+}
+
+function inputContext() {
+  const value = promptInput.value;
+  const caret = promptInput.selectionStart ?? value.length;
+  const left = value.slice(0, caret);
+  const tokenMatch = /\S*$/.exec(left);
+  const currentToken = tokenMatch ? tokenMatch[0] : '';
+  const tokenStart = caret - currentToken.length;
+  const leftTrimmed = left.trim();
+  const tokens = leftTrimmed ? leftTrimmed.split(/\s+/) : [];
+  const tokenIndex = left.endsWith(' ') ? tokens.length : Math.max(0, tokens.length - 1);
+  const firstDefinition = getCommandDefinition(tokens[0]);
+  const fullMatch = findCommandMatch(value);
+  let kind = '';
+  let query = currentToken;
+  let replacementStart = tokenStart;
+
+  if (!firstDefinition && tokenIndex === 1) {
+    kind = 'punishment';
+  } else if (fullMatch) {
+    const commandEnd = fullMatch.index + fullMatch[0].length;
+    const commandAtStart = fullMatch.index === 0;
+    let reasonStart = commandEnd;
+    if (commandAtStart) {
+      const playerMatch = /^\s*\S+\s*/.exec(value.slice(commandEnd));
+      if (playerMatch) reasonStart = commandEnd + playerMatch[0].length;
+    }
+    const minimumReasonIndex = commandAtStart ? 2 : 2;
+    if (tokenIndex >= minimumReasonIndex) {
+      kind = 'violation';
+      query = value.slice(reasonStart, caret).trim();
+      replacementStart = reasonStart;
+    }
+  }
+  return { value, caret, kind, query, replacementStart };
+}
+
+function rankedSuggestions(query, items) {
+  const normalized = String(query || '').toLowerCase().trim();
+  return items.map((item) => {
+    const haystack = `${item.insert} ${item.label}`.toLowerCase();
+    const starts = !normalized || item.insert.toLowerCase().startsWith(normalized);
+    const includes = !normalized || haystack.includes(normalized);
+    const distance = normalized ? editDistance(normalized, item.insert) : 0;
+    return { ...item, score:starts ? 0 : includes ? 1 : distance <= 3 ? 2 : 9, distance };
+  }).filter((item) => item.score < 9).sort((left, right) => left.score - right.score || left.distance - right.distance).slice(0, 8);
+}
+
+function suggestionsForContext(context) {
+  if (context.kind === 'punishment') return rankedSuggestions(context.query, punishmentSuggestions);
+  if (context.kind === 'violation') return rankedSuggestions(context.query, violationSuggestions);
+  return [];
+}
+
+function hideCommandSuggestions() {
+  suggestionState = { items:[], activeIndex:-1, tokenStart:0, caret:0, kind:'' };
+  commandSuggestionsMenu.hidden = true;
+  promptInput.setAttribute('aria-expanded', 'false');
+  promptInput.removeAttribute('aria-activedescendant');
+}
+
+function renderCommandSuggestions(items, context) {
+  suggestionState = { items, activeIndex:items.length ? 0 : -1, tokenStart:context.replacementStart, caret:context.caret, kind:context.kind };
+  commandSuggestionsMenu.innerHTML = '';
+  if (!items.length) {
+    hideCommandSuggestions();
+    return;
+  }
+  items.forEach((item, index) => {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = `command-suggestion${index === 0 ? ' is-highlighted' : ''}`;
+    option.id = `command-suggestion-${index}`;
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+    option.dataset.suggestionIndex = String(index);
+    const code = document.createElement('span');
+    code.className = 'command-suggestion-code';
+    code.textContent = item.code;
+    const label = document.createElement('span');
+    label.className = 'command-suggestion-label';
+    label.textContent = item.label;
+    const kind = document.createElement('span');
+    kind.className = 'command-suggestion-kind';
+    kind.textContent = item.kind === 'punishment' ? 'punishment' : 'violation';
+    option.append(code, label, kind);
+    commandSuggestionsMenu.append(option);
+  });
+  commandSuggestionsMenu.hidden = false;
+  promptInput.setAttribute('aria-expanded', 'true');
+  promptInput.setAttribute('aria-activedescendant', 'command-suggestion-0');
+}
+
+function moveSuggestion(direction) {
+  if (suggestionState.items.length === 0) return;
+  const next = (suggestionState.activeIndex + direction + suggestionState.items.length) % suggestionState.items.length;
+  suggestionState.activeIndex = next;
+  [...commandSuggestionsMenu.children].forEach((option, index) => {
+    const active = index === next;
+    option.classList.toggle('is-highlighted', active);
+    option.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  promptInput.setAttribute('aria-activedescendant', `command-suggestion-${next}`);
+}
+
+function acceptSuggestion(index = suggestionState.activeIndex) {
+  const item = suggestionState.items[index];
+  if (!item) return;
+  const value = promptInput.value;
+  const start = suggestionState.tokenStart;
+  const caret = suggestionState.caret;
+  const before = value.slice(0, start);
+  const after = value.slice(caret);
+  const spacedBefore = before && !/\s$/.test(before) ? `${before} ` : before;
+  const needsSpaceAfter = !after.startsWith(' ') && !value.slice(0, caret).endsWith(' ');
+  const inserted = `${item.insert}${needsSpaceAfter ? ' ' : ''}`;
+  promptInput.value = `${spacedBefore}${inserted}${after}`;
+  const nextCaret = spacedBefore.length + inserted.length;
+  promptInput.setSelectionRange(nextCaret, nextCaret);
+  promptInput.dispatchEvent(new Event('input', { bubbles:true }));
+  if (item.kind === 'violation') hideCommandSuggestions();
+}
+
+function setCommandFeedback(validation) {
+  commandFeedback.className = `command-feedback${validation.status === 'warning' ? ' is-warning' : validation.status === 'error' ? ' is-error' : ''}`;
+  commandFeedback.replaceChildren();
+  const dot = document.createElement('span');
+  dot.className = 'green-dot';
+  commandFeedback.append(dot, document.createTextNode(` ${validation.message}`));
+}
+
+function updateLivePreview(validation) {
+  if (!validation.valid) {
+    resultTitle.textContent = 'Waiting for your command';
+    generatedMessage.textContent = 'Your generated message will appear here.';
+    generatedMessage.contentEditable = 'false';
+    generatedMessage.classList.remove('is-editable');
+    resultAction.textContent = 'WAITING FOR INPUT';
+    resultTime.textContent = 'READY';
+    resultMessageBox.className = 'message-box';
+    copyButton.disabled = true;
+    return;
+  }
+  const details = validation.details;
+  resultTitle.textContent = 'Your message is ready';
+  generatedMessage.textContent = createMessage(details);
+  generatedMessage.contentEditable = 'false';
+  generatedMessage.classList.remove('is-editable');
+  resultAction.textContent = actionLabel(details);
+  resultTime.textContent = 'PREVIEW';
+  resultMessageBox.className = `message-box action-${actionTone(actionLabel(details))}`;
+  copyButton.disabled = true;
+}
+
+function updateCommandAssist(showSuggestions = true) {
+  const validation = validateCommand(promptInput.value);
+  setCommandFeedback(validation);
+  updateLivePreview(validation);
+  if (!showSuggestions || document.activeElement !== promptInput) {
+    hideCommandSuggestions();
+    return validation;
+  }
+  const context = inputContext();
+  const items = suggestionsForContext(context);
+  if (items.length) renderCommandSuggestions(items, context);
+  else hideCommandSuggestions();
+  return validation;
 }
 
 function createMessage(details) {
@@ -731,7 +1065,14 @@ function generate() {
   const raw = promptInput.value.trim();
   if (!raw) { promptInput.focus(); showToast('Add a moderation note first.'); return; }
 
-  const details = parsePrompt(raw);
+  const validation = validateCommand(raw);
+  updateCommandAssist(false);
+  if (!validation.valid) {
+    promptInput.focus();
+    showToast(validation.message);
+    return;
+  }
+  const details = validation.details;
   generatedMessage.textContent = createMessage(details);
   resultTitle.textContent = 'Your message is ready';
   resultAction.textContent = actionLabel(details);
@@ -746,8 +1087,19 @@ function generate() {
 }
 function showToast(message) { toast.textContent = message; toast.classList.add('show'); window.clearTimeout(showToast.timeout); showToast.timeout = window.setTimeout(() => toast.classList.remove('show'), 2200); }
 
-promptInput.addEventListener('input', () => { charCount.textContent = `${promptInput.value.length} / 500`; if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); });
-promptInput.addEventListener('keydown', (event) => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') generate(); });
+promptInput.addEventListener('input', () => { charCount.textContent = `${promptInput.value.length} / 500`; updateCommandAssist(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); });
+promptInput.addEventListener('keydown', (event) => {
+  if (!commandSuggestionsMenu.hidden) {
+    if (event.key === 'ArrowDown') { event.preventDefault(); moveSuggestion(1); return; }
+    if (event.key === 'ArrowUp') { event.preventDefault(); moveSuggestion(-1); return; }
+    if (event.key === 'Tab' || event.key === 'Enter') { event.preventDefault(); acceptSuggestion(); return; }
+    if (event.key === 'Escape') { event.preventDefault(); hideCommandSuggestions(); return; }
+  }
+  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') generate();
+});
+promptInput.addEventListener('blur', () => { window.setTimeout(() => { if (document.activeElement !== promptInput && !commandSuggestionsMenu.contains(document.activeElement)) hideCommandSuggestions(); }, 120); });
+commandSuggestionsMenu.addEventListener('mousedown', (event) => { event.preventDefault(); });
+commandSuggestionsMenu.addEventListener('click', (event) => { const option = event.target.closest('[data-suggestion-index]'); if (option) acceptSuggestion(Number(option.dataset.suggestionIndex)); });
 document.querySelector('#generate').addEventListener('click', generate);
 document.querySelectorAll('[data-prompt]').forEach((button) => button.addEventListener('click', () => { promptInput.value = button.dataset.prompt; promptInput.dispatchEvent(new Event('input')); promptInput.focus(); }));
 copyButton.addEventListener('click', async () => { if (copyButton.disabled) return; try { await navigator.clipboard.writeText(generatedMessage.textContent.trim()); showToast('Message copied to clipboard'); } catch { showToast('Select and copy the message manually'); } });
@@ -804,6 +1156,10 @@ document.querySelector('#clear-shift-history').addEventListener('click', clearSh
 historyDayFilter.addEventListener('change', renderHistoryView);
 historySearch?.addEventListener('input', renderHistoryView);
 groupSelect.addEventListener('change', () => { if (!isAuthenticated) { showToast('Sign in to switch groups'); return; } loadGroup(groupSelect.value); showToast(`${activeGroup} selected`); });
+groupRulesInput.addEventListener('input', () => saveGroupDocument('rules', groupRulesInput.value));
+groupRanksInput.addEventListener('input', () => saveGroupDocument('ranks', groupRanksInput.value));
+rulesSearch.addEventListener('input', () => searchGroupDocument(rulesSearch, groupRulesInput, rulesSearchStatus, 'rules'));
+ranksSearch.addEventListener('input', () => searchGroupDocument(ranksSearch, groupRanksInput, ranksSearchStatus, 'ranks'));
 document.querySelector('#save-profile').addEventListener('click', saveProfile);
 document.querySelector('#profile-name-input').addEventListener('input', (event) => {
   const name = event.target.value.trim();
@@ -839,7 +1195,7 @@ confirmClearHistoryButton.addEventListener('click', confirmClearHistory);
 cancelClearHistoryButton.addEventListener('click', hideClearHistoryModal);
 privacyLink.addEventListener('click', (event) => { event.preventDefault(); showPrivacyModal(); });
 closePrivacyButton.addEventListener('click', hidePrivacyModal);
-firstStartSettings.addEventListener('click', () => { firstStartModal.hidden = true; const target = isAuthenticated ? 'account' : 'signin'; switchView(target); window.history.replaceState(null, '', `#${target}`); });
+firstStartSettings.addEventListener('click', () => { firstStartModal.hidden = true; const target = isAuthenticated ? 'groups' : 'signin'; switchView(target); window.history.replaceState(null, '', `#${target}`); });
 accountExistsModal.addEventListener('click', (event) => { if (event.target === accountExistsModal) hideAccountExistsModal(); });
 rateLimitModal.addEventListener('click', (event) => { if (event.target === rateLimitModal) hideRateLimitModal(); });
 firstStartModal.addEventListener('click', (event) => { if (event.target === firstStartModal) firstStartModal.hidden = true; });
@@ -875,8 +1231,9 @@ document.querySelector('#group-list').addEventListener('click', (event) => {
   const name = deleteButton.dataset.deleteGroup;
   showConfirmModal(`Delete ${name}?`, `This will delete the group and all of its saved message history.`, 'Delete group', 'DELETE GROUP', () => {
     delete appState.groups[name];
+    delete appState.groupDetails[name];
     if (activeGroup === name) { activeGroup = Object.keys(appState.groups)[0]; history = appState.groups[activeGroup] || []; }
-    saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderHistory(); renderHistoryView(); addDebugLog(`Deleted group ${name}`); showToast(`${name} deleted`);
+    saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); addDebugLog(`Deleted group ${name}`); showToast(`${name} deleted`);
   });
 });
 historyGroups.addEventListener('click', (event) => {
@@ -905,20 +1262,22 @@ historyGroups.addEventListener('click', (event) => {
   showToast('Message deleted');
 });
 function switchView(view) {
-  const requestedView = ['home', 'generator', 'history', 'settings', 'account', 'signin'].includes(view) ? view : 'generator';
-  const currentView = requestedView === 'account' && !isAuthenticated ? 'signin' : requestedView;
+  const requestedView = ['home', 'generator', 'history', 'groups', 'settings', 'account', 'signin'].includes(view) ? view : 'generator';
+  const currentView = (['account', 'groups'].includes(requestedView) && !isAuthenticated) ? 'signin' : requestedView;
   activeView = currentView;
   document.querySelector('#home-view').hidden = currentView !== 'home';
   document.querySelector('#generator-view').hidden = currentView !== 'generator';
   document.querySelector('#history-view').hidden = currentView !== 'history';
+  document.querySelector('#groups-view').hidden = currentView !== 'groups';
   document.querySelector('#settings-view').hidden = currentView !== 'settings';
   document.querySelector('#account-view').hidden = currentView !== 'account';
   document.querySelector('#signin-view').hidden = currentView !== 'signin';
   document.querySelectorAll('[data-view]').forEach((item) => item.classList.toggle('active', item.dataset.view === currentView));
   if (currentView === 'history') renderHistoryView();
+  if (currentView === 'groups') renderGroupsView();
   if (currentView === 'settings' || currentView === 'account') renderSettings();
 }
-document.querySelectorAll('[data-view]').forEach((item) => item.addEventListener('click', (event) => { event.preventDefault(); const target = item.dataset.view === 'account' && !isAuthenticated ? 'signin' : item.dataset.view; switchView(target); window.history.replaceState(null, '', `#${target}`); }));
+document.querySelectorAll('[data-view]').forEach((item) => item.addEventListener('click', (event) => { event.preventDefault(); const target = ['account', 'groups'].includes(item.dataset.view) && !isAuthenticated ? 'signin' : item.dataset.view; switchView(target); window.history.replaceState(null, '', `#${target}`); }));
 window.addEventListener('hashchange', () => switchView(window.location.hash.slice(1)));
 charCount.textContent = `${promptInput.value.length} / 500`;
 resultTitle.textContent = 'Waiting for your command';
@@ -928,14 +1287,16 @@ generatedMessage.classList.remove('is-editable');
 copyButton.disabled = true;
 resultAction.textContent = 'WAITING FOR INPUT';
 resultTime.textContent = 'READY';
+updateCommandAssist(false);
 renderGroupSelect();
 renderProfile();
+renderGroupsView();
 renderHistory();
 renderShiftHistory();
 const savedView = window.location.hash.slice(1);
 const hasExistingWorkspace = Boolean(savedState || legacyHistory);
 const isFirstVisit = !hasExistingWorkspace && localStorage.getItem('modforge-onboarded') !== 'true';
-const initialView = isFirstVisit && !['history', 'settings', 'account', 'signin'].includes(savedView) ? 'home' : (['generator', 'history', 'settings', 'account', 'signin', 'home'].includes(savedView) ? savedView : 'generator');
+const initialView = isFirstVisit && !['history', 'groups', 'settings', 'account', 'signin'].includes(savedView) ? 'home' : (['generator', 'history', 'groups', 'settings', 'account', 'signin', 'home'].includes(savedView) ? savedView : 'generator');
 applyTheme(localStorage.getItem('modforge-theme') || 'dark');
 applyFontSize(localStorage.getItem('modlogs-font-size') || 'medium');
 document.querySelector('.footer span').textContent = `MODLOGS v${APP_VERSION}`;
@@ -948,8 +1309,8 @@ document.querySelector('.account-card .settings-help').textContent = 'Use your e
 accountCardTitle.textContent = 'Sign in or create an account';
 const developerAccountLink = document.querySelector('.developer-link');
 if (developerAccountLink) { developerAccountLink.textContent = 'Open account manager ↗'; if (developerAccountLink.previousElementSibling) developerAccountLink.previousElementSibling.textContent = 'Open the account manager, find the test email, then choose Delete user.'; }
-document.querySelector('#first-start-copy').textContent = 'Change your profile name and add or rename groups in Account. Your histories stay separate for each group.';
-document.querySelector('#first-start-settings').textContent = 'Open Account';
+document.querySelector('#first-start-copy').textContent = 'Change your profile name in Account. Add or rename groups and edit their rules and ranks in Groups. Your histories stay separate for each group.';
+document.querySelector('#first-start-settings').textContent = 'Open Groups';
 switchView(initialView);
 renderShiftTracker();
 shiftTimer = window.setInterval(updateShiftTimer, 1000);

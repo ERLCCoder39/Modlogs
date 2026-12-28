@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1.12.16" />
+    <link rel="stylesheet" href="styles.css?v=1.12.19" />
   </head>
   <body>
     <div class="app-shell">
@@ -18,6 +18,7 @@
           <a class="nav-item" data-view="home" href="#home"><span class="nav-icon">⌂</span> Home</a>
           <a class="nav-item active" data-view="generator" href="#generator"><span class="nav-icon">✦</span> Generator</a>
           <a class="nav-item" data-view="history" href="#history"><span class="nav-icon">◷</span> History</a>
+          <a class="nav-item" data-view="groups" href="#groups" hidden><span class="nav-icon">▤</span> Groups</a>
           <a class="nav-item" data-view="account" href="#account" hidden><span class="nav-icon">◎</span> Account</a>
           <a class="nav-item" data-view="signin" href="#signin"><span class="nav-icon">↪</span> Sign in</a>
         </nav>
@@ -42,7 +43,7 @@
             <div class="composer-column">
               <div class="card composer-card">
                 <div class="card-topline"><div class="section-label"><div><strong>Describe the situation</strong><small>username + punishment + reason</small></div></div></div>
-                <div class="prompt-wrap"><textarea id="prompt" placeholder="e.g. user123 w1 fail rp" spellcheck="false">user123 w1 fail rp</textarea><div class="prompt-footer"><span><span class="green-dot"></span> Ready to generate</span><span id="char-count">0 / 500</span></div></div>
+                <div class="prompt-wrap"><textarea id="prompt" placeholder="e.g. user123 w1 fail rp" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="command-suggestions" aria-expanded="false">user123 w1 fail rp</textarea><div class="command-suggestions" id="command-suggestions" role="listbox" aria-label="Command suggestions" hidden></div><div class="prompt-footer"><span id="command-feedback" class="command-feedback" aria-live="polite"><span class="green-dot"></span> Ready to generate</span><span id="char-count">0 / 500</span></div></div>
                 <div class="quick-prompts"><span>Try an example</span><button type="button" data-prompt="user123 w1 fail rp">Warning 1</button><button type="button" data-prompt="user123 vw fail rp">Verbal warning</button><button type="button" data-prompt="user123 kick fail rp">Kick</button><button type="button" data-prompt="user123 ban fail rp">Ban</button><button type="button" data-prompt="user123 mute fail rp">Mute</button><button type="button" data-prompt="user123 load fail rp">Load</button></div>
                 <button class="generate-button" id="generate" type="button"><span>Generate message</span><span class="button-arrow">→</span></button>
               </div>
@@ -68,7 +69,15 @@
           </section>
           <section class="account-view view" id="account-view" hidden>
             <div class="history-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ACCOUNT</div><h1>Your ModLogs <em>account.</em></h1><p>Create an account, sign in, or manage your testing account.</p></div></div>
-            <div class="settings-grid account-preferences-grid"><div class="card settings-card account-groups-card"><span class="section-kicker">GROUPS</span><h2>Group names</h2><p class="settings-help">Each group keeps its own separate message history.</p><label for="group-name-input">Group name</label><div class="inline-form"><input id="group-name-input" type="text" maxlength="40" /><button class="small-action" id="rename-group" type="button">Rename</button></div><label for="new-group-input">Add a new group</label><div class="inline-form"><input id="new-group-input" type="text" maxlength="40" placeholder="e.g. Springfield RP" /><button class="small-action" id="add-group" type="button">Add group</button></div><div class="group-list" id="group-list"></div></div><div class="card settings-card"><span class="section-kicker">PROFILE</span><h2>Personal details</h2><p class="settings-help">This name appears in the sidebar and profile badge.</p><label for="profile-name-input">Display name</label><input id="profile-name-input" type="text" maxlength="40" /><button class="generate-button settings-save" id="save-profile" type="button"><span>Save profile</span><span class="button-arrow">→</span></button><button class="small-action account-sign-out" id="auth-sign-out" type="button" hidden>Sign out</button></div></div>
+            <div class="settings-grid account-preferences-grid"><div class="card settings-card"><span class="section-kicker">PROFILE</span><h2>Personal details</h2><p class="settings-help">This name appears in the sidebar and profile badge.</p><label for="profile-name-input">Display name</label><input id="profile-name-input" type="text" maxlength="40" /><button class="generate-button settings-save" id="save-profile" type="button"><span>Save profile</span><span class="button-arrow">→</span></button><button class="small-action account-sign-out" id="auth-sign-out" type="button" hidden>Sign out</button></div></div>
+          </section>
+          <section class="groups-view view" id="groups-view" hidden>
+            <div class="history-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> GROUP WORKSPACE</div><h1>Organize your <em>groups.</em></h1><p>Keep rules and ranks close while you moderate.</p></div><div class="groups-active-badge"><span class="section-kicker">CURRENT GROUP</span><strong id="groups-active-name">No Group</strong></div></div>
+            <div class="group-management card"><span class="section-kicker">GROUPS</span><h2>Group names</h2><p class="settings-help">Switch groups from the sidebar, or create and rename them here.</p><div class="group-management-form"><div><label for="group-name-input">Current group name</label><input id="group-name-input" type="text" maxlength="40" /></div><button class="small-action" id="rename-group" type="button">Rename</button><div><label for="new-group-input">Add a new group</label><input id="new-group-input" type="text" maxlength="40" placeholder="e.g. Springfield RP" /></div><button class="small-action" id="add-group" type="button">Add group</button></div><div class="group-list" id="group-list"></div></div>
+            <div class="group-doc-grid">
+              <article class="card group-doc-card"><div class="group-doc-heading"><span class="section-kicker">RULES DOC</span><h2>Rules</h2><p>Write the rules for <strong id="rules-group-name">No Group</strong> so they are always nearby.</p></div><label for="rules-search">Search rules</label><input class="group-doc-search" id="rules-search" type="search" placeholder="Find a rule..." autocomplete="off" /><small class="group-doc-status" id="rules-search-status" aria-live="polite">Search within this group’s rules.</small><textarea id="group-rules-input" placeholder="Type or paste your group rules here..." spellcheck="true"></textarea></article>
+              <article class="card group-doc-card"><div class="group-doc-heading"><span class="section-kicker">RANKS</span><h2>Ranks</h2><p>List the ranks for <strong id="ranks-group-name">No Group</strong> and search them when needed.</p></div><label for="ranks-search">Search ranks</label><input class="group-doc-search" id="ranks-search" type="search" placeholder="Find a rank..." autocomplete="off" /><small class="group-doc-status" id="ranks-search-status" aria-live="polite">Search within this group’s ranks.</small><textarea id="group-ranks-input" placeholder="Type or paste your group ranks here..." spellcheck="true"></textarea></article>
+            </div>
           </section>
           <section class="signin-view view" id="signin-view" hidden>
   <div class="history-page-heading signin-page-heading"><div><h1>Sign in</h1></div></div>
@@ -85,6 +94,6 @@
     <div class="account-modal-backdrop" id="privacy-modal" hidden><div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title" aria-describedby="privacy-copy"><div class="account-modal-icon privacy-icon">i</div><span class="section-kicker">PRIVACY &amp; SAFETY</span><h2 id="privacy-title">How your information is kept</h2><p id="privacy-copy">ModLogs keeps your generated messages, groups, profile name, preferences, and shift history in this browser so the app can remember your workspace. You can remove saved messages and reset local data from the app. If you use an account, your sign-in email is used only to provide account access. We do not use your moderation notes to create advertisements.</p><div class="account-modal-actions"><button class="small-action modal-secondary" id="close-privacy" type="button">Close</button></div></div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=2.3.6"></script>
+    <script src="script.js?v=2.4.2"></script>
   </body>
 </html>
