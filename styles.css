@@ -2156,6 +2156,23 @@ html[data-theme="dark"] .command-suggestions {
   text-overflow:ellipsis;
   white-space:nowrap;
 }
+.groups-active-badge select {
+  display:block;
+  min-width:170px;
+  max-width:220px;
+  margin-top:6px;
+  padding:7px 28px 7px 9px;
+  border:1px solid var(--theme-border);
+  border-radius:7px;
+  outline:0;
+  color:var(--theme-text);
+  background:var(--theme-surface);
+  font:12px var(--sans);
+}
+.groups-active-badge select:focus {
+  border-color:var(--theme-accent-text);
+  box-shadow:0 0 0 3px rgba(52,211,153,.14);
+}
 .group-management {
   padding:22px 24px;
   margin-bottom:20px;
@@ -2260,6 +2277,10 @@ html[data-theme="dark"] .command-suggestions {
   }
   .groups-active-badge {
     margin-top:18px;
+  }
+  .groups-active-badge select {
+    width:100%;
+    max-width:none;
   }
   .group-management,
   .group-doc-card {

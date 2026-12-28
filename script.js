@@ -73,8 +73,10 @@ const authUser = document.querySelector('#auth-user');
 const signinNavItem = document.querySelector('[data-view="signin"]');
 const groupsNavItem = document.querySelector('[data-view="groups"]');
 const accountNavItem = document.querySelector('[data-view="account"]');
+const settingsNavItem = document.querySelector('.settings-button');
 const accountCardTitle = document.querySelector('.account-card h2');
 const groupsActiveName = document.querySelector('#groups-active-name');
+const groupsActiveSelect = document.querySelector('#groups-active-select');
 const rulesGroupName = document.querySelector('#rules-group-name');
 const ranksGroupName = document.querySelector('#ranks-group-name');
 const groupRulesInput = document.querySelector('#group-rules-input');
@@ -264,11 +266,14 @@ function updateAuthUI(session) {
   authMessage.textContent = session ? 'Signed in.' : 'Not signed in.';
   authMessage.className = `auth-message${session ? ' success' : ''}`;
   accountCardTitle.textContent = session ? 'Account connected' : 'Sign in or create an account';
-  if (session && window.location.hash === '#account' && activeView === 'signin') { switchView('account'); }
+  if (session && ['#account', '#groups'].includes(window.location.hash) && activeView === 'signin') {
+    switchView(window.location.hash.slice(1));
+  }
   const homeCreateAccount = document.querySelector('#create-account');
   const homeActions = document.querySelector('.home-actions');
   if (homeCreateAccount) homeCreateAccount.hidden = Boolean(session) || homeCreateAccount.dataset.suppressed === 'true';
   if (homeActions) homeActions.classList.toggle('account-hidden', Boolean(session));
+  if (settingsNavItem) settingsNavItem.hidden = false;
 }
 async function initializeEmailAuth() {
   const config = window.MODLOGS_SUPABASE_CONFIG || {};
@@ -421,7 +426,15 @@ function resetToLoggedOutDefaults() {
 }
 function profileInitials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'; }
 function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; if (userAvatar) userAvatar.textContent = initials; topAvatar.textContent = initials; if (workspaceAvatar) workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); }
-function renderGroupSelect() { groupSelect.innerHTML = ''; Object.keys(appState.groups).forEach((name) => groupSelect.add(new Option(name, name))); groupSelect.value = activeGroup; }
+function renderGroupSelect() {
+  const names = Object.keys(appState.groups);
+  groupSelect.replaceChildren(...names.map((name) => new Option(name, name)));
+  groupSelect.value = activeGroup;
+  if (groupsActiveSelect) {
+    groupsActiveSelect.replaceChildren(...names.map((name) => new Option(name, name)));
+    groupsActiveSelect.value = activeGroup;
+  }
+}
 function activateGroupData(name, useLegacy = false) {
   const details = ensureGroupDetails(name);
   if (useLegacy && !details.shiftHistory.length && shiftHistory.length) details.shiftHistory = shiftHistory.slice(0, 100);
@@ -437,7 +450,8 @@ function renderGroupsList() {
 }
 function renderGroupsView() {
   const details = ensureGroupDetails(activeGroup);
-  groupsActiveName.textContent = activeGroup;
+  if (groupsActiveName) groupsActiveName.textContent = activeGroup;
+  if (groupsActiveSelect) groupsActiveSelect.value = activeGroup;
   rulesGroupName.textContent = activeGroup;
   ranksGroupName.textContent = activeGroup;
   if (document.activeElement !== groupRulesInput) groupRulesInput.value = details.rules;
@@ -1341,6 +1355,7 @@ document.querySelector('#clear-shift-history').addEventListener('click', clearSh
 historyDayFilter.addEventListener('change', renderHistoryView);
 historySearch?.addEventListener('input', renderHistoryView);
 groupSelect.addEventListener('change', () => { if (!isAuthenticated) { showToast('Sign in to switch groups'); return; } loadGroup(groupSelect.value); showToast(`${activeGroup} selected`); });
+groupsActiveSelect?.addEventListener('change', () => { if (!isAuthenticated) { showToast('Sign in to switch groups'); return; } loadGroup(groupsActiveSelect.value); showToast(`${activeGroup} selected`); });
 groupRulesInput.addEventListener('input', () => saveGroupDocument('rules', groupRulesInput.value));
 groupRanksInput.addEventListener('input', () => saveGroupDocument('ranks', groupRanksInput.value));
 rulesSearch.addEventListener('input', () => searchGroupDocument(rulesSearch, groupRulesInput, rulesSearchStatus, 'rules'));
