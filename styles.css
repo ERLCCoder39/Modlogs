@@ -2272,6 +2272,201 @@ html[data-theme="dark"] .command-suggestions {
     width:100%;
   }
 }
+
+.group-config-card {
+  padding:22px 24px;
+}
+.group-config-heading,
+.group-config-section-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+}
+.group-config-heading h2 {
+  margin:8px 0 6px;
+  color:var(--theme-text);
+  font-size:18px;
+}
+.group-config-heading p,
+.config-help {
+  margin:0;
+  color:var(--theme-text-soft);
+  font-size:11px;
+  line-height:1.6;
+}
+.group-config-current {
+  flex:0 0 auto;
+  padding:7px 9px;
+  border:1px solid var(--theme-border);
+  border-radius:7px;
+  color:var(--theme-accent-text);
+  background:var(--theme-accent-bg);
+  font:10px var(--mono);
+}
+.group-config-tabs {
+  display:flex;
+  gap:5px;
+  margin-top:18px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--theme-border);
+}
+.group-config-tab {
+  padding:8px 11px;
+  border:1px solid transparent;
+  border-radius:7px;
+  color:var(--theme-text-soft);
+  background:transparent;
+  font:10px var(--mono);
+}
+.group-config-tab:hover,
+.group-config-tab.is-active {
+  border-color:var(--theme-border);
+  color:var(--theme-accent-text);
+  background:var(--theme-accent-bg);
+}
+.group-config-panels {
+  margin-top:14px;
+}
+.group-config-panel[hidden] {
+  display:none;
+}
+.group-config-section {
+  min-width:0;
+}
+.group-config-section-heading h3 {
+  margin:6px 0 0;
+  color:var(--theme-text);
+  font-size:14px;
+}
+.config-list {
+  display:grid;
+  gap:9px;
+  margin-top:14px;
+  max-height:520px;
+  overflow:auto;
+  padding-right:3px;
+}
+.config-row {
+  display:flex;
+  align-items:flex-end;
+  gap:9px;
+  padding:11px;
+  border:1px solid var(--theme-border);
+  border-radius:8px;
+  background:var(--theme-surface-alt);
+}
+.config-row-fields {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  min-width:0;
+  flex:1;
+}
+.group-config-panel[data-config-panel="punishments"] .config-row-fields {
+  grid-template-columns:minmax(72px,.7fr) minmax(100px,1.2fr) minmax(72px,.8fr) minmax(48px,.45fr) minmax(110px,1.4fr);
+}
+.group-config-panel[data-config-panel="punishments"] .config-wide-field,
+.group-config-panel[data-config-panel="violations"] .config-wide-field {
+  grid-column:auto;
+}
+.config-row label {
+  display:block;
+  min-width:0;
+  color:var(--theme-text-soft);
+  font:9px var(--mono);
+}
+.config-row input,
+.config-row textarea {
+  display:block;
+  width:100%;
+  margin-top:5px;
+  border:1px solid var(--theme-border);
+  border-radius:6px;
+  outline:0;
+  background:var(--theme-input);
+  color:var(--theme-text);
+  font:11px var(--sans);
+}
+.config-row input {
+  min-height:32px;
+  padding:7px 8px;
+}
+.config-row textarea {
+  min-height:70px;
+  padding:8px;
+  line-height:1.5;
+  resize:vertical;
+}
+.config-row input:focus,
+.config-row textarea:focus {
+  border-color:var(--theme-accent-text);
+  box-shadow:0 0 0 3px rgba(52,211,153,.14);
+}
+.config-wide-field,
+.config-template-body {
+  grid-column:1 / -1;
+}
+.config-remove {
+  flex:0 0 auto;
+  min-height:32px;
+  padding:0 9px;
+  border:1px solid #c97986;
+  border-radius:6px;
+  color:#b45360;
+  background:transparent;
+  font:10px var(--mono);
+}
+.config-remove:hover {
+  color:#fff;
+  background:#b45360;
+}
+.config-empty {
+  margin:14px 0 0;
+  padding:13px;
+  border:1px dashed var(--theme-border);
+  border-radius:7px;
+  color:var(--theme-text-soft);
+  font-size:10px;
+}
+.config-help code {
+  color:var(--theme-accent-text);
+  font-family:var(--mono);
+}
+@media (max-width:900px) {
+  .group-config-panel[data-config-panel="punishments"] .config-row-fields {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media (max-width:560px) {
+  .group-config-card {
+    padding:18px;
+  }
+  .group-config-heading {
+    display:block;
+  }
+  .group-config-tabs {
+    overflow-x:auto;
+  }
+  .group-config-current {
+    display:inline-block;
+    margin-top:14px;
+  }
+  .config-row {
+    align-items:stretch;
+    flex-direction:column;
+  }
+  .config-row-fields {
+    grid-template-columns:1fr;
+  }
+  .config-wide-field,
+  .config-template-body {
+    grid-column:auto;
+  }
+  .config-remove {
+    width:100%;
+  }
+}
 .history-card-actions {
   display:flex;
   align-items:center;
@@ -2428,4 +2623,119 @@ html[data-theme="dark"] .account-modal .modal-secondary:hover { background:#254B
   .shift-history-meta {
     justify-content:flex-start;
   }
+}
+
+/* Remove the last general UI purple accents. Moderation action colors are
+   intentionally kept separate below/above this pass (including mute purple). */
+html[data-theme="light"] .top-avatar,
+html[data-theme="light"] .user-avatar {
+  color:#047857 !important;
+  background:#D1FAE5 !important;
+  border-color:#A7DCC2 !important;
+}
+html[data-theme="dark"] .top-avatar,
+html[data-theme="dark"] .user-avatar {
+  color:#34D399 !important;
+  background:#1D3D2E !important;
+  border-color:#3B7058 !important;
+}
+html[data-theme="light"] .ai-badge {
+  color:#065F46 !important;
+  background:#D1FAE5 !important;
+  border-color:#A7DCC2 !important;
+}
+html[data-theme="light"] .ai-badge span {
+  color:#047857 !important;
+}
+html[data-theme="dark"] .ai-badge {
+  color:#34D399 !important;
+  background:#1D3D2E !important;
+  border-color:#3B7058 !important;
+}
+html[data-theme="dark"] .ai-badge span {
+  color:#34D399 !important;
+}
+html[data-theme="light"] .sparkle,
+html[data-theme="light"] .home-orbit,
+html[data-theme="light"] .orbit-two {
+  color:#047857 !important;
+  border-color:rgba(4,120,87,.18) !important;
+}
+html[data-theme="dark"] .sparkle,
+html[data-theme="dark"] .home-orbit,
+html[data-theme="dark"] .orbit-two {
+  color:#34D399 !important;
+  border-color:rgba(52,211,153,.18) !important;
+}
+html[data-theme="light"] .home-mark .brand-mark {
+  box-shadow:0 10px 32px rgba(4,120,87,.24) !important;
+}
+html[data-theme="dark"] .home-mark .brand-mark {
+  box-shadow:0 10px 32px rgba(16,185,129,.24) !important;
+}
+html[data-theme="light"] .group-config-tab:hover,
+html[data-theme="light"] .group-config-tab.is-active {
+  color:#065F46 !important;
+  background:#D1FAE5 !important;
+  border-color:#A7DCC2 !important;
+}
+html[data-theme="dark"] .group-config-tab:hover,
+html[data-theme="dark"] .group-config-tab.is-active {
+  color:#34D399 !important;
+  background:#1D3D2E !important;
+  border-color:#3B7058 !important;
+}
+html[data-theme="light"] .notification-dot {
+  background:#10B981 !important;
+  box-shadow:0 0 8px rgba(16,185,129,.45) !important;
+}
+html[data-theme="dark"] .notification-dot {
+  background:#34D399 !important;
+  box-shadow:0 0 8px rgba(52,211,153,.45) !important;
+}
+
+/* Command configuration uses the same emerald surfaces and borders as the
+   rest of the current theme. These explicit rules prevent older blue/purple
+   fallback values from winning in cached or partially themed views. */
+html[data-theme="light"] .group-config-card,
+html[data-theme="light"] .config-row {
+  background:#FFFFFF !important;
+  border-color:#D8E5DD !important;
+}
+html[data-theme="light"] .group-config-current,
+html[data-theme="light"] .group-config-tab:hover,
+html[data-theme="light"] .group-config-tab.is-active {
+  color:#065F46 !important;
+  background:#D1FAE5 !important;
+  border-color:#A7DCC2 !important;
+}
+html[data-theme="light"] .group-config-tab {
+  color:#536B5C !important;
+}
+html[data-theme="light"] .config-row input,
+html[data-theme="light"] .config-row textarea {
+  color:#14251B !important;
+  background:#FFFFFF !important;
+  border-color:#D8E5DD !important;
+}
+html[data-theme="dark"] .group-config-card,
+html[data-theme="dark"] .config-row {
+  background:#1B2821 !important;
+  border-color:#314239 !important;
+}
+html[data-theme="dark"] .group-config-current,
+html[data-theme="dark"] .group-config-tab:hover,
+html[data-theme="dark"] .group-config-tab.is-active {
+  color:#34D399 !important;
+  background:#1D3D2E !important;
+  border-color:#3B7058 !important;
+}
+html[data-theme="dark"] .group-config-tab {
+  color:#A3B8AB !important;
+}
+html[data-theme="dark"] .config-row input,
+html[data-theme="dark"] .config-row textarea {
+  color:#F0FDF4 !important;
+  background:#151E19 !important;
+  border-color:#314239 !important;
 }

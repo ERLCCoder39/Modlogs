@@ -45,6 +45,7 @@ const sidebarShiftSlot = document.querySelector('#sidebar-shift-slot');
 let suggestionState = { items: [], activeIndex: -1, tokenStart: 0, caret: 0, kind: '' };
 if (shiftTracker && sidebarShiftSlot) sidebarShiftSlot.append(shiftTracker);
 let activeView = 'generator';
+let activeConfigTab = 'punishments';
 const debugEvents = [];
 
 let shiftState;
@@ -82,6 +83,15 @@ const rulesSearch = document.querySelector('#rules-search');
 const ranksSearch = document.querySelector('#ranks-search');
 const rulesSearchStatus = document.querySelector('#rules-search-status');
 const ranksSearchStatus = document.querySelector('#ranks-search-status');
+const groupConfigCurrent = document.querySelector('#group-config-current');
+const punishmentConfigList = document.querySelector('#punishment-config-list');
+const violationConfigList = document.querySelector('#violation-config-list');
+const templateConfigList = document.querySelector('#template-config-list');
+const addPunishmentDefinitionButton = document.querySelector('#add-punishment-definition');
+const addViolationDefinitionButton = document.querySelector('#add-violation-definition');
+const addTemplateDefinitionButton = document.querySelector('#add-template-definition');
+const groupConfigTabs = [...document.querySelectorAll('[data-config-tab]')];
+const groupConfigPanels = [...document.querySelectorAll('[data-config-panel]')];
 accountNavItem.hidden = true;
 groupsNavItem.hidden = true;
 groupSelect.disabled = true;
@@ -114,6 +124,7 @@ let isAuthenticated = false;
 let remoteWorkspaceSyncTimer;
 let remoteWorkspaceApplying = false;
 let remoteWorkspaceUserId = '';
+let commandConfigFactory = null;
 
 function knownAccountEmails() {
   try {
@@ -180,7 +191,7 @@ function normalizedRemoteWorkspace(value) {
   const groups = Object.fromEntries(Object.entries(value.groups).filter(([name, entries]) => typeof name === 'string' && name.trim() && Array.isArray(entries)).map(([name, entries]) => [name, entries.slice(0, 500)]));
   if (!Object.keys(groups).length) return null;
   const profileName = typeof value.profile?.name === 'string' && value.profile.name.trim() ? value.profile.name.trim() : 'User';
-  const groupDetails = Object.fromEntries(Object.entries(value.groupDetails || {}).filter(([name, details]) => groups[name] && details && typeof details === 'object').map(([name, details]) => [name, { rules: typeof details.rules === 'string' ? details.rules : '', ranks: typeof details.ranks === 'string' ? details.ranks : '' }]));
+  const groupDetails = Object.fromEntries(Object.entries(value.groupDetails || {}).filter(([name, details]) => groups[name] && details && typeof details === 'object').map(([name, details]) => ({ name, details })).map(({ name, details }) => [name, { rules: typeof details.rules === 'string' ? details.rules : '', ranks: typeof details.ranks === 'string' ? details.ranks : '', commands: details.commands || null, shiftHistory: Array.isArray(details.shiftHistory) ? details.shiftHistory.slice(0, 100) : [], shiftState: details.shiftState && typeof details.shiftState === 'object' ? details.shiftState : null }]));
   return { groups, groupDetails, activeGroup: groups[value.activeGroup] ? value.activeGroup : Object.keys(groups)[0], profile: { name: profileName }, shiftHistory: Array.isArray(value.shiftHistory) ? value.shiftHistory.slice(0, 100) : null, shiftState: value.shiftState && typeof value.shiftState === 'object' ? value.shiftState : null };
 }
 
@@ -200,13 +211,16 @@ async function loadWorkspaceFromAccount(session) {
     appState.profile = { ...appState.profile, ...remote.profile };
     activeGroup = remote.activeGroup;
     history = appState.groups[activeGroup] || [];
-    if (remote.shiftHistory) shiftHistory = remote.shiftHistory;
-    if (remote.shiftState && ['idle', 'working', 'break', 'finished'].includes(remote.shiftState.status)) shiftState = remote.shiftState;
+    const activeDetails = ensureGroupDetails(activeGroup);
+    if (!activeDetails.shiftHistory.length && remote.shiftHistory) activeDetails.shiftHistory = remote.shiftHistory;
+    if (!activeDetails.shiftState && remote.shiftState && ['idle', 'working', 'break', 'finished'].includes(remote.shiftState.status)) activeDetails.shiftState = remote.shiftState;
+    activateGroupData(activeGroup);
     saveState();
     saveShiftHistory();
     renderGroupSelect();
     renderProfile();
     renderSettings();
+    renderGroupsView();
     renderHistory();
     renderHistoryView();
     renderShiftHistory();
@@ -338,8 +352,14 @@ if (!Object.keys(appState.groups).length) appState.groups['No Group'] = [];
 function ensureGroupDetails(name) {
   appState.groupDetails ||= {};
   const existing = appState.groupDetails[name];
-  if (!existing || typeof existing !== 'object') appState.groupDetails[name] = { rules:'', ranks:'' };
-  else appState.groupDetails[name] = { rules:typeof existing.rules === 'string' ? existing.rules : '', ranks:typeof existing.ranks === 'string' ? existing.ranks : '' };
+  const source = existing && typeof existing === 'object' ? existing : {};
+  appState.groupDetails[name] = {
+    rules:typeof source.rules === 'string' ? source.rules : '',
+    ranks:typeof source.ranks === 'string' ? source.ranks : '',
+    commands: commandConfigFactory ? normalizeCommandConfig(source.commands) : (source.commands || null),
+    shiftHistory: Array.isArray(source.shiftHistory) ? source.shiftHistory.slice(0, 100) : [],
+    shiftState: source.shiftState && typeof source.shiftState === 'object' ? source.shiftState : null
+  };
   return appState.groupDetails[name];
 }
 function normalizeGroupDetails() {
@@ -365,7 +385,16 @@ let profileBeforeAuth = { ...appState.profile };
 appState.profile = { ...appState.profile, name: 'User' };
 let activeGroup = appState.groups[appState.activeGroup] ? appState.activeGroup : Object.keys(appState.groups)[0];
 let history = appState.groups[activeGroup] || [];
-function saveState() { appState.activeGroup = activeGroup; appState.groups[activeGroup] = history; normalizeGroupDetails(); localStorage.setItem('modforge-state', JSON.stringify(appState)); scheduleWorkspaceSync(); }
+function saveState() {
+  appState.activeGroup = activeGroup;
+  appState.groups[activeGroup] = history;
+  const details = ensureGroupDetails(activeGroup);
+  details.shiftHistory = Array.isArray(shiftHistory) ? shiftHistory.slice(0, 100) : [];
+  details.shiftState = { ...shiftState };
+  normalizeGroupDetails();
+  localStorage.setItem('modforge-state', JSON.stringify(appState));
+  scheduleWorkspaceSync();
+}
 function resetToLoggedOutDefaults() {
   appState.groups = { 'No Group': [] };
   appState.groupDetails = { 'No Group': { rules:'', ranks:'' } };
@@ -377,7 +406,9 @@ function resetToLoggedOutDefaults() {
   localStorage.removeItem('modforge-theme');
   localStorage.removeItem('modlogs-font-size');
   shiftState = { status: 'idle', activeMs: 0, lastResumedAt: null };
+  shiftHistory = [];
   saveShiftState();
+  saveShiftHistory();
   saveState();
   applyTheme('dark');
   applyFontSize('medium');
@@ -391,7 +422,14 @@ function resetToLoggedOutDefaults() {
 function profileInitials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'; }
 function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; if (userAvatar) userAvatar.textContent = initials; topAvatar.textContent = initials; if (workspaceAvatar) workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); }
 function renderGroupSelect() { groupSelect.innerHTML = ''; Object.keys(appState.groups).forEach((name) => groupSelect.add(new Option(name, name))); groupSelect.value = activeGroup; }
-function loadGroup(name) { saveState(); activeGroup = name; history = appState.groups[activeGroup] || []; history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` })); removeExpiredHistory(); saveState(); renderGroupSelect(); renderProfile(); renderHistory(); renderHistoryView(); renderGroupsView(); addDebugLog(`Switched to group ${name}`); }
+function activateGroupData(name, useLegacy = false) {
+  const details = ensureGroupDetails(name);
+  if (useLegacy && !details.shiftHistory.length && shiftHistory.length) details.shiftHistory = shiftHistory.slice(0, 100);
+  if (useLegacy && !details.shiftState && shiftState.status !== 'idle') details.shiftState = { ...shiftState };
+  shiftHistory = details.shiftHistory.slice(0, 100);
+  shiftState = details.shiftState && ['idle', 'working', 'break', 'finished'].includes(details.shiftState.status) ? { ...details.shiftState } : { status:'idle', activeMs:0, lastResumedAt:null };
+}
+function loadGroup(name) { saveState(); activeGroup = name; history = appState.groups[activeGroup] || []; activateGroupData(activeGroup); history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` })); removeExpiredHistory(); saveState(); renderGroupSelect(); renderProfile(); renderHistory(); renderHistoryView(); renderGroupsView(); renderShiftHistory(); renderShiftTracker(); updateCommandAssist(false); addDebugLog(`Switched to group ${name}`); }
 history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` }));
 function renderGroupsList() {
   const groupList = document.querySelector('#group-list');
@@ -404,9 +442,92 @@ function renderGroupsView() {
   ranksGroupName.textContent = activeGroup;
   if (document.activeElement !== groupRulesInput) groupRulesInput.value = details.rules;
   if (document.activeElement !== groupRanksInput) groupRanksInput.value = details.ranks;
-  if (!rulesSearch.value) rulesSearchStatus.textContent = 'Search within this group’s rules.';
-  if (!ranksSearch.value) ranksSearchStatus.textContent = 'Search within this group’s ranks.';
+  rulesSearch.value = '';
+  ranksSearch.value = '';
+  rulesSearchStatus.textContent = 'Search within this group’s rules.';
+  ranksSearchStatus.textContent = 'Search within this group’s ranks.';
   renderGroupsList();
+  renderGroupConfiguration();
+}
+function setGroupConfigTab(tab) {
+  if (!['punishments', 'violations', 'templates'].includes(tab)) return;
+  activeConfigTab = tab;
+  groupConfigTabs.forEach((button) => {
+    const selected = button.dataset.configTab === tab;
+    button.classList.toggle('is-active', selected);
+    button.setAttribute('aria-selected', selected ? 'true' : 'false');
+  });
+  groupConfigPanels.forEach((panel) => { panel.hidden = panel.dataset.configPanel !== tab; });
+}
+function renderGroupConfiguration() {
+  const config = getActiveCommandConfig();
+  groupConfigCurrent.textContent = activeGroup;
+  setGroupConfigTab(activeConfigTab);
+  punishmentConfigList.innerHTML = config.punishments.map((item, index) => `<div class="config-row" data-config-kind="punishments" data-config-index="${index}"><div class="config-row-fields"><label>Code<input data-config-field="code" value="${escapeHtml(item.code)}" /></label><label>Label<input data-config-field="label" value="${escapeHtml(item.label)}" /></label><label>Action<input data-config-field="action" value="${escapeHtml(item.action)}" placeholder="warn, kick..." /></label><label>Level<input data-config-field="level" type="number" min="1" max="99" value="${item.level || 1}" /></label><label class="config-wide-field">Aliases<input data-config-field="aliases" value="${escapeHtml(item.aliases.join(', '))}" placeholder="optional aliases" /></label></div><button class="config-remove" data-remove-config type="button" aria-label="Remove ${escapeHtml(item.code)}">Remove</button></div>`).join('') || '<p class="config-empty">No punishment codes yet. Add one to enable it in autocomplete.</p>';
+  violationConfigList.innerHTML = config.violations.map((item, index) => `<div class="config-row" data-config-kind="violations" data-config-index="${index}"><div class="config-row-fields"><label>Code<input data-config-field="code" value="${escapeHtml(item.code)}" /></label><label>Label<input data-config-field="label" value="${escapeHtml(item.label)}" /></label><label class="config-wide-field">Aliases<input data-config-field="aliases" value="${escapeHtml(item.aliases.join(', '))}" placeholder="optional aliases" /></label></div><button class="config-remove" data-remove-config type="button" aria-label="Remove ${escapeHtml(item.code)}">Remove</button></div>`).join('') || '<p class="config-empty">No violations yet. Add one to enable it in autocomplete.</p>';
+  templateConfigList.innerHTML = Object.entries(config.templates).map(([action, body], index) => `<div class="config-row template-config-row" data-config-kind="templates" data-config-action="${escapeHtml(action)}" data-config-index="${index}"><div class="config-row-fields"><label>Action key<input data-config-field="action" value="${escapeHtml(action)}" placeholder="warn, kick..." /></label><label class="config-template-body">Message template<textarea data-config-field="body" rows="3">${escapeHtml(body)}</textarea></label></div><button class="config-remove" data-remove-config type="button" aria-label="Remove ${escapeHtml(action)} template">Remove</button></div>`).join('') || '<p class="config-empty">No custom templates. Default templates will be used.</p>';
+}
+function handleGroupConfigurationInput(event) {
+  const field = event.target.closest('[data-config-field]');
+  const row = event.target.closest('[data-config-kind]');
+  if (!field || !row) return;
+  const config = getActiveCommandConfig();
+  const kind = row.dataset.configKind;
+  const index = Number(row.dataset.configIndex);
+  if (kind === 'templates') {
+    const oldAction = row.dataset.configAction;
+    if (field.dataset.configField === 'action') {
+      const nextAction = field.value.trim().toLowerCase();
+      if (!nextAction || nextAction === oldAction) return;
+      const body = config.templates[oldAction] || '';
+      delete config.templates[oldAction];
+      config.templates[nextAction] = body;
+      row.dataset.configAction = nextAction;
+    } else if (field.dataset.configField === 'body') {
+      config.templates[oldAction] = field.value;
+    }
+  } else {
+    const item = config[kind][index];
+    if (!item) return;
+    if (field.dataset.configField === 'aliases') item.aliases = splitAliases(field.value);
+    else if (field.dataset.configField === 'level') item.level = Math.max(1, Number(field.value) || 1);
+    else item[field.dataset.configField] = field.value.trim();
+    if (field.dataset.configField === 'code') item.code = field.value.trim().toLowerCase();
+    if (field.dataset.configField === 'action') item.action = field.value.trim().toLowerCase();
+  }
+  saveState();
+  updateCommandAssist(false);
+}
+function addGroupConfiguration(kind) {
+  const config = getActiveCommandConfig();
+  if (kind === 'punishments') {
+    let code = 'new-code'; let suffix = 1;
+    while (config.punishments.some((item) => item.code === code)) code = `new-code-${suffix++}`;
+    config.punishments.push({ code, label:'New punishment', action:'warn', level:1, aliases:[] });
+  }
+  if (kind === 'violations') {
+    let code = 'new-rule'; let suffix = 1;
+    while (config.violations.some((item) => item.code === code)) code = `new-rule-${suffix++}`;
+    config.violations.push({ code, label:'New rule violation', aliases:[] });
+  }
+  if (kind === 'templates') {
+    let action = 'custom';
+    let suffix = 1;
+    while (config.templates[action]) action = `custom-${suffix++}`;
+    config.templates[action] = '{{name}}, moderation action for {{reason}}.';
+  }
+  saveState();
+  renderGroupConfiguration();
+  updateCommandAssist(false);
+}
+function removeGroupConfiguration(row) {
+  const config = getActiveCommandConfig();
+  const kind = row.dataset.configKind;
+  if (kind === 'templates') delete config.templates[row.dataset.configAction];
+  else config[kind].splice(Number(row.dataset.configIndex), 1);
+  saveState();
+  renderGroupConfiguration();
+  updateCommandAssist(false);
 }
 function saveGroupDocument(field, value) {
   ensureGroupDetails(activeGroup)[field] = value;
@@ -469,8 +590,18 @@ function unlockDeveloperPanel() {
     showToast('Developer panel locked');
   }
 }
-function saveShiftState() { localStorage.setItem('modlogs-shift', JSON.stringify(shiftState)); scheduleWorkspaceSync(); }
-function saveShiftHistory() { localStorage.setItem('modlogs-shift-history', JSON.stringify(shiftHistory.slice(0, 100))); scheduleWorkspaceSync(); }
+function saveShiftState() {
+  const details = ensureGroupDetails(activeGroup);
+  details.shiftState = { ...shiftState };
+  localStorage.setItem('modlogs-shift', JSON.stringify(shiftState));
+  scheduleWorkspaceSync();
+}
+function saveShiftHistory() {
+  const nextHistory = shiftHistory.slice(0, 100);
+  ensureGroupDetails(activeGroup).shiftHistory = nextHistory;
+  localStorage.setItem('modlogs-shift-history', JSON.stringify(nextHistory));
+  scheduleWorkspaceSync();
+}
 function recordShiftCompletion() {
   const durationMs = Math.min(SHIFT_AUTO_STOP_MS, shiftState.activeMs || 0);
   const entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, durationMs, endedAt: new Date().toISOString(), group: activeGroup || 'No Group' };
@@ -605,9 +736,10 @@ function addGroup() {
   if (!name) { showToast('Enter a group name first'); return; }
   if (appState.groups[name]) { showToast('That group already exists'); return; }
   appState.groups[name] = [];
-  appState.groupDetails[name] = { rules:'', ranks:'' };
+  appState.groupDetails[name] = { rules:'', ranks:'', commands:buildDefaultCommandConfig(), shiftHistory:[], shiftState:null };
   activeGroup = name;
   history = [];
+  activateGroupData(activeGroup);
   saveState();
   input.value = '';
   renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); addDebugLog(`Added group ${name}`); showToast(`${name} added`);
@@ -626,7 +758,7 @@ function importData(file) {
       const groups = Object.fromEntries(Object.entries(imported.groups || {}).filter(([name, entries]) => typeof name === 'string' && Array.isArray(entries)));
       if (!Object.keys(groups).length) throw new Error('No groups found');
       showConfirmModal('Import backup?', 'This will replace the current groups and message history with the selected backup.', 'Import backup', 'IMPORT BACKUP', () => {
-        appState.groups = groups; appState.groupDetails = imported.groupDetails || {}; normalizeGroupDetails(); appState.profile = imported.profile || appState.profile; activeGroup = groups[imported.activeGroup] ? imported.activeGroup : Object.keys(groups)[0]; history = appState.groups[activeGroup] || [];
+        appState.groups = groups; appState.groupDetails = imported.groupDetails || {}; normalizeGroupDetails(); appState.profile = imported.profile || appState.profile; activeGroup = groups[imported.activeGroup] ? imported.activeGroup : Object.keys(groups)[0]; history = appState.groups[activeGroup] || []; activateGroupData(activeGroup);
         saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); addDebugLog('Imported workspace backup'); showToast('Backup imported');
       });
     } catch { showToast('That backup file is not valid.'); }
@@ -635,7 +767,7 @@ function importData(file) {
 }
 function resetDemoData() {
   showConfirmModal('Reset demo data?', 'This will replace all groups, history, and profile data with the demo state.', 'Reset demo', 'RESET DEMO DATA', () => {
-    appState.groups = { 'No Group': starterHistory.map((item) => ({ ...item })) }; appState.groupDetails = { 'No Group': { rules:'', ranks:'' } }; appState.profile = { name: 'User', role: 'Administrator' }; activeGroup = 'No Group'; history = appState.groups[activeGroup]; saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); addDebugLog('Reset demo data'); showToast('Demo data reset');
+    appState.groups = { 'No Group': starterHistory.map((item) => ({ ...item })) }; appState.groupDetails = { 'No Group': { rules:'', ranks:'', commands:buildDefaultCommandConfig(), shiftHistory:[], shiftState:null } }; appState.profile = { name: 'User', role: 'Administrator' }; activeGroup = 'No Group'; history = appState.groups[activeGroup]; shiftHistory = []; shiftState = { status:'idle', activeMs:0, lastResumedAt:null }; saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); renderShiftHistory(); renderShiftTracker(); addDebugLog('Reset demo data'); showToast('Demo data reset');
   });
 }
 
@@ -667,19 +799,79 @@ const COMMAND_DEFINITIONS = Object.freeze([
   { action:'remind', label:'Reminder', aliases:['remind'], preferred:'remind' }
 ]);
 const reasonMap = { rdm:'RDM (Random Deathmatch)', 'random deathmatch':'RDM (Random Deathmatch)', exploiting:'exploiting', exploit:'exploiting', harassment:'harassment', spam:'spam', trolling:'trolling', 'fail rp':'FailRP', failrp:'FailRP', disrespect:'disrespectful behavior', 'safe chat':'using inappropriate language' };
-const commandAliasLookup = new Map(COMMAND_DEFINITIONS.flatMap((definition) => definition.aliases.map((alias) => [alias, definition])));
-const commandPattern = COMMAND_DEFINITIONS.flatMap((definition) => definition.aliases).sort((a, b) => b.length - a.length).map((alias) => alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-const commandMatcher = new RegExp(`\\b(${commandPattern})\\b`, 'i');
-const punishmentSuggestions = COMMAND_DEFINITIONS.map((definition) => ({ kind:'punishment', insert:definition.preferred, code:definition.preferred, label:definition.label }));
 const preferredViolationKeys = { failrp:'fail rp', 'random deathmatch':'rdm', exploit:'exploiting' };
-const violationSuggestionKeys = [...new Set(Object.keys(reasonMap).map((key) => preferredViolationKeys[key] || key))];
-const violationSuggestions = violationSuggestionKeys.map((key) => ({ kind:'violation', insert:key, code:key, label:reasonMap[key] }));
+const DEFAULT_MESSAGE_TEMPLATES = Object.freeze({
+  warn:'{{name}}, you are being given warning {{level}} for {{reason}}. Please correct this behavior before continuing. Further violations may result in additional moderation action.',
+  verbal:'{{name}}, this is a verbal warning for {{reason}}. Please correct this behavior before continuing. Further violations may result in a formal warning or further moderation action.',
+  kick:'{{name}}, you are being kicked for {{reason}}. Do not return within 30 minutes or you may be banned.',
+  ban:'{{name}}, you are being banned for {{reason}}. Do not attempt to evade this ban with an alternate account.',
+  jail:'{{name}}, you are being jailed for {{reason}}. Please follow the server rules before returning.',
+  load:'{{name}}, you are about to be loaded for {{reason}}. Please do not repeat this action again as you will be moderated.',
+  mute:'{{name}}, you are being muted for {{reason}}. You may speak again when the moderation period ends. Please keep chat respectful.',
+  unmute:'{{name}}, your mute has been removed. Please keep chat respectful and follow the server rules going forward.',
+  remind:'{{name}}, this is a reminder to follow the server rules regarding {{reason}}. Thank you for helping keep the server fair.'
+});
+
+function splitAliases(value) {
+  return (Array.isArray(value) ? value : String(value || '').split(/[,\n]/)).map((alias) => String(alias).trim().toLowerCase()).filter(Boolean);
+}
+function buildDefaultCommandConfig() {
+  const violationKeys = [...new Set(Object.keys(reasonMap).map((key) => preferredViolationKeys[key] || key))];
+  const violations = violationKeys.map((code) => ({ code, label:reasonMap[code], aliases:Object.keys(reasonMap).filter((key) => (preferredViolationKeys[key] || key) === code && key !== code) }));
+  return {
+    punishments: COMMAND_DEFINITIONS.map((definition) => ({ code:definition.preferred, label:definition.label, action:definition.action, level:definition.level || 1, aliases:definition.aliases.filter((alias) => alias !== definition.preferred) })),
+    violations,
+    templates: { ...DEFAULT_MESSAGE_TEMPLATES }
+  };
+}
+function normalizeCommandConfig(value) {
+  const fallback = buildDefaultCommandConfig();
+  const source = value && typeof value === 'object' ? value : {};
+  const punishments = Array.isArray(source.punishments) ? source.punishments.map((item) => {
+    const code = String(item?.code || item?.preferred || '').trim().toLowerCase();
+    if (!code) return null;
+    return { code, label:String(item.label || code), action:String(item.action || 'warn').trim().toLowerCase() || 'warn', level:Math.max(1, Number(item.level) || 1), aliases:splitAliases(item.aliases).filter((alias) => alias !== code) };
+  }).filter(Boolean) : fallback.punishments;
+  const violations = Array.isArray(source.violations) ? source.violations.map((item) => {
+    const code = String(item?.code || '').trim().toLowerCase();
+    if (!code) return null;
+    return { code, label:String(item.label || code), aliases:splitAliases(item.aliases).filter((alias) => alias !== code) };
+  }).filter(Boolean) : fallback.violations;
+  const templates = source.templates && typeof source.templates === 'object' ? Object.fromEntries(Object.entries(source.templates).filter(([action, body]) => String(action).trim() && typeof body === 'string' && body.trim()).map(([action, body]) => [String(action).trim().toLowerCase(), body])) : { ...fallback.templates };
+  return { punishments, violations, templates };
+}
+commandConfigFactory = buildDefaultCommandConfig;
+normalizeGroupDetails();
+activateGroupData(activeGroup, true);
+saveState();
+
+function getActiveCommandConfig() {
+  return ensureGroupDetails(activeGroup).commands;
+}
+function getActiveCommandDefinitions() {
+  return getActiveCommandConfig().punishments.map((definition) => ({ ...definition, aliases:[definition.code, ...definition.aliases].filter((alias, index, list) => list.indexOf(alias) === index), preferred:definition.code }));
+}
+function getActiveReasonMap() {
+  const map = {};
+  getActiveCommandConfig().violations.forEach((definition) => [definition.code, ...definition.aliases].forEach((alias) => { map[alias] = definition.label; }));
+  return map;
+}
+function getPunishmentSuggestions() {
+  return getActiveCommandDefinitions().map((definition) => ({ kind:'punishment', insert:definition.preferred, code:definition.preferred, label:definition.label }));
+}
+function getViolationSuggestions() {
+  return getActiveCommandConfig().violations.map((definition) => ({ kind:'violation', insert:definition.code, code:definition.code, label:definition.label }));
+}
 
 function getCommandDefinition(token) {
-  return commandAliasLookup.get(String(token || '').toLowerCase());
+  const normalized = String(token || '').toLowerCase();
+  return getActiveCommandDefinitions().find((definition) => definition.aliases.includes(normalized));
 }
 function findCommandMatch(text) {
-  return String(text || '').match(commandMatcher);
+  const aliases = getActiveCommandDefinitions().flatMap((definition) => definition.aliases).sort((a, b) => b.length - a.length);
+  if (!aliases.length) return null;
+  const pattern = aliases.map((alias) => alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  return String(text || '').match(new RegExp(`\\b(${pattern})\\b`, 'i'));
 }
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -726,9 +918,10 @@ function parsePrompt(raw) {
     reasonInput = parts.join(' ');
   }
 
+  const activeReasonMap = getActiveReasonMap();
   const lowerReason = reasonInput.toLowerCase();
-  const reasonKey = lowerReason.includes('random deathmatch') ? 'random deathmatch' : Object.keys(reasonMap).find((key) => lowerReason.includes(key));
-  const reason = reasonKey ? reasonMap[reasonKey] : (reasonInput || 'a rule violation');
+  const reasonKey = Object.keys(activeReasonMap).sort((left, right) => right.length - left.length).find((key) => lowerReason.includes(key));
+  const reason = reasonKey ? activeReasonMap[reasonKey] : (reasonInput || 'a rule violation');
   return { raw:text, action, player:player || 'the player', reason, reasonInput, reasonKey:reasonKey || '', commandToken, level };
 }
 
@@ -750,18 +943,19 @@ function editDistance(left, right) {
 
 function closestCommand(query) {
   const normalized = String(query || '').toLowerCase();
-  const candidates = COMMAND_DEFINITIONS.flatMap((definition) => definition.aliases.map((alias) => ({ alias, preferred:definition.preferred })));
+  const candidates = getActiveCommandDefinitions().flatMap((definition) => definition.aliases.map((alias) => ({ alias, preferred:definition.preferred })));
   return candidates.sort((left, right) => editDistance(normalized, left.alias) - editDistance(normalized, right.alias))[0];
 }
 
 function closestReason(query) {
   const normalized = String(query || '').toLowerCase().trim();
-  return Object.keys(reasonMap).map((key) => ({ key, distance:editDistance(normalized, key) })).sort((left, right) => left.distance - right.distance)[0];
+  const candidates = getActiveCommandConfig().violations.flatMap((definition) => [definition.code, ...definition.aliases].map((alias) => ({ key:definition.code, distance:editDistance(normalized, alias) })));
+  return candidates.sort((left, right) => left.distance - right.distance)[0];
 }
 
 function looksLikePunishmentCode(value) {
   const token = String(value || '').toLowerCase();
-  return /^(?:w\d*|vw|verbal|warn|warning|kick|kicked|ban|banned|jail|jailed|load|loaded|mute|unmute|remind)/i.test(token);
+  return getActiveCommandDefinitions().some((definition) => definition.aliases.some((alias) => alias.startsWith(token) || token.startsWith(alias))) || /^(?:w\d*|vw|verbal|warn|warning|kick|kicked|ban|banned|jail|jailed|load|loaded|mute|unmute|remind)/i.test(token);
 }
 
 function validateCommand(raw) {
@@ -782,8 +976,9 @@ function validateCommand(raw) {
   if (!details.reasonInput.trim()) return { valid:false, status:'incomplete', details, message:'Add a rule violation after the punishment code.' };
   if (!details.player || details.player === 'the player') return { valid:false, status:'incomplete', details, message:'Add the player username.' };
 
+  const activeReasonMap = getActiveReasonMap();
   const normalizedReason = details.reasonInput.toLowerCase().replace(/\s+/g, ' ').trim();
-  const exactReasonKey = Object.keys(reasonMap).find((key) => normalizedReason === key);
+  const exactReasonKey = Object.keys(activeReasonMap).find((key) => normalizedReason === key);
   if (details.reasonKey && !exactReasonKey) {
     const closest = closestReason(details.reasonInput);
     const canSuggest = closest && closest.distance <= Math.max(2, Math.floor(details.reasonInput.length * .4));
@@ -853,8 +1048,8 @@ function rankedSuggestions(query, items) {
 }
 
 function suggestionsForContext(context) {
-  if (context.kind === 'punishment') return rankedSuggestions(context.query, punishmentSuggestions);
-  if (context.kind === 'violation') return rankedSuggestions(context.query, violationSuggestions);
+  if (context.kind === 'punishment') return rankedSuggestions(context.query, getPunishmentSuggestions());
+  if (context.kind === 'violation') return rankedSuggestions(context.query, getViolationSuggestions());
   return [];
 }
 
@@ -975,18 +1170,8 @@ function updateCommandAssist(showSuggestions = true) {
 
 function createMessage(details) {
   const name = details.player.charAt(0).toUpperCase() + details.player.slice(1);
-  const reasonText = details.reason;
-  switch (details.action) {
-    case 'verbal': return `${name}, this is a verbal warning for ${reasonText}. Please correct this behavior before continuing. Further violations may result in a formal warning or further moderation action.`;
-    case 'kick': return `${name}, you are being kicked for ${reasonText}. Do not return within 30 minutes or you may be banned.`;
-    case 'ban': return `${name}, you are being banned for ${reasonText}. Do not attempt to evade this ban with an alternate account.`;
-    case 'jail': return `${name}, you are being jailed for ${reasonText}. Please follow the server rules before returning.`;
-    case 'load': return `${name}, you are about to be loaded for ${reasonText}. Please do not repeat this action again as you will be moderated.`;
-    case 'mute': return `${name}, you are being muted for ${reasonText}. You may speak again when the moderation period ends. Please keep chat respectful.`;
-    case 'unmute': return `${name}, your mute has been removed. Please keep chat respectful and follow the server rules going forward.`;
-    case 'remind': return `${name}, this is a reminder to follow the server rules regarding ${reasonText}. Thank you for helping keep the server fair.`;
-    default: return `${name}, you are being given warning ${details.level} for ${reasonText}. Please correct this behavior before continuing. Further violations may result in additional moderation action.`;
-  }
+  const template = getActiveCommandConfig().templates[details.action] || DEFAULT_MESSAGE_TEMPLATES[details.action] || '{{name}}, you are being moderated for {{reason}}.';
+  return template.replace(/\{\{\s*(name|player|reason|level|action)\s*\}\}/gi, (_match, key) => ({ name, player:details.player, reason:details.reason, level:details.level, action:details.action }[key.toLowerCase()] ?? ''));
 }
 
 function ordinal(value) {
@@ -1160,6 +1345,14 @@ groupRulesInput.addEventListener('input', () => saveGroupDocument('rules', group
 groupRanksInput.addEventListener('input', () => saveGroupDocument('ranks', groupRanksInput.value));
 rulesSearch.addEventListener('input', () => searchGroupDocument(rulesSearch, groupRulesInput, rulesSearchStatus, 'rules'));
 ranksSearch.addEventListener('input', () => searchGroupDocument(ranksSearch, groupRanksInput, ranksSearchStatus, 'ranks'));
+[punishmentConfigList, violationConfigList, templateConfigList].forEach((list) => {
+  list.addEventListener('input', handleGroupConfigurationInput);
+  list.addEventListener('click', (event) => { const remove = event.target.closest('[data-remove-config]'); if (remove) removeGroupConfiguration(remove.closest('[data-config-kind]')); });
+});
+addPunishmentDefinitionButton.addEventListener('click', () => addGroupConfiguration('punishments'));
+addViolationDefinitionButton.addEventListener('click', () => addGroupConfiguration('violations'));
+addTemplateDefinitionButton.addEventListener('click', () => addGroupConfiguration('templates'));
+groupConfigTabs.forEach((button) => button.addEventListener('click', () => setGroupConfigTab(button.dataset.configTab)));
 document.querySelector('#save-profile').addEventListener('click', saveProfile);
 document.querySelector('#profile-name-input').addEventListener('input', (event) => {
   const name = event.target.value.trim();
@@ -1232,7 +1425,7 @@ document.querySelector('#group-list').addEventListener('click', (event) => {
   showConfirmModal(`Delete ${name}?`, `This will delete the group and all of its saved message history.`, 'Delete group', 'DELETE GROUP', () => {
     delete appState.groups[name];
     delete appState.groupDetails[name];
-    if (activeGroup === name) { activeGroup = Object.keys(appState.groups)[0]; history = appState.groups[activeGroup] || []; }
+    if (activeGroup === name) { activeGroup = Object.keys(appState.groups)[0]; history = appState.groups[activeGroup] || []; activateGroupData(activeGroup); }
     saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); addDebugLog(`Deleted group ${name}`); showToast(`${name} deleted`);
   });
 });
