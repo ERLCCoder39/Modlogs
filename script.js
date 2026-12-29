@@ -1546,11 +1546,10 @@ privacyLink.addEventListener('click', (event) => { event.preventDefault(); showP
 closePrivacyButton.addEventListener('click', hidePrivacyModal);
 firstStartSettings.addEventListener('click', () => { firstStartModal.hidden = true; const target = isAuthenticated ? 'groups' : 'signin'; switchView(target); window.history.replaceState(null, '', `#${target}`); });
 accountExistsModal.addEventListener('click', (event) => { if (event.target === accountExistsModal) hideAccountExistsModal(); });
-rateLimitModal.addEventListener('click', (event) => { if (event.target === rateLimitModal) hideRateLimitModal(); });
 firstStartModal.addEventListener('click', (event) => { if (event.target === firstStartModal) firstStartModal.hidden = true; });
 clearHistoryModal.addEventListener('click', (event) => { if (event.target === clearHistoryModal) hideClearHistoryModal(); });
 privacyModal.addEventListener('click', (event) => { if (event.target === privacyModal) hidePrivacyModal(); });
-document.addEventListener('keydown', (event) => { if (event.key !== 'Escape') return; if (!accountExistsModal.hidden) hideAccountExistsModal(); if (!rateLimitModal.hidden) hideRateLimitModal(); if (!firstStartModal.hidden) firstStartModal.hidden = true; if (!clearHistoryModal.hidden) hideClearHistoryModal(); if (!privacyModal.hidden) hidePrivacyModal(); });
+document.addEventListener('keydown', (event) => { if (event.key !== 'Escape') return; if (!accountExistsModal.hidden) hideAccountExistsModal(); if (!firstStartModal.hidden) firstStartModal.hidden = true; if (!clearHistoryModal.hidden) hideClearHistoryModal(); if (!privacyModal.hidden) hidePrivacyModal(); });
 startShiftButton.addEventListener('click', startShift);
 startBreakButton.addEventListener('click', startBreak);
 stopBreakButton.addEventListener('click', stopBreak);
