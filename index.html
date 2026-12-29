@@ -8,9 +8,29 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1.12.25" />
+    <link rel="stylesheet" href="styles.css?v=1.12.28" />
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="icon-warning" viewBox="0 0 24 24">
+        <path d="M10.3 4.5a2 2 0 0 1 3.4 0l8 14a1.8 1.8 0 0 1-1.6 2.6H3.9a1.8 1.8 0 0 1-1.6-2.6zM12 9v4.5M12 17h.01"/>
+      </symbol>
+      <symbol id="icon-kick" viewBox="0 0 24 24">
+        <path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5"/>
+      </symbol>
+      <symbol id="icon-ban" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5"/><path d="M5.3 5.3l13.4 13.4"/>
+      </symbol>
+      <symbol id="icon-jail" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14.5v2"/>
+      </symbol>
+      <symbol id="icon-mute" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3zM16 9.5l5 5m0-5-5 5"/>
+      </symbol>
+      <symbol id="icon-load" viewBox="0 0 24 24">
+        <path d="M4 10a8.5 8.5 0 1 1 1.5 7M4 4v6h6"/><circle cx="12.5" cy="12" r="2.5"/>
+      </symbol>
+    </svg>
     <div class="app-shell">
       <aside class="sidebar">
         <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div><strong>modlogs</strong><small>moderation studio</small></div></div>
@@ -50,8 +70,33 @@
               <div class="card recent-card" id="history"><div class="recent-heading"><div><span class="section-kicker">YOUR WORKSPACE</span><h2>Recent messages</h2></div><button type="button" class="text-button" id="clear-history">Clear history</button></div><div id="history-list" class="history-list"></div></div>
             </div>
             <div class="result-column">
-              <div class="result-card" id="result-card"><div class="result-glow"></div><div class="result-header"><div><h2>Your message is ready</h2></div></div><div class="message-box" id="message-box"><div class="message-meta"><span class="roblox-dot"></span><span id="result-action">WARNING · LEVEL 1</span><span class="message-time" id="result-time">JUST NOW</span></div><p id="generated-message" contenteditable="false" role="textbox" aria-label="Generated moderation message" spellcheck="true">User123, you are being given warning 1 for FailRP. Please correct this behavior before continuing. Further violations may result in additional moderation action.</p></div><div class="result-footer"><button class="copy-button" id="copy-button" type="button" disabled><span>▣</span> Copy message</button></div></div>
-              <div class="mini-stats today-stats"><div><span class="stat-icon purple">!</span><div><strong id="today-warnings">0</strong><small>Warnings today</small></div></div><div><span class="stat-icon orange">↗</span><div><strong id="today-kicks">0</strong><small>Kicks today</small></div></div><div><span class="stat-icon red">⊘</span><div><strong id="today-bans">0</strong><small>Bans today</small></div></div><div><span class="stat-icon jail">🔒</span><div><strong id="today-jails">0</strong><small>Jails today</small></div></div><div><span class="stat-icon mute">◌</span><div><strong id="today-mutes">0</strong><small>Mutes today</small></div></div><div><span class="stat-icon load">▤</span><div><strong id="today-loads">0</strong><small>Loads today</small></div></div></div>
+              <div class="result-card" id="result-card"><div class="result-glow"></div><div class="result-header"><div><h2>Your message is ready</h2></div></div><div class="message-box" id="message-box"><div class="message-meta"><span class="roblox-dot"></span><span id="result-action">WARNING · LEVEL 1</span><span class="message-time" id="result-time">JUST NOW</span></div><p id="generated-message" contenteditable="false" role="textbox" aria-label="Generated moderation message" spellcheck="true">User123, warning 1 for FailRP. Please correct this behavior before continuing.</p></div><div class="result-footer"><span class="message-limit" id="message-limit">0 / 200</span><button class="copy-button" id="copy-button" type="button" disabled><span>▣</span> Copy message</button></div></div>
+              <div class="mini-stats today-stats">
+                <div>
+                  <span class="stat-icon purple"><svg class="action-icon" aria-hidden="true"><use href="#icon-warning"/></svg></span>
+                  <div><strong id="today-warnings">0</strong><small>Warnings today</small></div>
+                </div>
+                <div>
+                  <span class="stat-icon orange"><svg class="action-icon" aria-hidden="true"><use href="#icon-kick"/></svg></span>
+                  <div><strong id="today-kicks">0</strong><small>Kicks today</small></div>
+                </div>
+                <div>
+                  <span class="stat-icon red"><svg class="action-icon" aria-hidden="true"><use href="#icon-ban"/></svg></span>
+                  <div><strong id="today-bans">0</strong><small>Bans today</small></div>
+                </div>
+                <div>
+                  <span class="stat-icon jail"><svg class="action-icon" aria-hidden="true"><use href="#icon-jail"/></svg></span>
+                  <div><strong id="today-jails">0</strong><small>Jails today</small></div>
+                </div>
+                <div>
+                  <span class="stat-icon mute"><svg class="action-icon" aria-hidden="true"><use href="#icon-mute"/></svg></span>
+                  <div><strong id="today-mutes">0</strong><small>Mutes today</small></div>
+                </div>
+                <div>
+                  <span class="stat-icon load"><svg class="action-icon" aria-hidden="true"><use href="#icon-load"/></svg></span>
+                  <div><strong id="today-loads">0</strong><small>Loads today</small></div>
+                </div>
+              </div>
             </div>
           </section>
           <footer class="footer"><span>MODLOGS v2.3</span><span>Rule-based templates · No API key needed</span><a href="#privacy">Privacy &amp; safety</a></footer>
@@ -72,13 +117,13 @@
             <div class="settings-grid account-preferences-grid"><div class="card settings-card"><span class="section-kicker">PROFILE</span><h2>Personal details</h2><p class="settings-help">This name appears in the sidebar and profile badge.</p><label for="profile-name-input">Display name</label><input id="profile-name-input" type="text" maxlength="40" /><button class="generate-button settings-save" id="save-profile" type="button"><span>Save profile</span><span class="button-arrow">→</span></button><button class="small-action account-sign-out" id="auth-sign-out" type="button" hidden>Sign out</button></div></div>
           </section>
           <section class="groups-view view" id="groups-view" hidden>
-            <div class="history-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> GROUP WORKSPACE</div><h1>Organize your <em>groups.</em></h1><p>Keep rules and ranks close while you moderate.</p></div></div>
-            <div class="group-management card"><div class="group-management-heading"><div><span class="section-kicker">GROUPS</span><h2>Group names</h2></div><div class="groups-active-badge"><label for="groups-active-select" class="section-kicker">CURRENT GROUP</label><select id="groups-active-select" aria-label="Choose the active group"></select></div></div><p class="settings-help">Switch groups from the sidebar, or create and rename them here.</p><div class="group-management-form"><div><label for="group-name-input">Current group name</label><input id="group-name-input" type="text" maxlength="40" /></div><button class="small-action" id="rename-group" type="button">Rename</button><div><label for="new-group-input">Add a new group</label><input id="new-group-input" type="text" maxlength="40" placeholder="e.g. Springfield RP" /></div><button class="small-action" id="add-group" type="button">Add group</button></div><div class="group-list" id="group-list"></div></div>
+            <div class="history-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> GROUP WORKSPACE</div><h1>Organize your <em>groups.</em></h1></div></div>
+            <div class="group-management card"><div class="group-management-heading"><div><h2>Group names</h2></div><div class="groups-active-badge"><label for="groups-active-select" class="section-kicker">CURRENT GROUP</label><select id="groups-active-select" aria-label="Choose the active group"></select></div></div><div class="group-management-form"><div><label for="group-name-input">Group name</label><input id="group-name-input" type="text" maxlength="40" /></div><button class="small-action" id="rename-group" type="button">Rename</button><div><label for="new-group-input">Add a new group</label><input id="new-group-input" type="text" maxlength="40" placeholder="e.g. Springfield RP" /></div><button class="small-action" id="add-group" type="button">Add group</button></div><div class="group-list" id="group-list"></div></div>
             <div class="group-doc-grid">
-              <article class="card group-doc-card"><div class="group-doc-heading"><span class="section-kicker">RULES DOC</span><h2>Rules</h2><p>Write the rules for <strong id="rules-group-name">No Group</strong> so they are always nearby.</p></div><label for="rules-search">Search rules</label><input class="group-doc-search" id="rules-search" type="search" placeholder="Find a rule..." autocomplete="off" /><small class="group-doc-status" id="rules-search-status" aria-live="polite">Search within this group’s rules.</small><textarea id="group-rules-input" placeholder="Type or paste your group rules here..." spellcheck="true"></textarea></article>
-              <article class="card group-doc-card"><div class="group-doc-heading"><span class="section-kicker">RANKS</span><h2>Ranks</h2><p>List the ranks for <strong id="ranks-group-name">No Group</strong> and search them when needed.</p></div><label for="ranks-search">Search ranks</label><input class="group-doc-search" id="ranks-search" type="search" placeholder="Find a rank..." autocomplete="off" /><small class="group-doc-status" id="ranks-search-status" aria-live="polite">Search within this group’s ranks.</small><textarea id="group-ranks-input" placeholder="Type or paste your group ranks here..." spellcheck="true"></textarea></article>
+              <article class="card group-doc-card"><div class="group-doc-heading"><h2 id="rules-heading">Rules</h2><span id="rules-group-name">No Group</span></div><input class="group-doc-search" id="rules-search" aria-label="Search rules" type="search" placeholder="Find a rule..." autocomplete="off" /><small class="group-doc-status" id="rules-search-status" aria-live="polite">Search within this group’s rules.</small><textarea id="group-rules-input" aria-labelledby="rules-heading" placeholder="Type or paste your group rules here..." spellcheck="true"></textarea></article>
+              <article class="card group-doc-card"><div class="group-doc-heading"><h2 id="ranks-heading">Ranks</h2><span id="ranks-group-name">No Group</span></div><input class="group-doc-search" id="ranks-search" aria-label="Search ranks" type="search" placeholder="Find a rank..." autocomplete="off" /><small class="group-doc-status" id="ranks-search-status" aria-live="polite">Search within this group’s ranks.</small><textarea id="group-ranks-input" aria-labelledby="ranks-heading" placeholder="Type or paste your group ranks here..." spellcheck="true"></textarea></article>
             </div>
-            <div class="card group-config-card"><div class="group-config-heading"><div><span class="section-kicker">COMMAND CONFIGURATION</span><h2>Customize this group’s commands</h2><p>These definitions power autocomplete, validation, and generated messages for the selected group.</p></div><span class="group-config-current" id="group-config-current">No Group</span></div><div class="group-config-tabs" role="tablist" aria-label="Command configuration sections"><button class="group-config-tab is-active" type="button" role="tab" aria-selected="true" data-config-tab="punishments">Punishments</button><button class="group-config-tab" type="button" role="tab" aria-selected="false" data-config-tab="violations">Violations</button><button class="group-config-tab" type="button" role="tab" aria-selected="false" data-config-tab="templates">Templates</button></div><div class="group-config-panels"><section class="group-config-section group-config-panel" data-config-panel="punishments"><div class="group-config-section-heading"><div><span class="section-kicker">PUNISHMENTS</span><h3>Punishment codes</h3></div><button class="small-action" id="add-punishment-definition" type="button">Add code</button></div><div class="config-list" id="punishment-config-list"></div></section><section class="group-config-section group-config-panel" data-config-panel="violations" hidden><div class="group-config-section-heading"><div><span class="section-kicker">VIOLATIONS</span><h3>Rule violations</h3></div><button class="small-action" id="add-violation-definition" type="button">Add violation</button></div><div class="config-list" id="violation-config-list"></div></section><section class="group-config-section group-template-section group-config-panel" data-config-panel="templates" hidden><div class="group-config-section-heading"><div><span class="section-kicker">TEMPLATES</span><h3>Moderation message templates</h3></div><button class="small-action" id="add-template-definition" type="button">Add template</button></div><p class="config-help">Use <code>{{name}}</code>, <code>{{reason}}</code>, <code>{{level}}</code>, and <code>{{player}}</code> as placeholders.</p><div class="config-list" id="template-config-list"></div></section></div></div>
+            <div class="card group-config-card"><div class="group-config-heading"><div><h2>Command configuration</h2><p>Customize suggestions and generated messages for this group.</p></div><span class="group-config-current" id="group-config-current">No Group</span></div><div class="group-config-tabs" role="tablist" aria-label="Command configuration sections"><button class="group-config-tab is-active" type="button" role="tab" aria-selected="true" data-config-tab="punishments">Punishments</button><button class="group-config-tab" type="button" role="tab" aria-selected="false" data-config-tab="violations">Violations</button><button class="group-config-tab" type="button" role="tab" aria-selected="false" data-config-tab="templates">Templates</button></div><div class="group-config-panels"><section class="group-config-section group-config-panel" data-config-panel="punishments"><div class="group-config-section-heading"><div><h3>Punishment codes</h3></div><button class="small-action" id="add-punishment-definition" type="button">Add code</button></div><div class="config-list" id="punishment-config-list"></div></section><section class="group-config-section group-config-panel" data-config-panel="violations" hidden><div class="group-config-section-heading"><div><h3>Rule violations</h3></div><button class="small-action" id="add-violation-definition" type="button">Add violation</button></div><div class="config-list" id="violation-config-list"></div></section><section class="group-config-section group-template-section group-config-panel" data-config-panel="templates" hidden><div class="group-config-section-heading"><div><h3>Moderation message templates</h3></div><button class="small-action" id="add-template-definition" type="button">Add template</button></div><p class="config-help">Use <code>{{name}}</code>, <code>{{reason}}</code>, <code>{{level}}</code>, and <code>{{player}}</code> as placeholders.</p><div class="config-list" id="template-config-list"></div></section></div></div>
           </section>
           <section class="signin-view view" id="signin-view" hidden>
   <div class="history-page-heading signin-page-heading"><div><h1>Sign in</h1></div></div>
@@ -95,6 +140,6 @@
     <div class="account-modal-backdrop" id="privacy-modal" hidden><div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title" aria-describedby="privacy-copy"><div class="account-modal-icon privacy-icon">i</div><span class="section-kicker">PRIVACY &amp; SAFETY</span><h2 id="privacy-title">How your information is kept</h2><p id="privacy-copy">ModLogs keeps your generated messages, groups, profile name, preferences, and shift history in this browser so the app can remember your workspace. You can remove saved messages and reset local data from the app. If you use an account, your sign-in email is used only to provide account access. We do not use your moderation notes to create advertisements.</p><div class="account-modal-actions"><button class="small-action modal-secondary" id="close-privacy" type="button">Close</button></div></div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=2.4.5"></script>
+    <script src="script.js?v=2.4.8"></script>
   </body>
 </html>

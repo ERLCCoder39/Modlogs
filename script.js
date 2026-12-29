@@ -20,7 +20,9 @@ const todayBans = document.querySelector('#today-bans');
 const todayJails = document.querySelector('#today-jails');
 const todayMutes = document.querySelector('#today-mutes');
 const todayLoads = document.querySelector('#today-loads');
+const messageLimit = document.querySelector('#message-limit');
 const HISTORY_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+const ROBLOX_CHAT_LIMIT = 200;
 const groupSelect = document.querySelector('#group-select');
 const workspaceAvatar = document.querySelector('#workspace-avatar');
 const profileNameLabel = document.querySelector('#profile-name-label');
@@ -452,6 +454,7 @@ function renderGroupsView() {
   const details = ensureGroupDetails(activeGroup);
   if (groupsActiveName) groupsActiveName.textContent = activeGroup;
   if (groupsActiveSelect) groupsActiveSelect.value = activeGroup;
+  document.querySelector('#group-name-input').value = activeGroup;
   rulesGroupName.textContent = activeGroup;
   ranksGroupName.textContent = activeGroup;
   if (document.activeElement !== groupRulesInput) groupRulesInput.value = details.rules;
@@ -1148,6 +1151,7 @@ function updateLivePreview(validation) {
   if (!validation.valid) {
     resultTitle.textContent = 'Waiting for your command';
     generatedMessage.textContent = 'Your generated message will appear here.';
+    updateMessageLimit();
     generatedMessage.contentEditable = 'false';
     generatedMessage.classList.remove('is-editable');
     resultAction.textContent = 'WAITING FOR INPUT';
@@ -1159,6 +1163,7 @@ function updateLivePreview(validation) {
   const details = validation.details;
   resultTitle.textContent = 'Your message is ready';
   generatedMessage.textContent = createMessage(details);
+  updateMessageLimit();
   generatedMessage.contentEditable = 'false';
   generatedMessage.classList.remove('is-editable');
   resultAction.textContent = actionLabel(details);
@@ -1185,7 +1190,19 @@ function updateCommandAssist(showSuggestions = true) {
 function createMessage(details) {
   const name = details.player.charAt(0).toUpperCase() + details.player.slice(1);
   const template = getActiveCommandConfig().templates[details.action] || DEFAULT_MESSAGE_TEMPLATES[details.action] || '{{name}}, you are being moderated for {{reason}}.';
-  return template.replace(/\{\{\s*(name|player|reason|level|action)\s*\}\}/gi, (_match, key) => ({ name, player:details.player, reason:details.reason, level:details.level, action:details.action }[key.toLowerCase()] ?? ''));
+  return fitRobloxMessage(template.replace(/\{\{\s*(name|player|reason|level|action)\s*\}\}/gi, (_match, key) => ({ name, player:details.player, reason:details.reason, level:details.level, action:details.action }[key.toLowerCase()] ?? '')));
+}
+
+function fitRobloxMessage(message) {
+  const normalized = String(message || '').replace(/\s+/g, ' ').trim();
+  if (normalized.length <= ROBLOX_CHAT_LIMIT) return normalized;
+  const clipped = normalized.slice(0, ROBLOX_CHAT_LIMIT - 1);
+  const boundary = clipped.lastIndexOf(' ');
+  return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trim()}…`;
+}
+
+function updateMessageLimit() {
+  if (messageLimit) messageLimit.textContent = `${Math.min((generatedMessage.textContent || '').length, ROBLOX_CHAT_LIMIT)} / ${ROBLOX_CHAT_LIMIT}`;
 }
 
 function ordinal(value) {
@@ -1213,7 +1230,7 @@ function actionTone(action) {
 }
 function iconForAction(action) {
   const tone = actionTone(action);
-  return tone === 'ban' ? '⊘' : tone === 'kick' ? '↗' : tone === 'jail' ? '🔒' : tone === 'mute' ? '◌' : tone === 'warning' ? '!' : '▤';
+  return `<svg class="action-icon" aria-hidden="true"><use href="#icon-${tone}"/></svg>`;
 }
 function renderHistory() {
   renderTodayStats();
@@ -1257,7 +1274,7 @@ function renderHistoryView() {
     return;
   }
   const groups = entries.reduce((result, item) => { const key = dayKey(item.createdAt); (result[key] ||= []).push(item); return result; }, {});
-  historyGroups.innerHTML = Object.entries(groups).map(([key, items]) => `<section class="history-group"><div class="history-group-heading"><div><span class="section-kicker">${dayLabel(key).toUpperCase()}</span><h2>${items.length} message${items.length === 1 ? '' : 's'}</h2></div><span class="history-date">${key}</span></div>${items.map((item) => `<article class="history-full-item"><div class="history-full-top"><div><span class="history-icon action-${actionTone(item.action)}">${iconForAction(item.action)}</span><strong>${escapeHtml(item.prompt)}</strong></div><div class="history-item-actions"><span class="history-action action-${actionTone(item.action)}">${escapeHtml(item.action)}</span><button type="button" class="copy-history-button" data-copy-history="${item.id}" aria-label="Copy ${escapeHtml(item.prompt)}">Copy</button><button type="button" class="delete-history-button" data-delete-history="${item.id}" aria-label="Delete ${escapeHtml(item.prompt)}">Delete</button></div></div><p>${escapeHtml(item.message || createMessage(parsePrompt(item.prompt)))}</p><small>${new Date(item.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small></article>`).join('')}</section>`).join('');
+  historyGroups.innerHTML = Object.entries(groups).map(([key, items]) => `<section class="history-group"><div class="history-group-heading"><div><span class="section-kicker">${dayLabel(key).toUpperCase()}</span><h2>${items.length} message${items.length === 1 ? '' : 's'}</h2></div><span class="history-date">${key}</span></div>${items.map((item) => `<article class="history-full-item"><div class="history-full-top"><div><span class="history-icon action-${actionTone(item.action)}">${iconForAction(item.action)}</span><strong>${escapeHtml(item.prompt)}</strong></div><div class="history-item-actions"><span class="history-action action-${actionTone(item.action)}">${escapeHtml(item.action)}</span><button type="button" class="copy-history-button" data-copy-history="${item.id}" aria-label="Copy ${escapeHtml(item.prompt)}">Copy</button><button type="button" class="delete-history-button" data-delete-history="${item.id}" aria-label="Delete ${escapeHtml(item.prompt)}">Delete</button></div></div><p>${escapeHtml(fitRobloxMessage(item.message || createMessage(parsePrompt(item.prompt))))}</p><small>${new Date(item.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small></article>`).join('')}</section>`).join('');
 }
 function escapeHtml(value) { return value.replace(/[&<>'"]/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#039;', '"':'&quot;' }[char])); }
 function generate() {
@@ -1273,6 +1290,7 @@ function generate() {
   }
   const details = validation.details;
   generatedMessage.textContent = createMessage(details);
+  updateMessageLimit();
   resultTitle.textContent = 'Your message is ready';
   resultAction.textContent = actionLabel(details);
   resultTime.textContent = 'JUST NOW';
@@ -1287,6 +1305,19 @@ function generate() {
 function showToast(message) { toast.textContent = message; toast.classList.add('show'); window.clearTimeout(showToast.timeout); showToast.timeout = window.setTimeout(() => toast.classList.remove('show'), 2200); }
 
 promptInput.addEventListener('input', () => { charCount.textContent = `${promptInput.value.length} / 500`; updateCommandAssist(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); });
+generatedMessage.addEventListener('input', () => {
+  if (generatedMessage.textContent.length > ROBLOX_CHAT_LIMIT) {
+    generatedMessage.textContent = fitRobloxMessage(generatedMessage.textContent);
+    const range = document.createRange();
+    range.selectNodeContents(generatedMessage);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    showToast('Message shortened to 200 characters');
+  }
+  updateMessageLimit();
+});
 promptInput.addEventListener('keydown', (event) => {
   if (!commandSuggestionsMenu.hidden) {
     if (event.key === 'ArrowDown') { event.preventDefault(); moveSuggestion(1); return; }
@@ -1456,7 +1487,7 @@ historyGroups.addEventListener('click', (event) => {
   if (copyButton) {
     const item = history.find((entry) => entry.id === copyButton.dataset.copyHistory);
     if (!item) return;
-    navigator.clipboard.writeText(item.message || createMessage(parsePrompt(item.prompt)))
+    navigator.clipboard.writeText(fitRobloxMessage(item.message || createMessage(parsePrompt(item.prompt))))
       .then(() => showToast('Past message copied'))
       .catch(() => showToast('Select and copy the message manually'));
     return;
@@ -1490,6 +1521,7 @@ window.addEventListener('hashchange', () => switchView(window.location.hash.slic
 charCount.textContent = `${promptInput.value.length} / 500`;
 resultTitle.textContent = 'Waiting for your command';
 generatedMessage.textContent = 'Your generated message will appear here.';
+updateMessageLimit();
 generatedMessage.contentEditable = 'false';
 generatedMessage.classList.remove('is-editable');
 copyButton.disabled = true;
