@@ -113,8 +113,6 @@ const accountExistsModal = document.querySelector('#account-exists-modal');
 const accountModalSignIn = document.querySelector('#account-modal-sign-in');
 const accountModalTryAgain = document.querySelector('#account-modal-try-again');
 const accountModalClose = document.querySelector('#account-modal-close');
-const rateLimitModal = document.querySelector('#rate-limit-modal');
-const rateLimitClose = document.querySelector('#rate-limit-close');
 const firstStartModal = document.querySelector('#first-start-modal');
 const firstStartSettings = document.querySelector('#first-start-settings');
 const firstStartClose = document.querySelector('#first-start-close');
@@ -157,15 +155,9 @@ function hideCreateAccountButtons() {
 }
 function showAccountExistsModal() { hideCreateAccountButtons(); accountExistsModal.hidden = false; accountModalClose.focus(); }
 function hideAccountExistsModal() { accountExistsModal.hidden = true; }
-function showRateLimitModal() { rateLimitModal.hidden = false; rateLimitClose.focus(); }
-function hideRateLimitModal() { rateLimitModal.hidden = true; }
 function isExistingAccountError(error) {
   const text = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
   return /already registered|already exists|user already|email.*already|email_address_exists|user_already_exists/.test(text);
-}
-function isEmailRateLimitError(error) {
-  const text = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
-  return /rate limit exceeded|over_email_send_rate_limit|email.*rate limit/.test(text);
 }
 
 function workspaceSnapshot() {
@@ -313,10 +305,9 @@ async function signUpWithEmail() {
   const options = window.location.protocol === 'file:' ? {} : { emailRedirectTo: `${window.location.origin}${window.location.pathname}` };
   const { data, error } = await supabaseClient.auth.signUp({ email, password: authPassword.value, options });
   if (error && isExistingAccountError(error)) { showAccountExistsModal(); authMessage.textContent = 'This email already has an account. Try signing in.'; return; }
-  if (error && isEmailRateLimitError(error)) { authMessage.textContent = 'The email service has reached its sending limit. Please wait before trying again.'; authMessage.className = 'auth-message error'; showRateLimitModal(); return; }
   if (!error && data.user?.identities && data.user.identities.length === 0) { rememberAccountEmail(email); showAccountExistsModal(); authMessage.textContent = 'This email already has an account. Try signing in.'; return; }
   if (!error) rememberAccountEmail(email);
-  authMessage.textContent = error ? error.message : data.session ? 'Thank you for creating an account! Your account is ready.' : 'Thank you for creating an account! Please check your confirmation email.';
+  authMessage.textContent = error ? error.message : 'Thank you for creating an account! You can now sign in.';
   authMessage.className = `auth-message${error ? '' : ' success'}`;
 }
 async function signOutEmail() {
@@ -1320,7 +1311,9 @@ function actionLabel(details) { if (details.action === 'warn') return `WARNING Â
 function saveHistory(details) {
   removeExpiredHistory();
   const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, prompt: details.raw, action: details.action === 'warn' ? 'WARNING' : details.action === 'verbal' ? 'VERBAL WARNING' : details.action.toUpperCase(), time: 'Just now', createdAt: new Date().toISOString(), message: createMessage(details) };
-  history = [item, ...history.filter((entry) => entry.prompt !== details.raw)].slice(0, 500);
+  // Keep every generated message, including repeated commands for the same user.
+  // Each entry has its own id/timestamp so duplicate tests remain visible in history.
+  history = [item, ...history].slice(0, 500);
   saveState();
   renderHistory();
   renderHistoryView();
@@ -1545,7 +1538,6 @@ authSignOutButton.addEventListener('click', signOutEmail);
 accountModalSignIn.addEventListener('click', () => { hideAccountExistsModal(); authSignInButton.focus(); authMessage.textContent = 'Enter your password, then choose Sign in.'; });
 accountModalTryAgain.addEventListener('click', () => { forgetAccountEmail(authEmail.value.trim().toLowerCase()); authSignUpButton.dataset.suppressed = 'false'; authSignUpButton.hidden = false; const homeCreateAccount = document.querySelector('#create-account'); if (homeCreateAccount) { homeCreateAccount.dataset.suppressed = 'false'; homeCreateAccount.hidden = false; } hideAccountExistsModal(); authMessage.textContent = 'Try Create account again for this test email.'; authSignUpButton.focus(); });
 accountModalClose.addEventListener('click', hideAccountExistsModal);
-rateLimitClose.addEventListener('click', hideRateLimitModal);
 firstStartClose.addEventListener('click', () => { firstStartModal.hidden = true; });
 confirmClearHistoryButton.addEventListener('click', confirmClearHistory);
 cancelClearHistoryButton.addEventListener('click', hideClearHistoryModal);
