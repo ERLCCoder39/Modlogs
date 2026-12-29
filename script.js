@@ -502,7 +502,7 @@ function handleGroupConfigurationInput(event) {
   if (kind === 'templates') {
     const oldAction = row.dataset.configAction;
     if (field.dataset.configField === 'action') {
-      const nextAction = normalizeCommandKey(field.value);
+      const nextAction = String(field.value || '').trim().replace(/\s+/g, ' ');
       if (!nextAction || nextAction === oldAction) return;
       const body = config.templates[oldAction] || '';
       delete config.templates[oldAction];
@@ -517,7 +517,7 @@ function handleGroupConfigurationInput(event) {
     if (field.dataset.configField === 'aliases') item.aliases = splitAliases(field.value);
     else if (field.dataset.configField === 'level') item.level = Math.max(1, Number(field.value) || 1);
     else item[field.dataset.configField] = field.value.trim();
-    if (field.dataset.configField === 'code') item.code = field.value.trim().toLowerCase();
+    if (field.dataset.configField === 'code') item.code = field.value.trim();
     if (field.dataset.configField === 'action') item.action = field.value.trim().toLowerCase();
   }
   saveState();
@@ -531,7 +531,7 @@ function commitVisibleGroupConfiguration() {
       const fields = Object.fromEntries([...row.querySelectorAll('[data-config-field]')].map((field) => [field.dataset.configField, field.value]));
       if (kind === 'templates') {
         const previousAction = row.dataset.configAction;
-        const nextAction = normalizeCommandKey(fields.action);
+        const nextAction = String(fields.action || '').trim().replace(/\s+/g, ' ');
         if (!nextAction) return;
         if (previousAction !== nextAction) delete config.templates[previousAction];
         config.templates[nextAction] = typeof fields.body === 'string' ? fields.body : '';
@@ -545,7 +545,7 @@ function commitVisibleGroupConfiguration() {
         else if (field === 'level') item.level = Math.max(1, Number(value) || 1);
         else item[field] = String(value).trim();
       });
-      if (fields.code !== undefined) item.code = String(fields.code).trim().toLowerCase();
+      if (fields.code !== undefined) item.code = String(fields.code).trim();
       if (fields.action !== undefined) item.action = String(fields.action).trim().toLowerCase();
     });
   });
@@ -579,6 +579,10 @@ function addGroupConfiguration(kind) {
   saveState();
   renderGroupConfiguration();
   updateCommandAssist(false);
+  const list = { punishments: punishmentConfigList, violations: violationConfigList, templates: templateConfigList }[kind];
+  const newestRow = list?.querySelector('.config-row:last-of-type');
+  newestRow?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  newestRow?.querySelector('input, textarea')?.focus({ preventScroll: true });
 }
 function removeGroupConfiguration(row) {
   commitVisibleGroupConfiguration();
@@ -894,16 +898,16 @@ function normalizeCommandConfig(value) {
   const fallback = buildDefaultCommandConfig();
   const source = value && typeof value === 'object' ? value : {};
   const punishments = Array.isArray(source.punishments) ? source.punishments.map((item) => {
-    const code = String(item?.code || item?.preferred || '').trim().toLowerCase();
+    const code = String(item?.code || item?.preferred || '').trim();
     if (!code) return null;
     return { code, label:String(item.label || code), action:String(item.action || 'warn').trim().toLowerCase() || 'warn', level:Math.max(1, Number(item.level) || 1), aliases:splitAliases(item.aliases).filter((alias) => alias !== code) };
   }).filter(Boolean) : fallback.punishments;
   const violations = Array.isArray(source.violations) ? source.violations.map((item) => {
-    const code = String(item?.code || '').trim().toLowerCase();
+    const code = String(item?.code || '').trim();
     if (!code) return null;
     return { code, label:String(item.label || code), aliases:splitAliases(item.aliases).filter((alias) => alias !== code) };
   }).filter(Boolean) : fallback.violations;
-  const templates = source.templates && typeof source.templates === 'object' ? Object.fromEntries(Object.entries(source.templates).filter(([action, body]) => String(action).trim() && typeof body === 'string' && body.trim()).map(([action, body]) => [normalizeCommandKey(action), body])) : { ...fallback.templates };
+  const templates = source.templates && typeof source.templates === 'object' ? Object.fromEntries(Object.entries(source.templates).filter(([action, body]) => String(action).trim() && typeof body === 'string' && body.trim()).map(([action, body]) => [String(action).trim().replace(/\s+/g, ' '), body])) : { ...fallback.templates };
   return { punishments, violations, templates };
 }
 commandConfigFactory = buildDefaultCommandConfig;
