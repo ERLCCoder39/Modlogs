@@ -504,55 +504,30 @@ function handleGroupConfigurationInput(event) {
     if (field.dataset.configField === 'action') {
       const nextAction = String(field.value || '').trim().replace(/\s+/g, ' ');
       if (!nextAction || nextAction === oldAction) return;
+      // A partial key such as "ban" while typing "ban bolo" belongs to another row.
+      if (Object.keys(config.templates).some((key) => key !== oldAction && normalizeCommandKey(key) === normalizeCommandKey(nextAction))) return;
       const body = config.templates[oldAction] || '';
       delete config.templates[oldAction];
       config.templates[nextAction] = body;
       row.dataset.configAction = nextAction;
     } else if (field.dataset.configField === 'body') {
+      if (!field.value.trim()) return;
       config.templates[oldAction] = field.value;
     }
   } else {
     const item = config[kind][index];
     if (!item) return;
+    // Clearing a code while retyping must not let normalization remove its row.
+    if (field.dataset.configField === 'code' && !field.value.trim()) return;
     if (field.dataset.configField === 'aliases') item.aliases = splitAliases(field.value);
     else if (field.dataset.configField === 'level') item.level = Math.max(1, Number(field.value) || 1);
     else item[field.dataset.configField] = field.value.trim();
-    if (field.dataset.configField === 'code') item.code = field.value.trim();
     if (field.dataset.configField === 'action') item.action = field.value.trim().toLowerCase();
   }
   saveState();
   updateCommandAssist(false);
 }
-function commitVisibleGroupConfiguration() {
-  const config = getActiveCommandConfig();
-  [punishmentConfigList, violationConfigList, templateConfigList].forEach((list) => {
-    list.querySelectorAll('[data-config-kind]').forEach((row) => {
-      const kind = row.dataset.configKind;
-      const fields = Object.fromEntries([...row.querySelectorAll('[data-config-field]')].map((field) => [field.dataset.configField, field.value]));
-      if (kind === 'templates') {
-        const previousAction = row.dataset.configAction;
-        const nextAction = String(fields.action || '').trim().replace(/\s+/g, ' ');
-        if (!nextAction) return;
-        if (previousAction !== nextAction) delete config.templates[previousAction];
-        config.templates[nextAction] = typeof fields.body === 'string' ? fields.body : '';
-        row.dataset.configAction = nextAction;
-        return;
-      }
-      const item = config[kind]?.[Number(row.dataset.configIndex)];
-      if (!item) return;
-      Object.entries(fields).forEach(([field, value]) => {
-        if (field === 'aliases') item.aliases = splitAliases(value);
-        else if (field === 'level') item.level = Math.max(1, Number(value) || 1);
-        else item[field] = String(value).trim();
-      });
-      if (fields.code !== undefined) item.code = String(fields.code).trim();
-      if (fields.action !== undefined) item.action = String(fields.action).trim().toLowerCase();
-    });
-  });
-  saveState();
-}
 function addGroupConfiguration(kind) {
-  commitVisibleGroupConfiguration();
   const config = getActiveCommandConfig();
   const preservedConfig = {
     punishments: config.punishments.map((item) => ({ ...item, aliases: [...item.aliases] })),
@@ -585,7 +560,6 @@ function addGroupConfiguration(kind) {
   newestRow?.querySelector('input, textarea')?.focus({ preventScroll: true });
 }
 function removeGroupConfiguration(row) {
-  commitVisibleGroupConfiguration();
   const config = getActiveCommandConfig();
   const kind = row.dataset.configKind;
   if (kind === 'templates') delete config.templates[row.dataset.configAction];
@@ -919,7 +893,7 @@ function getActiveCommandConfig() {
   return ensureGroupDetails(activeGroup).commands;
 }
 function getActiveCommandDefinitions() {
-  const baseDefinitions = getActiveCommandConfig().punishments.map((definition) => ({ ...definition, aliases:[definition.code, ...definition.aliases].filter((alias, index, list) => list.indexOf(alias) === index), preferred:definition.code }));
+  const baseDefinitions = getActiveCommandConfig().punishments.map((definition) => ({ ...definition, aliases:[definition.code, ...definition.aliases].map((alias) => normalizeCommandKey(alias)).filter((alias, index, list) => list.indexOf(alias) === index), preferred:definition.code }));
   const baseAliases = new Set(baseDefinitions.flatMap((definition) => definition.aliases));
   const templateCommands = Object.keys(getActiveCommandConfig().templates || {}).filter((key) => {
     const normalizedKey = normalizeCommandKey(key);
@@ -935,7 +909,7 @@ function getActiveCommandDefinitions() {
 }
 function getActiveReasonMap() {
   const map = {};
-  getActiveCommandConfig().violations.forEach((definition) => [definition.code, ...definition.aliases].forEach((alias) => { map[alias] = definition.label; }));
+  getActiveCommandConfig().violations.forEach((definition) => [definition.code, ...definition.aliases].forEach((alias) => { map[normalizeCommandKey(alias)] = definition.label; }));
   return map;
 }
 function getPunishmentSuggestions() {
@@ -946,7 +920,7 @@ function getViolationSuggestions() {
 }
 
 function getCommandDefinition(token) {
-  const normalized = String(token || '').toLowerCase();
+  const normalized = normalizeCommandKey(token);
   return getActiveCommandDefinitions().find((definition) => definition.aliases.includes(normalized));
 }
 function findCommandMatch(text) {
@@ -1055,8 +1029,9 @@ function validateCommand(raw) {
   }
 
   const details = parsePrompt(text);
-  const baseCommand = getActiveCommandConfig().punishments.some((definition) => [definition.code, ...definition.aliases].includes(details.commandToken));
-  const usesTemplateCommand = Boolean(getActiveCommandConfig().templates[details.commandToken]) && !baseCommand;
+  const config = getActiveCommandConfig();
+  const baseCommand = config.punishments.some((definition) => [definition.code, ...definition.aliases].some((alias) => normalizeCommandKey(alias) === details.commandToken));
+  const usesTemplateCommand = !baseCommand && Object.keys(config.templates).some((key) => normalizeCommandKey(key) === details.commandToken);
   if (!details.reasonInput.trim() && !usesTemplateCommand) return { valid:false, status:'incomplete', details, message:'Add a rule violation after the punishment code.' };
   if (!details.player || details.player === 'the player') return { valid:false, status:'incomplete', details, message:'Add the player username.' };
 
@@ -1258,11 +1233,11 @@ function updateCommandAssist(showSuggestions = true) {
 function getTemplateForDetails(details) {
   const templates = getActiveCommandConfig().templates || {};
   const commandText = normalizeCommandKey(`${details.commandToken || details.action} ${details.reasonInput || ''}`);
-  const matchingKey = Object.keys(templates)
-    .map((key) => normalizeCommandKey(key))
-    .filter((key) => key === details.action || key === details.commandToken || commandText === key || commandText.startsWith(`${key} `))
-    .sort((left, right) => right.length - left.length)[0];
-  return matchingKey ? templates[matchingKey] : null;
+  const matchingEntry = Object.entries(templates)
+    .map(([key, body]) => ({ key: normalizeCommandKey(key), body }))
+    .filter(({ key }) => key === details.action || key === normalizeCommandKey(details.commandToken) || commandText === key || commandText.startsWith(`${key} `))
+    .sort((left, right) => right.key.length - left.key.length)[0];
+  return matchingEntry ? matchingEntry.body : null;
 }
 
 function templateValue(key, details) {
