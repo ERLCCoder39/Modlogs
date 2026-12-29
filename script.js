@@ -21,6 +21,9 @@ const todayJails = document.querySelector('#today-jails');
 const todayMutes = document.querySelector('#today-mutes');
 const todayLoads = document.querySelector('#today-loads');
 const messageLimit = document.querySelector('#message-limit');
+const helpfulHintsToggle = document.querySelector('#helpful-hints-toggle');
+const helpfulHintNote = document.querySelector('#helpful-hint-note');
+const helpfulHintNotes = document.querySelectorAll('[data-helpful-hint]');
 const HISTORY_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 const ROBLOX_CHAT_LIMIT = 200;
 const groupSelect = document.querySelector('#group-select');
@@ -170,7 +173,7 @@ function workspaceSnapshot() {
     version: 1,
     savedAt: new Date().toISOString(),
     activeGroup,
-    profile: { name: appState.profile.name || 'User' },
+    profile: { name: appState.profile.name || 'User', helpfulHints: appState.profile.helpfulHints !== false },
     groups: Object.fromEntries(Object.entries(appState.groups).map(([name, entries]) => [name, Array.isArray(entries) ? entries.slice(0, 500) : []])),
     groupDetails: Object.fromEntries(Object.keys(appState.groups).map((name) => [name, { ...ensureGroupDetails(name) }])),
     shiftHistory: Array.isArray(shiftHistory) ? shiftHistory.slice(0, 100) : [],
@@ -196,7 +199,7 @@ function normalizedRemoteWorkspace(value) {
   if (!Object.keys(groups).length) return null;
   const profileName = typeof value.profile?.name === 'string' && value.profile.name.trim() ? value.profile.name.trim() : 'User';
   const groupDetails = Object.fromEntries(Object.entries(value.groupDetails || {}).filter(([name, details]) => groups[name] && details && typeof details === 'object').map(([name, details]) => ({ name, details })).map(({ name, details }) => [name, { rules: typeof details.rules === 'string' ? details.rules : '', ranks: typeof details.ranks === 'string' ? details.ranks : '', commands: details.commands || null, shiftHistory: Array.isArray(details.shiftHistory) ? details.shiftHistory.slice(0, 100) : [], shiftState: details.shiftState && typeof details.shiftState === 'object' ? details.shiftState : null }]));
-  return { groups, groupDetails, activeGroup: groups[value.activeGroup] ? value.activeGroup : Object.keys(groups)[0], profile: { name: profileName }, shiftHistory: Array.isArray(value.shiftHistory) ? value.shiftHistory.slice(0, 100) : null, shiftState: value.shiftState && typeof value.shiftState === 'object' ? value.shiftState : null };
+  return { groups, groupDetails, activeGroup: groups[value.activeGroup] ? value.activeGroup : Object.keys(groups)[0], profile: { name: profileName, helpfulHints: value.profile?.helpfulHints !== false }, shiftHistory: Array.isArray(value.shiftHistory) ? value.shiftHistory.slice(0, 100) : null, shiftState: value.shiftState && typeof value.shiftState === 'object' ? value.shiftState : null };
 }
 
 async function loadWorkspaceFromAccount(session) {
@@ -289,7 +292,13 @@ async function initializeEmailAuth() {
   if (data.session?.user?.email) rememberAccountEmail(data.session.user.email.trim().toLowerCase());
   updateAuthUI(data.session);
   if (data.session) await loadWorkspaceFromAccount(data.session);
-  supabaseClient.auth.onAuthStateChange((_event, session) => { updateAuthUI(session); if (session) void loadWorkspaceFromAccount(session); });
+  // Updating the account metadata is also an auth event. Do not reload the
+  // workspace for USER_UPDATED, because that can replace a field while the
+  // user is typing with the previous remote snapshot.
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    updateAuthUI(session);
+    if (session && event === 'SIGNED_IN') void loadWorkspaceFromAccount(session);
+  });
 }
 async function signInWithEmail() {
   if (!supabaseClient) { authMessage.textContent = 'Email accounts are not connected yet.'; return; }
@@ -354,6 +363,7 @@ const legacyHistory = JSON.parse(localStorage.getItem('modforge-history') || 'nu
 const appState = savedState || { activeGroup: 'No Group', groups: { 'No Group': legacyHistory || starterHistory }, profile: { name: 'User', role: 'Administrator' } };
 appState.groups ||= { 'No Group': starterHistory };
 appState.profile ||= { name: 'User', role: 'Administrator' };
+appState.profile.helpfulHints = appState.profile.helpfulHints !== false;
 appState.groupDetails ||= {};
 if (!Object.keys(appState.groups).length) appState.groups['No Group'] = [];
 function ensureGroupDetails(name) {
@@ -452,11 +462,18 @@ function renderGroupsList() {
 }
 function renderGroupsView() {
   const details = ensureGroupDetails(activeGroup);
+  const rulesWithoutGeneratedViolations = String(details.rules || '').replace(/\n?Configured violations:\n[\s\S]*?\nEnd configured violations\./, '').trim();
+  if (rulesWithoutGeneratedViolations !== details.rules) {
+    details.rules = rulesWithoutGeneratedViolations;
+    saveState();
+  }
   if (groupsActiveName) groupsActiveName.textContent = activeGroup;
   if (groupsActiveSelect) groupsActiveSelect.value = activeGroup;
   document.querySelector('#group-name-input').value = activeGroup;
   rulesGroupName.textContent = activeGroup;
   ranksGroupName.textContent = activeGroup;
+  groupRulesInput.placeholder = helpfulHintsEnabled() ? 'Helpful hint: Add your group rules here so they are easy to check.' : 'Type or paste your group rules here...';
+  groupRanksInput.placeholder = helpfulHintsEnabled() ? 'Helpful hint: Add ranks here so your team can check them quickly.' : 'Type or paste your group ranks here...';
   if (document.activeElement !== groupRulesInput) groupRulesInput.value = details.rules;
   if (document.activeElement !== groupRanksInput) groupRanksInput.value = details.ranks;
   rulesSearch.value = '';
@@ -494,7 +511,7 @@ function handleGroupConfigurationInput(event) {
   if (kind === 'templates') {
     const oldAction = row.dataset.configAction;
     if (field.dataset.configField === 'action') {
-      const nextAction = field.value.trim().toLowerCase();
+      const nextAction = normalizeCommandKey(field.value);
       if (!nextAction || nextAction === oldAction) return;
       const body = config.templates[oldAction] || '';
       delete config.templates[oldAction];
@@ -515,29 +532,65 @@ function handleGroupConfigurationInput(event) {
   saveState();
   updateCommandAssist(false);
 }
-function addGroupConfiguration(kind) {
+function commitVisibleGroupConfiguration() {
   const config = getActiveCommandConfig();
+  [punishmentConfigList, violationConfigList, templateConfigList].forEach((list) => {
+    list.querySelectorAll('[data-config-kind]').forEach((row) => {
+      const kind = row.dataset.configKind;
+      const fields = Object.fromEntries([...row.querySelectorAll('[data-config-field]')].map((field) => [field.dataset.configField, field.value]));
+      if (kind === 'templates') {
+        const previousAction = row.dataset.configAction;
+        const nextAction = normalizeCommandKey(fields.action);
+        if (!nextAction) return;
+        if (previousAction !== nextAction) delete config.templates[previousAction];
+        config.templates[nextAction] = typeof fields.body === 'string' ? fields.body : '';
+        row.dataset.configAction = nextAction;
+        return;
+      }
+      const item = config[kind]?.[Number(row.dataset.configIndex)];
+      if (!item) return;
+      Object.entries(fields).forEach(([field, value]) => {
+        if (field === 'aliases') item.aliases = splitAliases(value);
+        else if (field === 'level') item.level = Math.max(1, Number(value) || 1);
+        else item[field] = String(value).trim();
+      });
+      if (fields.code !== undefined) item.code = String(fields.code).trim().toLowerCase();
+      if (fields.action !== undefined) item.action = String(fields.action).trim().toLowerCase();
+    });
+  });
+  saveState();
+}
+function addGroupConfiguration(kind) {
+  commitVisibleGroupConfiguration();
+  const config = getActiveCommandConfig();
+  const preservedConfig = {
+    punishments: config.punishments.map((item) => ({ ...item, aliases: [...item.aliases] })),
+    violations: config.violations.map((item) => ({ ...item, aliases: [...item.aliases] })),
+    templates: { ...config.templates }
+  };
   if (kind === 'punishments') {
     let code = 'new-code'; let suffix = 1;
-    while (config.punishments.some((item) => item.code === code)) code = `new-code-${suffix++}`;
-    config.punishments.push({ code, label:'New punishment', action:'warn', level:1, aliases:[] });
+    while (preservedConfig.punishments.some((item) => item.code === code)) code = `new-code-${suffix++}`;
+    preservedConfig.punishments.push({ code, label:'New punishment', action:'warn', level:1, aliases:[] });
   }
   if (kind === 'violations') {
     let code = 'new-rule'; let suffix = 1;
-    while (config.violations.some((item) => item.code === code)) code = `new-rule-${suffix++}`;
-    config.violations.push({ code, label:'New rule violation', aliases:[] });
+    while (preservedConfig.violations.some((item) => item.code === code)) code = `new-rule-${suffix++}`;
+    preservedConfig.violations.push({ code, label:'New rule violation', aliases:[] });
   }
   if (kind === 'templates') {
     let action = 'custom';
     let suffix = 1;
-    while (config.templates[action]) action = `custom-${suffix++}`;
-    config.templates[action] = '{{name}}, moderation action for {{reason}}.';
+    while (preservedConfig.templates[action]) action = `custom-${suffix++}`;
+    preservedConfig.templates[action] = '{{name}}, moderation action for {{reason}}.';
   }
+  ensureGroupDetails(activeGroup).commands = preservedConfig;
   saveState();
   renderGroupConfiguration();
   updateCommandAssist(false);
 }
 function removeGroupConfiguration(row) {
+  commitVisibleGroupConfiguration();
   const config = getActiveCommandConfig();
   const kind = row.dataset.configKind;
   if (kind === 'templates') delete config.templates[row.dataset.configAction];
@@ -558,7 +611,9 @@ function searchGroupDocument(input, documentInput, status, label) {
   status.textContent = index === -1 ? `No matches found in ${label}.` : `Match found in ${label}.`;
   if (index !== -1) documentInput.setSelectionRange(index, index + query.length);
 }
-function renderSettings() { document.querySelector('#profile-name-input').value = appState.profile.name; document.querySelector('#group-name-input').value = activeGroup; renderGroupsList(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
+function helpfulHintsEnabled() { return appState.profile.helpfulHints !== false; }
+function syncHelpfulHints() { helpfulHintNotes.forEach((note) => { note.hidden = !helpfulHintsEnabled(); }); if (helpfulHintNote) helpfulHintNote.hidden = !helpfulHintsEnabled(); }
+function renderSettings() { document.querySelector('#profile-name-input').value = appState.profile.name; if (helpfulHintsToggle) helpfulHintsToggle.checked = helpfulHintsEnabled(); document.querySelector('#group-name-input').value = activeGroup; renderGroupsList(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
 function addDebugLog(message) { debugEvents.unshift(`[${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}] ${message}`); if (debugEvents.length > 30) debugEvents.pop(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
 function renderDeveloperPanel() {
   document.querySelector('#dev-active-group').textContent = activeGroup;
@@ -639,7 +694,7 @@ function renderShiftHistory() {
   }
   shiftHistoryTotal.textContent = `${current.length} shift${current.length === 1 ? '' : 's'}`;
   if (!current.length) {
-    shiftHistoryList.innerHTML = '<div class="empty-history">No completed shifts yet.</div>';
+    shiftHistoryList.innerHTML = `<div class="empty-history">No completed shifts yet.${helpfulHintsEnabled() ? ' Start a shift from the sidebar to begin tracking work time.' : ''}</div>`;
     return;
   }
   shiftHistoryList.innerHTML = current.slice(0, 8).map((item) => {
@@ -832,6 +887,9 @@ const DEFAULT_MESSAGE_TEMPLATES = Object.freeze({
 function splitAliases(value) {
   return (Array.isArray(value) ? value : String(value || '').split(/[,\n]/)).map((alias) => String(alias).trim().toLowerCase()).filter(Boolean);
 }
+function normalizeCommandKey(value) {
+  return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
 function buildDefaultCommandConfig() {
   const violationKeys = [...new Set(Object.keys(reasonMap).map((key) => preferredViolationKeys[key] || key))];
   const violations = violationKeys.map((code) => ({ code, label:reasonMap[code], aliases:Object.keys(reasonMap).filter((key) => (preferredViolationKeys[key] || key) === code && key !== code) }));
@@ -854,7 +912,7 @@ function normalizeCommandConfig(value) {
     if (!code) return null;
     return { code, label:String(item.label || code), aliases:splitAliases(item.aliases).filter((alias) => alias !== code) };
   }).filter(Boolean) : fallback.violations;
-  const templates = source.templates && typeof source.templates === 'object' ? Object.fromEntries(Object.entries(source.templates).filter(([action, body]) => String(action).trim() && typeof body === 'string' && body.trim()).map(([action, body]) => [String(action).trim().toLowerCase(), body])) : { ...fallback.templates };
+  const templates = source.templates && typeof source.templates === 'object' ? Object.fromEntries(Object.entries(source.templates).filter(([action, body]) => String(action).trim() && typeof body === 'string' && body.trim()).map(([action, body]) => [normalizeCommandKey(action), body])) : { ...fallback.templates };
   return { punishments, violations, templates };
 }
 commandConfigFactory = buildDefaultCommandConfig;
@@ -866,7 +924,19 @@ function getActiveCommandConfig() {
   return ensureGroupDetails(activeGroup).commands;
 }
 function getActiveCommandDefinitions() {
-  return getActiveCommandConfig().punishments.map((definition) => ({ ...definition, aliases:[definition.code, ...definition.aliases].filter((alias, index, list) => list.indexOf(alias) === index), preferred:definition.code }));
+  const baseDefinitions = getActiveCommandConfig().punishments.map((definition) => ({ ...definition, aliases:[definition.code, ...definition.aliases].filter((alias, index, list) => list.indexOf(alias) === index), preferred:definition.code }));
+  const baseAliases = new Set(baseDefinitions.flatMap((definition) => definition.aliases));
+  const templateCommands = Object.keys(getActiveCommandConfig().templates || {}).filter((key) => {
+    const normalizedKey = normalizeCommandKey(key);
+    return normalizedKey && !baseAliases.has(normalizedKey);
+  }).map((key) => {
+    const normalizedKey = key.trim().toLowerCase();
+    const base = baseDefinitions.find((definition) => definition.aliases.includes(normalizedKey.split(/\s+/)[0]));
+    return base
+      ? { ...base, code:normalizedKey, preferred:normalizedKey, label:key, aliases:[normalizedKey] }
+      : { code:normalizedKey, preferred:normalizedKey, label:key, action:'custom', level:1, aliases:[normalizedKey] };
+  });
+  return [...templateCommands, ...baseDefinitions];
 }
 function getActiveReasonMap() {
   const map = {};
@@ -990,7 +1060,9 @@ function validateCommand(raw) {
   }
 
   const details = parsePrompt(text);
-  if (!details.reasonInput.trim()) return { valid:false, status:'incomplete', details, message:'Add a rule violation after the punishment code.' };
+  const baseCommand = getActiveCommandConfig().punishments.some((definition) => [definition.code, ...definition.aliases].includes(details.commandToken));
+  const usesTemplateCommand = Boolean(getActiveCommandConfig().templates[details.commandToken]) && !baseCommand;
+  if (!details.reasonInput.trim() && !usesTemplateCommand) return { valid:false, status:'incomplete', details, message:'Add a rule violation after the punishment code.' };
   if (!details.player || details.player === 'the player') return { valid:false, status:'incomplete', details, message:'Add the player username.' };
 
   const activeReasonMap = getActiveReasonMap();
@@ -1148,9 +1220,10 @@ function setCommandFeedback(validation) {
 }
 
 function updateLivePreview(validation) {
+  if (helpfulHintNote) helpfulHintNote.hidden = !helpfulHintsEnabled();
   if (!validation.valid) {
     resultTitle.textContent = 'Waiting for your command';
-    generatedMessage.textContent = 'Your generated message will appear here.';
+    generatedMessage.textContent = helpfulHintsEnabled() ? 'Helpful hint: Type a username, punishment, and reason to begin.' : 'Your generated message will appear here.';
     updateMessageLimit();
     generatedMessage.contentEditable = 'false';
     generatedMessage.classList.remove('is-editable');
@@ -1187,14 +1260,47 @@ function updateCommandAssist(showSuggestions = true) {
   return validation;
 }
 
+function getTemplateForDetails(details) {
+  const templates = getActiveCommandConfig().templates || {};
+  const commandText = normalizeCommandKey(`${details.commandToken || details.action} ${details.reasonInput || ''}`);
+  const matchingKey = Object.keys(templates)
+    .map((key) => normalizeCommandKey(key))
+    .filter((key) => key === details.action || key === details.commandToken || commandText === key || commandText.startsWith(`${key} `))
+    .sort((left, right) => right.length - left.length)[0];
+  return matchingKey ? templates[matchingKey] : null;
+}
+
+function templateValue(key, details) {
+  const normalizedKey = normalizeCommandKey(key);
+  const name = details.player.charAt(0).toUpperCase() + details.player.slice(1);
+  const values = {
+    name,
+    player:details.player,
+    username:details.player,
+    reason:details.reason,
+    violation:details.reason,
+    level:details.level,
+    action:details.action,
+    punishment:details.action,
+    command:details.commandToken || details.action,
+    code:details.commandToken || details.action,
+    group:activeGroup,
+    groupname:activeGroup,
+    input:details.raw
+  };
+  if (Object.prototype.hasOwnProperty.call(values, normalizedKey)) return values[normalizedKey];
+  const inputTokens = String(details.raw || '').toLowerCase().split(/\s+/).filter(Boolean);
+  return inputTokens.includes(normalizedKey) ? normalizedKey : '';
+}
+
 function createMessage(details) {
   const name = details.player.charAt(0).toUpperCase() + details.player.slice(1);
-  const template = getActiveCommandConfig().templates[details.action] || DEFAULT_MESSAGE_TEMPLATES[details.action] || '{{name}}, you are being moderated for {{reason}}.';
-  return fitRobloxMessage(template.replace(/\{\{\s*(name|player|reason|level|action)\s*\}\}/gi, (_match, key) => ({ name, player:details.player, reason:details.reason, level:details.level, action:details.action }[key.toLowerCase()] ?? '')));
+  const template = getTemplateForDetails(details) || DEFAULT_MESSAGE_TEMPLATES[details.action] || '{{name}}, you are being moderated for {{reason}}.';
+  return fitRobloxMessage(template.replace(/\{\{\s*([a-z][a-z0-9_-]*)\s*\}\}/gi, (_match, key) => templateValue(key, details)));
 }
 
 function fitRobloxMessage(message) {
-  const normalized = String(message || '').replace(/\s+/g, ' ').trim();
+  const normalized = String(message || '').trim();
   if (normalized.length <= ROBLOX_CHAT_LIMIT) return normalized;
   const clipped = normalized.slice(0, ROBLOX_CHAT_LIMIT - 1);
   const boundary = clipped.lastIndexOf(' ');
@@ -1234,7 +1340,7 @@ function iconForAction(action) {
 }
 function renderHistory() {
   renderTodayStats();
-  if (!history.length) { historyList.innerHTML = '<div class="empty-history">No recent messages yet.</div>'; return; }
+  if (!history.length) { historyList.innerHTML = `<div class="empty-history">No recent messages yet.${helpfulHintsEnabled() ? ' Try the message generator to create one.' : ''}</div>`; return; }
   historyList.innerHTML = history.slice(0, 4).map((item) => `<div class="history-item"><span class="history-icon action-${actionTone(item.action)}">${iconForAction(item.action)}</span><div class="history-copy"><strong>${escapeHtml(item.prompt)}</strong><small>${item.action} · Local template</small></div><span class="history-time">${item.time}</span></div>`).join('');
 }
 function dayKey(value) { const date = new Date(value); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
@@ -1269,7 +1375,7 @@ function renderHistoryView() {
   if (!entries.length) {
     const completelyEmpty = history.length === 0 && !searchTerm && historyDayFilter.value === 'all';
     historyGroups.innerHTML = completelyEmpty
-      ? '<div class="card empty-history-page history-empty-prompt"><div><span class="section-kicker">YOUR HISTORY</span><h2>No messages yet</h2><p>Generate a moderation message and it will appear here.</p><button class="small-action" id="empty-history-generator" type="button">Go to message generator</button></div></div>'
+      ? `<div class="card empty-history-page history-empty-prompt"><div><span class="section-kicker">YOUR HISTORY</span><h2>No messages yet</h2>${helpfulHintsEnabled() ? '<p>Generate a moderation message and it will appear here.</p><button class="small-action" id="empty-history-generator" type="button">Go to message generator</button>' : ''}</div></div>`
       : `<div class="card empty-history-page">${searchTerm ? 'No messages found for that username.' : 'No messages saved for this day yet.'}</div>`;
     return;
   }
@@ -1400,6 +1506,17 @@ addViolationDefinitionButton.addEventListener('click', () => addGroupConfigurati
 addTemplateDefinitionButton.addEventListener('click', () => addGroupConfiguration('templates'));
 groupConfigTabs.forEach((button) => button.addEventListener('click', () => setGroupConfigTab(button.dataset.configTab)));
 document.querySelector('#save-profile').addEventListener('click', saveProfile);
+helpfulHintsToggle?.addEventListener('change', () => {
+  appState.profile.helpfulHints = helpfulHintsToggle.checked;
+  saveState();
+  renderHistory();
+  renderHistoryView();
+  renderShiftHistory();
+  renderGroupsView();
+  updateCommandAssist(false);
+  syncHelpfulHints();
+  showToast(helpfulHintsToggle.checked ? 'Helpful hints enabled' : 'Helpful hints disabled');
+});
 document.querySelector('#profile-name-input').addEventListener('input', (event) => {
   const name = event.target.value.trim();
   if (!name) return;
@@ -1528,6 +1645,7 @@ copyButton.disabled = true;
 resultAction.textContent = 'WAITING FOR INPUT';
 resultTime.textContent = 'READY';
 updateCommandAssist(false);
+syncHelpfulHints();
 renderGroupSelect();
 renderProfile();
 renderGroupsView();

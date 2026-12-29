@@ -1796,6 +1796,36 @@ html[data-theme="dark"] .sidebar .shift-button:hover {
   font:10px var(--mono);
   letter-spacing:.3px;
 }
+.helpful-hint-note {
+  color:var(--theme-text-soft);
+  font:9px var(--mono);
+  letter-spacing:.2px;
+  margin-left:auto;
+  margin-right:10px;
+}
+.helpful-space-note {
+  margin:18px 0;
+  padding:12px 16px;
+  border:1px solid var(--theme-border);
+  border-radius:10px;
+  color:var(--theme-text-soft);
+  background:var(--theme-surface-alt);
+  font:10px var(--mono);
+}
+.hint-toggle {
+  display:flex !important;
+  align-items:center;
+  gap:9px;
+  color:var(--theme-text-soft) !important;
+  font:11px var(--sans) !important;
+  letter-spacing:0 !important;
+  cursor:pointer;
+}
+.hint-toggle input {
+  width:16px !important;
+  height:16px;
+  accent-color:var(--theme-accent);
+}
 html[data-theme="light"] .message-box p.is-editable:focus {
   outline:2px solid #A7DCC2;
   outline-offset:4px;
