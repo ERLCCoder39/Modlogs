@@ -1334,7 +1334,8 @@ function iconForAction(action) {
 function renderHistory() {
   renderTodayStats();
   if (!history.length) { historyList.innerHTML = `<div class="empty-history">No recent messages yet.${helpfulHintsEnabled() ? ' Try the message generator to create one.' : ''}</div>`; return; }
-  historyList.innerHTML = history.slice(0, 4).map((item) => `<div class="history-item"><span class="history-icon action-${actionTone(item.action)}">${iconForAction(item.action)}</span><div class="history-copy"><strong>${escapeHtml(item.prompt)}</strong><small>${item.action} · Local template</small></div><span class="history-time">${item.time}</span></div>`).join('');
+  // The generator card is only a preview; older entries remain in the full History view.
+  historyList.innerHTML = history.slice(0, 3).map((item) => `<div class="history-item"><span class="history-icon action-${actionTone(item.action)}">${iconForAction(item.action)}</span><div class="history-copy"><strong>${escapeHtml(item.prompt)}</strong><small>${item.action} · Local template</small></div><span class="history-time">${item.time}</span></div>`).join('');
 }
 function dayKey(value) { const date = new Date(value); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
 function dayLabel(key) {
