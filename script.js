@@ -26,6 +26,7 @@ const helpfulHintNote = document.querySelector('#helpful-hint-note');
 const helpfulHintNotes = document.querySelectorAll('[data-helpful-hint]');
 const HISTORY_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 const ROBLOX_CHAT_LIMIT = 200;
+const GENERATED_MESSAGE_LIMIT = 195;
 const groupSelect = document.querySelector('#group-select');
 const workspaceAvatar = document.querySelector('#workspace-avatar');
 const profileNameLabel = document.querySelector('#profile-name-label');
@@ -1085,7 +1086,7 @@ function validateCommand(raw) {
       valid:true,
       status:'warning',
       details,
-      message:canSuggest ? `Custom reason. Did you mean ${closest.key}?` : 'Custom reason accepted; it is not in the quick suggestions.'
+      message:canSuggest ? `Custom reason. Did you mean ${closest.key}?` : 'Custom reason accepted.'
     };
   }
   return { valid:true, status:'success', details, message:'Ready to preview.' };
@@ -1312,14 +1313,14 @@ function createMessage(details) {
 
 function fitRobloxMessage(message) {
   const normalized = String(message || '').trim();
-  if (normalized.length <= ROBLOX_CHAT_LIMIT) return normalized;
-  const clipped = normalized.slice(0, ROBLOX_CHAT_LIMIT - 1);
+  if (normalized.length <= GENERATED_MESSAGE_LIMIT) return normalized;
+  const clipped = normalized.slice(0, GENERATED_MESSAGE_LIMIT - 1);
   const boundary = clipped.lastIndexOf(' ');
   return `${(boundary > 120 ? clipped.slice(0, boundary) : clipped).trim()}…`;
 }
 
 function updateMessageLimit() {
-  if (messageLimit) messageLimit.textContent = `${Math.min((generatedMessage.textContent || '').length, ROBLOX_CHAT_LIMIT)} / ${ROBLOX_CHAT_LIMIT}`;
+  if (messageLimit) messageLimit.textContent = `${Math.min((generatedMessage.textContent || '').length, GENERATED_MESSAGE_LIMIT)} / ${GENERATED_MESSAGE_LIMIT}`;
 }
 
 function ordinal(value) {
@@ -1426,7 +1427,7 @@ function showToast(message) { toast.textContent = message; toast.classList.add('
 
 promptInput.addEventListener('input', () => { charCount.textContent = `${promptInput.value.length} / 500`; updateCommandAssist(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); });
 generatedMessage.addEventListener('input', () => {
-  if (generatedMessage.textContent.length > ROBLOX_CHAT_LIMIT) {
+  if (generatedMessage.textContent.length > GENERATED_MESSAGE_LIMIT) {
     generatedMessage.textContent = fitRobloxMessage(generatedMessage.textContent);
     const range = document.createRange();
     range.selectNodeContents(generatedMessage);
@@ -1434,7 +1435,7 @@ generatedMessage.addEventListener('input', () => {
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    showToast('Message shortened to 200 characters');
+    showToast(`Message shortened to ${GENERATED_MESSAGE_LIMIT} characters`);
   }
   updateMessageLimit();
 });
