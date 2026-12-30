@@ -1008,8 +1008,11 @@ function parsePrompt(raw) {
   }
 
   const activeReasonMap = getActiveReasonMap();
-  const lowerReason = reasonInput.toLowerCase();
-  const reasonKey = Object.keys(activeReasonMap).sort((left, right) => right.length - left.length).find((key) => lowerReason.includes(key));
+  const lowerReason = reasonInput.toLowerCase().replace(/\s+/g, ' ').trim();
+  const reasonKey = Object.keys(activeReasonMap).sort((left, right) => right.length - left.length).find((key) => {
+    const escapedKey = escapeRegExp(key);
+    return new RegExp(`(?:^|\\s)${escapedKey}(?=\\s|$)`, 'i').test(lowerReason);
+  });
   const reason = reasonKey ? activeReasonMap[reasonKey] : (reasonInput || 'a rule violation');
   return { raw:text, action, player:player || 'the player', reason, reasonInput, reasonKey:reasonKey || '', commandToken, level };
 }
@@ -1079,16 +1082,7 @@ function validateCommand(raw) {
     }
   }
 
-  if (!details.reasonKey) {
-    const closest = closestReason(details.reasonInput);
-    const canSuggest = closest && closest.distance <= Math.max(2, Math.floor(details.reasonInput.length * .4));
-    return {
-      valid:true,
-      status:'warning',
-      details,
-      message:canSuggest ? `Custom reason. Did you mean ${closest.key}?` : 'Custom reason accepted.'
-    };
-  }
+  if (!details.reasonKey) return { valid:true, status:'warning', details, message:'Custom reason accepted.' };
   return { valid:true, status:'success', details, message:'Ready to preview.' };
 }
 
