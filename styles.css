@@ -675,13 +675,17 @@ html[data-theme="light"] .signin-actions #auth-sign-in {
   .sidebar .shift-actions .shift-button {
     min-width:0;
     padding:0;
-    font-size:0;
+    font-size:0 !important;
+    color:transparent !important;
     height:34px;
     min-height:34px;
+    overflow:hidden;
   }
   .sidebar .shift-actions .shift-button::before {
+    display:inline-block;
     font-size:16px;
     line-height:1;
+    color:var(--theme-accent) !important;
   }
   .sidebar #start-shift::before { content:'▶'; }
   .sidebar #start-break::before { content:'☕'; }
