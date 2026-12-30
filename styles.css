@@ -3061,3 +3061,25 @@ html[data-theme="dark"] #clear-shift-history {
   background:transparent !important;
   border:0 !important;
 }
+
+/* Higher-specificity rollback so the unified button rule cannot override these. */
+html[data-theme] .quick-prompts button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action) {
+  color:var(--theme-text-soft) !important;
+  background:var(--theme-surface-alt) !important;
+  border-color:var(--theme-border) !important;
+}
+html[data-theme] button.text-button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action) {
+  color:var(--theme-accent-text) !important;
+  background:transparent !important;
+  border:0 !important;
+}
+html[data-theme] .quick-prompts button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover {
+  color:var(--theme-accent-text) !important;
+  background:var(--theme-accent-bg) !important;
+  border-color:var(--theme-accent-text) !important;
+}
+html[data-theme] button.text-button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover {
+  color:var(--theme-accent-text) !important;
+  background:transparent !important;
+  border:0 !important;
+}
