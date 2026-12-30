@@ -2866,6 +2866,7 @@ p,
 .workspace-grid > *,
 .composer-column,
 .result-column,
+.composer-card,
 .result-card,
 .message-box,
 .recent-card { min-width:0; }
