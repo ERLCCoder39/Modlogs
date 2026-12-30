@@ -49,6 +49,7 @@ const copyButton = document.querySelector('#copy-button');
 const shiftTracker = document.querySelector('#shift-tracker');
 const sidebarShiftSlot = document.querySelector('#sidebar-shift-slot');
 let suggestionState = { items: [], activeIndex: -1, tokenStart: 0, caret: 0, kind: '' };
+let customFeedbackTimer;
 if (shiftTracker && sidebarShiftSlot) sidebarShiftSlot.append(shiftTracker);
 let activeView = 'generator';
 let activeConfigTab = 'punishments';
@@ -1248,7 +1249,16 @@ function updateLivePreview(validation) {
 
 function updateCommandAssist(showSuggestions = true) {
   const validation = validateCommand(promptInput.value);
-  setCommandFeedback(validation);
+  window.clearTimeout(customFeedbackTimer);
+  if (validation.status === 'warning' && validation.message.startsWith('Custom reason')) {
+    setCommandFeedback({ status:'success', message:'Ready to preview.' });
+    const feedbackValue = promptInput.value;
+    customFeedbackTimer = window.setTimeout(() => {
+      if (promptInput.value === feedbackValue) setCommandFeedback(validation);
+    }, 500);
+  } else {
+    setCommandFeedback(validation);
+  }
   updateLivePreview(validation);
   if (!showSuggestions || document.activeElement !== promptInput) {
     hideCommandSuggestions();
