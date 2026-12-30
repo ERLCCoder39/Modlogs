@@ -3006,3 +3006,24 @@ html[data-theme] button:disabled:hover {
   cursor:not-allowed;
   filter:none;
 }
+
+/* Keep the compact example chips and history link in their original subtle style. */
+html[data-theme] .quick-prompts button {
+  color:var(--theme-text-soft) !important;
+  background:var(--theme-surface-alt) !important;
+  border-color:var(--theme-border) !important;
+}
+html[data-theme] .quick-prompts button:hover {
+  color:var(--theme-accent-text) !important;
+  background:var(--theme-surface-alt) !important;
+  border-color:var(--theme-accent-text) !important;
+}
+html[data-theme] .text-button {
+  color:var(--theme-accent-text) !important;
+  background:transparent !important;
+  border:0 !important;
+}
+html[data-theme] .text-button:hover {
+  color:var(--theme-accent-text) !important;
+  background:transparent !important;
+}
