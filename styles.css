@@ -2842,6 +2842,11 @@ p,
 .section-label strong,
 .tips-card strong,
 .home-guide-step strong { font-size:20px !important; line-height:1.25; }
+.home-guide-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 40px; }
+.home-guide-step { min-width:0; }
+@media (max-width:700px) {
+  .home-guide-grid { grid-template-columns:1fr; gap:16px; }
+}
 .prompt-wrap textarea,
 .settings-card input,
 .settings-card select,
