@@ -2861,3 +2861,16 @@ p,
 .history-full-item strong { font-size:16px !important; }
 #dev-history-count,
 .dev-stat-row strong { font-size:22px !important; }
+
+/* Keep the generator columns from forcing each other out of bounds. */
+.workspace-grid > *,
+.composer-column,
+.result-column,
+.result-card,
+.message-box,
+.recent-card { min-width:0; }
+.message-meta { min-width:0; flex-wrap:wrap; }
+.message-box p { overflow-wrap:anywhere; word-break:break-word; }
+.result-footer { min-width:0; flex-wrap:wrap; gap:12px; }
+.helpful-hint-note { min-width:0; flex:1 1 150px; overflow-wrap:anywhere; }
+.copy-button { flex:0 0 auto; }
