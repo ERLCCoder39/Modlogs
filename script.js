@@ -327,6 +327,10 @@ async function signUpWithEmail() {
 }
 async function signOutEmail() {
   if (!supabaseClient) return;
+  // Flush the debounced workspace save before ending the session so the latest
+  // group templates and command configuration cannot be lost on sign-out.
+  window.clearTimeout(remoteWorkspaceSyncTimer);
+  await syncWorkspaceToAccount();
   const { error } = await supabaseClient.auth.signOut();
   if (error) authMessage.textContent = error.message;
   if (!error) {
