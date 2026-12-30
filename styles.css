@@ -2789,3 +2789,70 @@ html[data-theme="dark"] .notification-dot {
   gap: 16px;
   padding-right: 6px;
 }
+
+/* Site typography scale. The text-size preference still scales the whole UI. */
+body { font-size:16px; }
+.page-heading h1,
+.history-page-heading h1,
+.signin-view .signin-page-heading h1,
+.home-hero h1 { font-size:32px !important; line-height:1.15; letter-spacing:-1px; }
+.card h2,
+.card h3,
+.history-group-heading h2,
+.home-guide-heading h2,
+.history-empty-prompt h2,
+.result-header h2,
+.recent-heading h2,
+.groups-view .card h2,
+.group-config-section-heading h3 { font-size:20px !important; line-height:1.25; }
+p,
+.developer-note { font-size:16px !important; line-height:1.55; }
+.eyebrow,
+.home-hero .eyebrow,
+.section-kicker,
+.message-meta,
+.prompt-footer,
+.quick-prompts > span,
+.settings-card label,
+.signin-card label,
+.group-management-form label,
+.config-row label,
+.group-doc-status,
+.shift-kicker,
+.history-total,
+.history-date,
+.history-time,
+.mini-stats small,
+.developer-grid span,
+.card small { font-size:12px !important; }
+@media (min-width:1101px) {
+  .nav-item { font-size:16px !important; }
+}
+.small-action,
+.generate-button,
+.copy-button,
+.text-button,
+.quick-prompts button,
+.shift-button,
+.theme-button,
+.group-config-tab,
+.copy-history-button { font-size:14px !important; line-height:1.25; }
+.mini-stats strong { font-size:22px !important; line-height:1.15; }
+.settings-card #bug-report-input { font-size:16px; }
+.section-label strong,
+.tips-card strong,
+.home-guide-step strong { font-size:20px !important; line-height:1.25; }
+.prompt-wrap textarea,
+.settings-card input,
+.settings-card select,
+.group-doc-search,
+.group-doc-card textarea,
+.config-row input,
+.config-row textarea,
+.history-toolbar select,
+#generated-message { font-size:16px !important; }
+.empty-history,
+.history-copy strong,
+.history-full-item strong { font-size:16px !important; }
+#dev-history-count,
+.dev-stat-row strong { font-size:22px !important; }
