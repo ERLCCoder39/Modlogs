@@ -1009,10 +1009,7 @@ function parsePrompt(raw) {
 
   const activeReasonMap = getActiveReasonMap();
   const lowerReason = reasonInput.toLowerCase().replace(/\s+/g, ' ').trim();
-  const reasonKey = Object.keys(activeReasonMap).sort((left, right) => right.length - left.length).find((key) => {
-    const escapedKey = escapeRegExp(key);
-    return new RegExp(`(?:^|\\s)${escapedKey}(?=\\s|$)`, 'i').test(lowerReason);
-  });
+  const reasonKey = Object.keys(activeReasonMap).find((key) => lowerReason === key);
   const reason = reasonKey ? activeReasonMap[reasonKey] : (reasonInput || 'a rule violation');
   return { raw:text, action, player:player || 'the player', reason, reasonInput, reasonKey:reasonKey || '', commandToken, level };
 }
@@ -1070,17 +1067,6 @@ function validateCommand(raw) {
   const usesTemplateCommand = !baseCommand && Object.keys(config.templates).some((key) => normalizeCommandKey(key) === details.commandToken);
   if (!details.reasonInput.trim() && !usesTemplateCommand) return { valid:false, status:'incomplete', details, message:'Add a rule violation after the punishment code.' };
   if (!details.player || details.player === 'the player') return { valid:false, status:'incomplete', details, message:'Add the player username.' };
-
-  const activeReasonMap = getActiveReasonMap();
-  const normalizedReason = details.reasonInput.toLowerCase().replace(/\s+/g, ' ').trim();
-  const exactReasonKey = Object.keys(activeReasonMap).find((key) => normalizedReason === key);
-  if (details.reasonKey && !exactReasonKey) {
-    const closest = closestReason(details.reasonInput);
-    const canSuggest = closest && closest.distance <= Math.max(2, Math.floor(details.reasonInput.length * .4));
-    if (canSuggest) {
-      return { valid:true, status:'warning', details, message:`Custom reason. Did you mean ${closest.key}?` };
-    }
-  }
 
   if (!details.reasonKey) return { valid:true, status:'warning', details, message:'Custom reason accepted.' };
   return { valid:true, status:'success', details, message:'Ready to preview.' };
