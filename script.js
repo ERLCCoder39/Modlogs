@@ -183,6 +183,12 @@ function scheduleWorkspaceSync() {
   remoteWorkspaceSyncTimer = window.setTimeout(() => { syncWorkspaceToAccount(); }, 700);
 }
 
+function flushWorkspaceSync() {
+  if (!isAuthenticated || !supabaseClient || remoteWorkspaceApplying) return;
+  window.clearTimeout(remoteWorkspaceSyncTimer);
+  void syncWorkspaceToAccount();
+}
+
 async function syncWorkspaceToAccount() {
   if (!isAuthenticated || !supabaseClient || remoteWorkspaceApplying) return;
   const { error } = await supabaseClient.auth.updateUser({ data: { modlogsWorkspace: workspaceSnapshot() } });
@@ -571,6 +577,7 @@ function addGroupConfiguration(kind) {
   }
   ensureGroupDetails(activeGroup).commands = preservedConfig;
   saveState();
+  flushWorkspaceSync();
   renderGroupConfiguration();
   updateCommandAssist(false);
   const list = { punishments: punishmentConfigList, violations: violationConfigList, templates: templateConfigList }[kind];
@@ -584,6 +591,7 @@ function removeGroupConfiguration(row) {
   if (kind === 'templates') delete config.templates[row.dataset.configAction];
   else config[kind].splice(Number(row.dataset.configIndex), 1);
   saveState();
+  flushWorkspaceSync();
   renderGroupConfiguration();
   updateCommandAssist(false);
 }
@@ -1470,10 +1478,13 @@ groupSelect.addEventListener('change', () => { if (!isAuthenticated) { showToast
 groupsActiveSelect?.addEventListener('change', () => { if (!isAuthenticated) { showToast('Sign in to switch groups'); return; } loadGroup(groupsActiveSelect.value); showToast(`${activeGroup} selected`); });
 groupRulesInput.addEventListener('input', () => saveGroupDocument('rules', groupRulesInput.value));
 groupRanksInput.addEventListener('input', () => saveGroupDocument('ranks', groupRanksInput.value));
+groupRulesInput.addEventListener('change', flushWorkspaceSync);
+groupRanksInput.addEventListener('change', flushWorkspaceSync);
 rulesSearch.addEventListener('input', () => searchGroupDocument(rulesSearch, groupRulesInput, rulesSearchStatus, 'rules'));
 ranksSearch.addEventListener('input', () => searchGroupDocument(ranksSearch, groupRanksInput, ranksSearchStatus, 'ranks'));
 [punishmentConfigList, violationConfigList, templateConfigList].forEach((list) => {
   list.addEventListener('input', handleGroupConfigurationInput);
+  list.addEventListener('change', (event) => { if (event.target.closest('[data-config-field]')) flushWorkspaceSync(); });
   list.addEventListener('click', (event) => { const remove = event.target.closest('[data-remove-config]'); if (remove) removeGroupConfiguration(remove.closest('[data-config-kind]')); });
 });
 addPunishmentDefinitionButton.addEventListener('click', () => addGroupConfiguration('punishments'));
