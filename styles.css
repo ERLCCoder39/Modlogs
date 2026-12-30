@@ -3046,3 +3046,18 @@ html[data-theme="dark"] .text-button:hover {
   color:#10B981 !important;
   background:transparent !important;
 }
+
+html[data-theme="light"] #clear-history,
+html[data-theme="light"] #clear-history-page,
+html[data-theme="light"] #clear-shift-history {
+  color:#047857 !important;
+  background:transparent !important;
+  border:0 !important;
+}
+html[data-theme="dark"] #clear-history,
+html[data-theme="dark"] #clear-history-page,
+html[data-theme="dark"] #clear-shift-history {
+  color:#34D399 !important;
+  background:transparent !important;
+  border:0 !important;
+}
