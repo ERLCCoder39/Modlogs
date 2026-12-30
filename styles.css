@@ -87,9 +87,6 @@ html[data-theme="light"] .shift-stop:hover { background:#ffe4e8; }
 @media (max-width:850px) { .shift-tracker { gap:7px; }.shift-summary { min-width:112px; }.shift-button { padding:7px 7px; } }
 @media (max-width:560px) { .shift-tracker { padding:5px; gap:6px; }.shift-summary { min-width:94px; }.shift-time { font-size:7px; }.shift-button { padding:6px 6px; font-size:8px; }.topbar-actions { gap:8px; } }
 .mini-stats.today-stats { grid-template-columns:repeat(3,1fr); }
-.mini-stats.today-stats > div:nth-child(4),.mini-stats.today-stats > div:nth-child(5) { border-top:1px solid var(--line); }
-.mini-stats.today-stats > div:nth-child(4) { border-left:0; }
-.mini-stats.today-stats > div:nth-child(5) { border-right:0; }
 .action-icon {
   display:block;
   width:17px;
@@ -1335,9 +1332,7 @@ html[data-theme="dark"] .shift-stop {
   min-height:106px;
   padding:22px 16px;
 }
-.mini-stats.today-stats > div:nth-child(4),
-.mini-stats.today-stats > div:nth-child(5),
-.mini-stats.today-stats > div:nth-child(6) {
+.mini-stats.today-stats > div:nth-of-type(n+4) {
   border-top:1px solid var(--theme-border);
 }
 .workspace-card .chevron {
@@ -2973,9 +2968,8 @@ p,
 .today-stats small { white-space:normal; overflow-wrap:anywhere; }
 
 /* Keep the Activity Today grid dividers aligned after its heading was added. */
-.today-stats > div { border-left:1px solid var(--theme-border); border-top:0; }
+.today-stats > div { border-left:1px solid var(--theme-border); border-top:1px solid var(--theme-border); }
 .today-stats > div:nth-of-type(3n+1) { border-left:0; }
-.today-stats > div:nth-of-type(n+4) { border-top:1px solid var(--theme-border); }
 @media (max-width:560px) {
   .today-stats > div { border-left:0; }
   .today-stats > div:nth-of-type(n+2) { border-top:1px solid var(--theme-border); }
