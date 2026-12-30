@@ -114,7 +114,7 @@ html[data-theme="light"] .shift-stop:hover { background:#ffe4e8; }
 }
 .mini-stats.today-stats > div {
   border-color:var(--theme-border);
-  gap:9px;
+  gap:14px;
   min-width:0;
 }
 .mini-stats-title {
