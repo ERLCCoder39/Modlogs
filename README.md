@@ -43,3 +43,9 @@ The top-left workspace breadcrumb has been removed. Use the sun/moon button in t
 The top bar also includes a shift timer. Start a shift to count active time up to two hours, use Start break and Stop break to pause and resume the timer, and use Stop shift to finish. The current shift is saved in this browser so it can continue after a refresh.
 
 Email accounts are prepared through Supabase. Add your Supabase project URL and public anon key to `supabase-config.js`, keep Email enabled under Supabase Authentication → Providers, and publish the site over HTTP/HTTPS. Users can create accounts, sign in, and sign out from the Account tab. Never put a Supabase `service_role` key in the browser.
+
+## Bug reports
+
+The Settings form submits bug reports to Supabase from signed-in users and visitors. Reports from every device appear in the developer panel when signed in with the developer account. That account can delete individual reports. Database row policies restrict reading and deletion to the developer account; the browser passcode alone does not grant database access. If Supabase is unavailable, a report is saved only in that browser.
+
+For a fresh Supabase project, run `supabase-bug-reports.sql` in the SQL Editor. For a project with the earlier signed-in-only reports table, run `supabase-bug-reports-anon-migration.sql` once. Replace the developer user ID in the read and delete policies if the developer account changes.

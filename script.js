@@ -602,11 +602,11 @@ async function renderBugReports() {
   if (supabaseClient && isAuthenticated) {
     const { data, error } = await supabaseClient.from('modlogs_bug_reports').select('id,report,created_at').order('created_at', { ascending:false });
     if (error) { container.innerHTML = `<p class="developer-note">Could not load shared reports. Run supabase-bug-reports.sql in the Supabase SQL Editor. ${escapeHtml(error.message)}</p>`; return; }
-    container.innerHTML = data.length ? data.map((r) => `<article class="bug-report-entry"><div class="bug-report-entry-heading"><small>${escapeHtml(new Date(r.created_at).toLocaleString())}</small><button type="button" class="small-action danger-action" data-delete-bug-report="${r.id}">Delete</button></div><p>${escapeHtml(r.report)}</p></article>`).join('') : '<p class="developer-note">No bug reports submitted.</p>';
+    container.innerHTML = data.length ? data.map((r) => `<article class="bug-report-entry"><div class="bug-report-entry-heading"><small>${escapeHtml(new Date(r.created_at).toLocaleString())}</small><button type="button" class="small-action danger-action" data-delete-bug-report="${r.id}">Delete</button></div><p>${escapeHtml(r.report)}</p></article>`).join('') : '<p class="developer-note">No shared bug reports available for this account.</p>';
     return;
   }
   const reports = JSON.parse(localStorage.getItem('modlogs-bug-reports') || '[]');
-  container.innerHTML = reports.length ? reports.map((r, i) => `<article class="bug-report-entry"><div class="bug-report-entry-heading"><small>${escapeHtml(new Date(r.createdAt).toLocaleString())}</small><button type="button" class="small-action danger-action" data-delete-bug-report="${i}">Delete</button></div><p>${escapeHtml(r.text)}</p></article>`).join('') : '<p class="developer-note">No bug reports submitted.</p>';
+  container.innerHTML = (supabaseClient ? '<p class="developer-note">Sign in with the developer account to view shared reports.</p>' : '') + (reports.length ? reports.map((r, i) => `<article class="bug-report-entry"><div class="bug-report-entry-heading"><small>${escapeHtml(new Date(r.createdAt).toLocaleString())}</small><button type="button" class="small-action danger-action" data-delete-bug-report="${i}">Delete</button></div><p>${escapeHtml(r.text)}</p></article>`).join('') : '<p class="developer-note">No reports saved on this device.</p>');
 }
 function hashDeveloperPasscode(value) {
   let hash = 2166136261;
@@ -1516,23 +1516,36 @@ document.querySelector('#unlock-dev').addEventListener('click', unlockDeveloperP
 document.querySelector('#dev-bug-reports').addEventListener('click', (event) => {
   const button = event.target.closest('[data-delete-bug-report]');
   if (!button) return;
+  if (supabaseClient && isAuthenticated) {
+    void supabaseClient.from('modlogs_bug_reports').delete().eq('id', button.dataset.deleteBugReport).then(({ error }) => { if (error) showToast(`Could not delete report: ${error.message}`); else { showToast('Bug report deleted'); renderDeveloperPanel(); } });
+    return;
+  }
   let reports = [];
   try { reports = JSON.parse(localStorage.getItem('modlogs-bug-reports') || '[]'); } catch { reports = []; }
   reports.splice(Number(button.dataset.deleteBugReport), 1);
   localStorage.setItem('modlogs-bug-reports', JSON.stringify(reports));
   renderDeveloperPanel();
 });
-document.querySelector('#submit-bug-report').addEventListener('click', () => {
+document.querySelector('#submit-bug-report').addEventListener('click', async () => {
   const input = document.querySelector('#bug-report-input');
   const status = document.querySelector('#bug-report-status');
   const text = input.value.trim();
   if (!text) { status.textContent = 'Describe the bug before submitting.'; return; }
+  if (supabaseClient) {
+    status.textContent = 'Submitting report…';
+    const { error } = await supabaseClient.from('modlogs_bug_reports').insert({ reporter_id:isAuthenticated ? remoteWorkspaceUserId : null, report:text });
+    if (error) { status.textContent = `Could not submit report: ${error.message}`; return; }
+    input.value = '';
+    status.textContent = 'Bug report submitted.';
+    if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel();
+    return;
+  }
   let reports = [];
   try { reports = JSON.parse(localStorage.getItem('modlogs-bug-reports') || '[]'); } catch { reports = []; }
   reports.unshift({ text, createdAt: new Date().toISOString() });
   localStorage.setItem('modlogs-bug-reports', JSON.stringify(reports.slice(0, 100)));
   input.value = '';
-  status.textContent = 'Bug report saved.';
+  status.textContent = 'Saved on this device because shared reports are unavailable.';
   if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel();
 });
 document.querySelector('#dev-passcode').addEventListener('keydown', (event) => { if (event.key === 'Enter') unlockDeveloperPanel(); });
