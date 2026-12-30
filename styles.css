@@ -2978,3 +2978,31 @@ p,
   .today-stats > div:nth-of-type(n+2) { border-top:1px solid var(--theme-border); }
   .today-stats > div:first-of-type { border-top:0; }
 }
+/* Unified emerald action buttons in both themes. */
+html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action) {
+  color:#07140F !important;
+  background:linear-gradient(100deg,#08A77D,#35D39F) !important;
+  border-color:#6EE7B7 !important;
+}
+html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover {
+  color:#07140F !important;
+  background:linear-gradient(100deg,#079A73,#2FC592) !important;
+  border-color:#A7F3D0 !important;
+}
+html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):focus-visible {
+  outline:2px solid #A7F3D0 !important;
+  outline-offset:2px;
+}
+html[data-theme] .developer-link {
+  color:#07140F !important;
+  background:linear-gradient(100deg,#08A77D,#35D39F) !important;
+  border-color:#6EE7B7 !important;
+}
+html[data-theme] button:disabled,
+html[data-theme] button:disabled:hover {
+  color:var(--theme-text-soft) !important;
+  background:var(--theme-surface-alt) !important;
+  border-color:var(--theme-border) !important;
+  cursor:not-allowed;
+  filter:none;
+}
