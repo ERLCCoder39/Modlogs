@@ -1881,6 +1881,12 @@ html[data-theme="dark"] .sidebar .shift-button:hover {
   font:10px var(--mono);
   letter-spacing:.3px;
 }
+.message-limit-warning {
+  color:#B45309;
+  font:10px var(--mono);
+  letter-spacing:.2px;
+}
+html[data-theme="dark"] .message-limit-warning { color:#FBBF24; }
 .helpful-hint-note {
   color:var(--theme-text-soft);
   font:9px var(--mono);

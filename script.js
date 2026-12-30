@@ -21,6 +21,7 @@ const todayJails = document.querySelector('#today-jails');
 const todayMutes = document.querySelector('#today-mutes');
 const todayLoads = document.querySelector('#today-loads');
 const messageLimit = document.querySelector('#message-limit');
+const messageLimitWarning = document.querySelector('#message-limit-warning');
 const helpfulHintsToggle = document.querySelector('#helpful-hints-toggle');
 const helpfulHintNote = document.querySelector('#helpful-hint-note');
 const helpfulHintNotes = document.querySelectorAll('[data-helpful-hint]');
@@ -1320,7 +1321,9 @@ function fitRobloxMessage(message) {
 }
 
 function updateMessageLimit() {
-  if (messageLimit) messageLimit.textContent = `${Math.min((generatedMessage.textContent || '').length, GENERATED_MESSAGE_LIMIT)} / ${GENERATED_MESSAGE_LIMIT}`;
+  const length = Math.min((generatedMessage.textContent || '').length, GENERATED_MESSAGE_LIMIT);
+  if (messageLimit) messageLimit.textContent = `${length} / ${GENERATED_MESSAGE_LIMIT}`;
+  if (messageLimitWarning) messageLimitWarning.hidden = length < 190;
 }
 
 function ordinal(value) {
