@@ -3015,15 +3015,34 @@ html[data-theme] .quick-prompts button {
 }
 html[data-theme] .quick-prompts button:hover {
   color:var(--theme-accent-text) !important;
-  background:var(--theme-surface-alt) !important;
+  background:var(--theme-accent-bg) !important;
   border-color:var(--theme-accent-text) !important;
 }
-html[data-theme] .text-button {
-  color:var(--theme-accent-text) !important;
+html[data-theme="light"] .quick-prompts button:hover {
+  color:#065F46 !important;
+  background:#B7F0D2 !important;
+  border-color:#A7DCC2 !important;
+}
+html[data-theme="dark"] .quick-prompts button:hover {
+  color:#10B981 !important;
+  background:#254B39 !important;
+  border-color:#3B7058 !important;
+}
+html[data-theme="light"] .text-button {
+  color:#047857 !important;
   background:transparent !important;
   border:0 !important;
 }
-html[data-theme] .text-button:hover {
-  color:var(--theme-accent-text) !important;
+html[data-theme="dark"] .text-button {
+  color:#34D399 !important;
+  background:transparent !important;
+  border:0 !important;
+}
+html[data-theme="light"] .text-button:hover {
+  color:#065F46 !important;
+  background:transparent !important;
+}
+html[data-theme="dark"] .text-button:hover {
+  color:#10B981 !important;
   background:transparent !important;
 }
