@@ -12,3 +12,12 @@ with check (reporter_id is null or auth.uid() = reporter_id);
 
 grant insert on public.modlogs_bug_reports to anon, authenticated;
 grant select, delete on public.modlogs_bug_reports to authenticated;
+
+drop policy if exists "signed in users can read bug reports" on public.modlogs_bug_reports;
+drop policy if exists "signed in users can delete bug reports" on public.modlogs_bug_reports;
+create policy "signed in users can read bug reports"
+on public.modlogs_bug_reports for select to authenticated
+using (lower(auth.jwt() ->> 'email') = 'jason.w36554@gmail.com');
+create policy "signed in users can delete bug reports"
+on public.modlogs_bug_reports for delete to authenticated
+using (lower(auth.jwt() ->> 'email') = 'jason.w36554@gmail.com');

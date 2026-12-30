@@ -34,6 +34,7 @@ const topAvatar = document.querySelector('#top-avatar');
 const themeToggle = document.querySelector('#theme-toggle');
 const fontSizeSelect = document.querySelector('#font-size-select');
 const DEV_PASSCODE_HASH = 2322038802;
+const DEVELOPER_EMAIL = 'jason.w36554@gmail.com';
 // Internal safeguard only: shifts automatically finish at 24 hours.
 const SHIFT_AUTO_STOP_MS = 24 * 60 * 60 * 1000;
 const shiftLabel = document.querySelector('#shift-label');
@@ -231,7 +232,12 @@ async function loadWorkspaceFromAccount(session) {
 
 function updateAuthUI(session) {
   isAuthenticated = Boolean(session);
+  const signedInEmail = session?.user?.email?.trim().toLowerCase() || '';
+  const isDeveloperAccount = Boolean(session && signedInEmail === DEVELOPER_EMAIL);
   document.documentElement.dataset.authenticated = session ? 'true' : 'false';
+  document.documentElement.dataset.developer = isDeveloperAccount ? 'true' : 'false';
+  const developerAccessCard = document.querySelector('.developer-access-card');
+  if (developerAccessCard) developerAccessCard.hidden = !isDeveloperAccount;
   if (session && profileBeforeAuth.name !== 'User' && appState.profile.name === 'User') {
     appState.profile = { ...appState.profile, name: profileBeforeAuth.name };
     saveState();
@@ -303,12 +309,17 @@ async function signUpWithEmail() {
   const email = authEmail.value.trim().toLowerCase();
   if (!email || !authPassword.value) { authMessage.textContent = 'Enter an email and password first.'; return; }
   if (knownAccountEmails().includes(email)) { showAccountExistsModal(); return; }
-  const options = window.location.protocol === 'file:' ? {} : { emailRedirectTo: `${window.location.origin}${window.location.pathname}` };
-  const { data, error } = await supabaseClient.auth.signUp({ email, password: authPassword.value, options });
+  const { data, error } = await supabaseClient.auth.signUp({ email, password: authPassword.value });
   if (error && isExistingAccountError(error)) { showAccountExistsModal(); authMessage.textContent = 'This email already has an account. Try signing in.'; return; }
   if (!error && data.user?.identities && data.user.identities.length === 0) { rememberAccountEmail(email); showAccountExistsModal(); authMessage.textContent = 'This email already has an account. Try signing in.'; return; }
   if (!error) rememberAccountEmail(email);
-  authMessage.textContent = error ? error.message : 'Thank you for creating an account! You can now sign in.';
+  if (!error && data.session) {
+    updateAuthUI(data.session);
+    await loadWorkspaceFromAccount(data.session);
+    authMessage.textContent = 'Account created and signed in.';
+  } else {
+    authMessage.textContent = error ? error.message : 'Account created. You can now sign in.';
+  }
   authMessage.className = `auth-message${error ? '' : ' success'}`;
 }
 async function signOutEmail() {
@@ -620,6 +631,11 @@ function unlockDeveloperPanel() {
   const message = document.querySelector('#dev-message');
   const panel = document.querySelector('#developer-panel');
   const button = document.querySelector('#unlock-dev');
+  if (document.documentElement.dataset.developer !== 'true') {
+    message.textContent = 'Sign in with the developer account to open this panel.';
+    message.className = 'dev-message error';
+    return;
+  }
   if (hashDeveloperPasscode(input.value) !== DEV_PASSCODE_HASH) {
     message.textContent = 'Incorrect passcode.';
     message.className = 'dev-message error';

@@ -16,8 +16,8 @@ with check (reporter_id is null or auth.uid() = reporter_id);
 
 create policy "signed in users can read bug reports"
 on public.modlogs_bug_reports for select to authenticated
-using (auth.uid() = 'e6f4e6c9-571a-4d60-a312-d6d634ea0afa'::uuid);
+using (lower(auth.jwt() ->> 'email') = 'jason.w36554@gmail.com');
 
 create policy "signed in users can delete bug reports"
 on public.modlogs_bug_reports for delete to authenticated
-using (auth.uid() = 'e6f4e6c9-571a-4d60-a312-d6d634ea0afa'::uuid);
+using (lower(auth.jwt() ->> 'email') = 'jason.w36554@gmail.com');
