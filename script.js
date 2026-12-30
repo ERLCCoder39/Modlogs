@@ -1036,12 +1036,6 @@ function closestCommand(query) {
   return candidates.sort((left, right) => editDistance(normalized, left.alias) - editDistance(normalized, right.alias))[0];
 }
 
-function closestReason(query) {
-  const normalized = String(query || '').toLowerCase().trim();
-  const candidates = getActiveCommandConfig().violations.flatMap((definition) => [definition.code, ...definition.aliases].map((alias) => ({ key:definition.code, distance:editDistance(normalized, alias) })));
-  return candidates.sort((left, right) => left.distance - right.distance)[0];
-}
-
 function looksLikePunishmentCode(value) {
   const token = String(value || '').toLowerCase();
   return getActiveCommandDefinitions().some((definition) => definition.aliases.some((alias) => alias.startsWith(token) || token.startsWith(alias))) || /^(?:w\d*|vw|verbal|warn|warning|kick|kicked|ban|banned|jail|jailed|load|loaded|mute|unmute|remind)/i.test(token);
@@ -1056,9 +1050,7 @@ function validateCommand(raw) {
     const tokens = text.split(' ');
     if (tokens.length < 2) return { valid:false, status:'incomplete', message:'Add a punishment code, such as w1, kick, or ban.' };
     const candidate = looksLikePunishmentCode(tokens[0]) ? tokens[0] : tokens[1];
-    const correction = closestCommand(candidate);
-    const correctionText = correction && editDistance(candidate, correction.alias) <= 3 ? ` Did you mean ${correction.preferred}?` : '';
-    return { valid:false, status:'error', message:`Unknown punishment code “${candidate}”.${correctionText}` };
+    return { valid:false, status:'error', message:`Unknown punishment code “${candidate}”.` };
   }
 
   const details = parsePrompt(text);
