@@ -585,6 +585,7 @@ html[data-theme="light"] .signin-actions #auth-sign-in {
   color:var(--theme-accent-text);
   font:12px var(--mono);
   padding:7px 5px;
+  border-radius:7px !important;
 }
 .password-toggle:hover { color:var(--theme-text); }
 .signin-actions #auth-sign-in,
