@@ -117,6 +117,14 @@ html[data-theme="light"] .shift-stop:hover { background:#ffe4e8; }
   gap:9px;
   min-width:0;
 }
+.mini-stats-title {
+  grid-column:1 / -1;
+  margin:0;
+  padding:16px 20px 8px;
+  color:var(--theme-text);
+  font-size:20px;
+  line-height:1.25;
+}
 .today-stats small {
   white-space:normal;
 }
