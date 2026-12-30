@@ -3083,3 +3083,22 @@ html[data-theme] button.text-button:not(.nav-item):not(.icon-button):not(.tips-c
   background:transparent !important;
   border:0 !important;
 }
+
+/* Make the shift timer the readable focus of the compact shift card. */
+.sidebar .shift-kicker { font-size:10px !important; }
+.sidebar .shift-summary strong { font-size:11px !important; line-height:1.2; }
+.sidebar .shift-time {
+  display:block;
+  margin-top:2px;
+  color:var(--theme-text-soft) !important;
+  font-size:16px !important;
+  line-height:1.2;
+  letter-spacing:.2px;
+}
+.sidebar .shift-actions .shift-button {
+  min-height:34px !important;
+  height:34px !important;
+  padding:5px 7px !important;
+  font-size:11px !important;
+  line-height:1.1;
+}
