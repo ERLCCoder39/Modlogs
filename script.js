@@ -33,6 +33,7 @@ const userAvatar = document.querySelector('#user-avatar');
 const topAvatar = document.querySelector('#top-avatar');
 const themeToggle = document.querySelector('#theme-toggle');
 const fontSizeSelect = document.querySelector('#font-size-select');
+const DEV_PASSCODE_HASH = 2322038802;
 // Internal safeguard only: shifts automatically finish at 24 hours.
 const SHIFT_AUTO_STOP_MS = 24 * 60 * 60 * 1000;
 const shiftLabel = document.querySelector('#shift-label');
@@ -270,6 +271,7 @@ function updateAuthUI(session) {
   if (homeCreateAccount) homeCreateAccount.hidden = Boolean(session) || homeCreateAccount.dataset.suppressed === 'true';
   if (homeActions) homeActions.classList.toggle('account-hidden', Boolean(session));
   if (settingsNavItem) settingsNavItem.hidden = false;
+  if (activeView === 'settings' && !document.querySelector('#developer-panel').hidden) void renderBugReports();
 }
 async function initializeEmailAuth() {
   const config = window.MODLOGS_SUPABASE_CONFIG || {};
@@ -597,6 +599,7 @@ function renderDeveloperPanel() {
   document.querySelector('#dev-log').textContent = debugEvents.length ? debugEvents.join('\n') : 'No events yet.';
 }
 async function renderBugReports() {
+  if (document.querySelector('#developer-panel').hidden) return;
   const container = document.querySelector('#dev-bug-reports');
   if (supabaseClient && isAuthenticated) {
     const { data, error } = await supabaseClient.from('modlogs_bug_reports').select('id,report,created_at').order('created_at', { ascending:false });
@@ -606,6 +609,41 @@ async function renderBugReports() {
   }
   const reports = JSON.parse(localStorage.getItem('modlogs-bug-reports') || '[]');
   container.innerHTML = (supabaseClient ? '<p class="developer-note">Sign in with the developer account to view shared reports.</p>' : '') + (reports.length ? reports.map((r, i) => `<article class="bug-report-entry"><div class="bug-report-entry-heading"><small>${escapeHtml(new Date(r.createdAt).toLocaleString())}</small><button type="button" class="small-action danger-action" data-delete-bug-report="${i}">Delete</button></div><p>${escapeHtml(r.text)}</p></article>`).join('') : '<p class="developer-note">No reports saved on this device.</p>');
+}
+function hashDeveloperPasscode(value) {
+  let hash = 2166136261;
+  for (const character of value) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  return hash >>> 0;
+}
+function unlockDeveloperPanel() {
+  const input = document.querySelector('#dev-passcode');
+  const message = document.querySelector('#dev-message');
+  const panel = document.querySelector('#developer-panel');
+  const button = document.querySelector('#unlock-dev');
+  if (hashDeveloperPasscode(input.value) !== DEV_PASSCODE_HASH) {
+    message.textContent = 'Incorrect passcode.';
+    message.className = 'dev-message error';
+    input.select();
+    return;
+  }
+  if (panel.hidden) {
+    panel.hidden = false;
+    button.textContent = 'Lock';
+    message.textContent = 'Developer access granted.';
+    message.className = 'dev-message success';
+    input.value = '';
+    renderDeveloperPanel();
+    addDebugLog('Developer panel unlocked');
+    showToast('Developer panel unlocked');
+  } else {
+    panel.hidden = true;
+    button.textContent = 'Unlock';
+    message.textContent = 'Developer panel locked.';
+    message.className = 'dev-message success';
+    input.value = '';
+    addDebugLog('Developer panel locked');
+    showToast('Developer panel locked');
+  }
 }
 function saveShiftState() {
   const details = ensureGroupDetails(activeGroup);
@@ -1476,18 +1514,19 @@ document.querySelector('#profile-name-input').addEventListener('input', (event) 
 document.querySelector('#rename-group').addEventListener('click', () => { if (!isAuthenticated) { showToast('Sign in to manage groups'); return; } renameGroup(); });
 document.querySelector('#add-group').addEventListener('click', () => { if (!isAuthenticated) { showToast('Sign in to manage groups'); return; } addGroup(); });
 document.querySelector('#new-group-input').addEventListener('keydown', (event) => { if (event.key === 'Enter') { if (!isAuthenticated) { showToast('Sign in to manage groups'); return; } addGroup(); } });
+document.querySelector('#unlock-dev').addEventListener('click', unlockDeveloperPanel);
 document.querySelector('#dev-bug-reports').addEventListener('click', (event) => {
   const button = event.target.closest('[data-delete-bug-report]');
   if (!button) return;
   if (supabaseClient && isAuthenticated) {
-    void supabaseClient.from('modlogs_bug_reports').delete().eq('id', button.dataset.deleteBugReport).then(({ error }) => { if (error) showToast(`Could not delete report: ${error.message}`); else { showToast('Bug report deleted'); renderDeveloperPanel(); } });
+    void supabaseClient.from('modlogs_bug_reports').delete().eq('id', button.dataset.deleteBugReport).then(({ error }) => { if (error) showToast(`Could not delete report: ${error.message}`); else { showToast('Bug report deleted'); void renderBugReports(); } });
     return;
   }
   let reports = [];
   try { reports = JSON.parse(localStorage.getItem('modlogs-bug-reports') || '[]'); } catch { reports = []; }
   reports.splice(Number(button.dataset.deleteBugReport), 1);
   localStorage.setItem('modlogs-bug-reports', JSON.stringify(reports));
-  renderDeveloperPanel();
+  void renderBugReports();
 });
 document.querySelector('#submit-bug-report').addEventListener('click', async () => {
   const input = document.querySelector('#bug-report-input');
@@ -1500,7 +1539,7 @@ document.querySelector('#submit-bug-report').addEventListener('click', async () 
     if (error) { status.textContent = `Could not submit report: ${error.message}`; return; }
     input.value = '';
     status.textContent = 'Bug report submitted.';
-    if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel();
+    void renderBugReports();
     return;
   }
   let reports = [];
@@ -1509,8 +1548,9 @@ document.querySelector('#submit-bug-report').addEventListener('click', async () 
   localStorage.setItem('modlogs-bug-reports', JSON.stringify(reports.slice(0, 100)));
   input.value = '';
   status.textContent = 'Saved on this device because shared reports are unavailable.';
-  if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel();
+  void renderBugReports();
 });
+document.querySelector('#dev-passcode').addEventListener('keydown', (event) => { if (event.key === 'Enter') unlockDeveloperPanel(); });
 document.querySelector('#export-data').addEventListener('click', exportData);
 document.querySelector('#import-data').addEventListener('click', () => document.querySelector('#import-file').click());
 document.querySelector('#import-file').addEventListener('change', (event) => { importData(event.target.files[0]); event.target.value = ''; });

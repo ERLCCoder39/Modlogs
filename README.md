@@ -34,7 +34,7 @@ Account creation and sign-in are also available from the separate Account tab in
 
 Returning to Home or clicking **Start ModLogs** again never clears history; group history remains stored in the browser.
 
-Settings also includes a Developer panel with diagnostics, parser preview, group statistics, local-storage details, a debug log, and the current app view. You can also export/import a workspace backup or reset the demo data. Shared bug reports remain protected by Supabase account permissions.
+Settings includes a Developer panel locked with the existing passcode. It contains submitted bug reports, diagnostics, parser preview, group statistics, local-storage details, a debug log, and the current app view. You can also export/import a workspace backup or reset the demo data. The bug report submission form remains available outside the locked panel. Shared reports remain protected by Supabase account permissions.
 
 For testing account cleanup, the Developer panel includes a shortcut to the Supabase user manager. Open it, find the test email, and choose Delete user. The website does not contain a Supabase `service_role` key, so account deletion stays protected inside the Supabase dashboard.
 
@@ -46,6 +46,6 @@ Email accounts are prepared through Supabase. Add your Supabase project URL and 
 
 ## Bug reports
 
-The Settings form submits bug reports to Supabase from signed-in users and visitors. Reports from every device appear in the developer panel when signed in with the developer account. That account can delete individual reports. Database row policies restrict reading and deletion to the developer account. The panel itself has no passcode. If Supabase is unavailable, a report is saved only in that browser.
+The Settings form submits bug reports to Supabase from signed-in users and visitors. Reports from every device appear in a card inside the locked Developer panel when signed in with the developer account. That account can delete individual reports. Database row policies restrict reading and deletion to the developer account. If Supabase is unavailable, a report is saved only in that browser.
 
 For a fresh Supabase project, run `supabase-bug-reports.sql` in the SQL Editor. For a project with the earlier signed-in-only reports table, run `supabase-bug-reports-anon-migration.sql` once. Replace the developer user ID in the read and delete policies if the developer account changes.
