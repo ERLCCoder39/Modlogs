@@ -2874,3 +2874,9 @@ p,
 .result-footer { min-width:0; flex-wrap:wrap; gap:12px; }
 .helpful-hint-note { min-width:0; flex:1 1 150px; overflow-wrap:anywhere; }
 .copy-button { flex:0 0 auto; }
+.workspace-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.composer-card,
+.result-card,
+.mini-stats { width:100%; box-sizing:border-box; }
+.today-stats > div { min-width:0; }
+.today-stats small { white-space:normal; overflow-wrap:anywhere; }
