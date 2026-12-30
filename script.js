@@ -592,9 +592,21 @@ function renderDeveloperPanel() {
   const parsed = parsePrompt(promptInput.value);
   document.querySelector('#dev-parser-output').textContent = `Input: ${promptInput.value || '(empty)'}\nPlayer: ${parsed.player}\nAction: ${parsed.action === 'warn' ? `warning ${parsed.level}` : parsed.action}\nReason: ${parsed.reason}\nOutput: ${createMessage(parsed)}`;
   document.querySelector('#dev-group-stats').innerHTML = Object.entries(appState.groups).map(([name, entries]) => `<div class="dev-stat-row"><span>${escapeHtml(name)}</span><strong>${entries.length}</strong></div>`).join('');
+  void renderBugReports();
   const storageLines = Object.keys(localStorage).map((key) => `${key} · ${String(localStorage.getItem(key)).length} characters`);
   document.querySelector('#dev-storage-output').textContent = storageLines.length ? storageLines.join('\n') : 'No local storage entries.';
   document.querySelector('#dev-log').textContent = debugEvents.length ? debugEvents.join('\n') : 'No events yet.';
+}
+async function renderBugReports() {
+  const container = document.querySelector('#dev-bug-reports');
+  if (supabaseClient && isAuthenticated) {
+    const { data, error } = await supabaseClient.from('modlogs_bug_reports').select('id,report,created_at').order('created_at', { ascending:false });
+    if (error) { container.innerHTML = `<p class="developer-note">Could not load shared reports. Run supabase-bug-reports.sql in the Supabase SQL Editor. ${escapeHtml(error.message)}</p>`; return; }
+    container.innerHTML = data.length ? data.map((r) => `<article class="bug-report-entry"><div class="bug-report-entry-heading"><small>${escapeHtml(new Date(r.created_at).toLocaleString())}</small><button type="button" class="small-action danger-action" data-delete-bug-report="${r.id}">Delete</button></div><p>${escapeHtml(r.report)}</p></article>`).join('') : '<p class="developer-note">No bug reports submitted.</p>';
+    return;
+  }
+  const reports = JSON.parse(localStorage.getItem('modlogs-bug-reports') || '[]');
+  container.innerHTML = reports.length ? reports.map((r, i) => `<article class="bug-report-entry"><div class="bug-report-entry-heading"><small>${escapeHtml(new Date(r.createdAt).toLocaleString())}</small><button type="button" class="small-action danger-action" data-delete-bug-report="${i}">Delete</button></div><p>${escapeHtml(r.text)}</p></article>`).join('') : '<p class="developer-note">No bug reports submitted.</p>';
 }
 function hashDeveloperPasscode(value) {
   let hash = 2166136261;
@@ -1501,6 +1513,28 @@ document.querySelector('#rename-group').addEventListener('click', () => { if (!i
 document.querySelector('#add-group').addEventListener('click', () => { if (!isAuthenticated) { showToast('Sign in to manage groups'); return; } addGroup(); });
 document.querySelector('#new-group-input').addEventListener('keydown', (event) => { if (event.key === 'Enter') { if (!isAuthenticated) { showToast('Sign in to manage groups'); return; } addGroup(); } });
 document.querySelector('#unlock-dev').addEventListener('click', unlockDeveloperPanel);
+document.querySelector('#dev-bug-reports').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-delete-bug-report]');
+  if (!button) return;
+  let reports = [];
+  try { reports = JSON.parse(localStorage.getItem('modlogs-bug-reports') || '[]'); } catch { reports = []; }
+  reports.splice(Number(button.dataset.deleteBugReport), 1);
+  localStorage.setItem('modlogs-bug-reports', JSON.stringify(reports));
+  renderDeveloperPanel();
+});
+document.querySelector('#submit-bug-report').addEventListener('click', () => {
+  const input = document.querySelector('#bug-report-input');
+  const status = document.querySelector('#bug-report-status');
+  const text = input.value.trim();
+  if (!text) { status.textContent = 'Describe the bug before submitting.'; return; }
+  let reports = [];
+  try { reports = JSON.parse(localStorage.getItem('modlogs-bug-reports') || '[]'); } catch { reports = []; }
+  reports.unshift({ text, createdAt: new Date().toISOString() });
+  localStorage.setItem('modlogs-bug-reports', JSON.stringify(reports.slice(0, 100)));
+  input.value = '';
+  status.textContent = 'Bug report saved.';
+  if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel();
+});
 document.querySelector('#dev-passcode').addEventListener('keydown', (event) => { if (event.key === 'Enter') unlockDeveloperPanel(); });
 document.querySelector('#export-data').addEventListener('click', exportData);
 document.querySelector('#import-data').addEventListener('click', () => document.querySelector('#import-file').click());

@@ -2761,3 +2761,31 @@ html[data-theme="dark"] .notification-dot {
   background:#34D399 !important;
   box-shadow:0 0 8px rgba(52,211,153,.45) !important;
 }
+/* Keep the Settings bug report field and submit button in separate rows. */
+.settings-card #bug-report-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 104px;
+  resize: vertical;
+  color: var(--theme-text);
+  background: var(--theme-input);
+  border: 1px solid var(--theme-border);
+  border-radius: 7px;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.settings-card #submit-bug-report {
+  display: block;
+  min-height: 40px;
+  margin: 12px 0 0 auto;
+}
+.bug-report-entry-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-right: 6px;
+}
