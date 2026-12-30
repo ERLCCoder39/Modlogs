@@ -21,7 +21,6 @@ const todayJails = document.querySelector('#today-jails');
 const todayMutes = document.querySelector('#today-mutes');
 const todayLoads = document.querySelector('#today-loads');
 const messageLimit = document.querySelector('#message-limit');
-const messageLimitWarning = document.querySelector('#message-limit-warning');
 const helpfulHintsToggle = document.querySelector('#helpful-hints-toggle');
 const helpfulHintNote = document.querySelector('#helpful-hint-note');
 const helpfulHintNotes = document.querySelectorAll('[data-helpful-hint]');
@@ -597,7 +596,7 @@ function searchGroupDocument(input, documentInput, status, label) {
   if (index !== -1) documentInput.setSelectionRange(index, index + query.length);
 }
 function helpfulHintsEnabled() { return appState.profile.helpfulHints !== false; }
-function syncHelpfulHints() { helpfulHintNotes.forEach((note) => { note.hidden = !helpfulHintsEnabled(); }); if (helpfulHintNote) helpfulHintNote.hidden = !helpfulHintsEnabled(); }
+function syncHelpfulHints() { helpfulHintNotes.forEach((note) => { note.hidden = !helpfulHintsEnabled(); }); if (helpfulHintNote) helpfulHintNote.hidden = (generatedMessage.textContent || '').length < 190 && !helpfulHintsEnabled(); }
 function renderSettings() { document.querySelector('#profile-name-input').value = appState.profile.name; if (helpfulHintsToggle) helpfulHintsToggle.checked = helpfulHintsEnabled(); document.querySelector('#group-name-input').value = activeGroup; renderGroupsList(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
 function addDebugLog(message) { debugEvents.unshift(`[${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}] ${message}`); if (debugEvents.length > 30) debugEvents.pop(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
 function renderDeveloperPanel() {
@@ -1224,29 +1223,7 @@ function setCommandFeedback(validation) {
 }
 
 function updateLivePreview(validation) {
-  if (helpfulHintNote) helpfulHintNote.hidden = !helpfulHintsEnabled();
-  if (!validation.valid) {
-    resultTitle.textContent = 'Waiting for your command';
-    generatedMessage.textContent = helpfulHintsEnabled() ? 'Helpful hint: Type a username, punishment, and reason to begin.' : 'Your generated message will appear here.';
-    updateMessageLimit();
-    generatedMessage.contentEditable = 'false';
-    generatedMessage.classList.remove('is-editable');
-    resultAction.textContent = 'WAITING FOR INPUT';
-    resultTime.textContent = 'READY';
-    resultMessageBox.className = 'message-box';
-    copyButton.disabled = true;
-    return;
-  }
-  const details = validation.details;
-  resultTitle.textContent = 'Your message is ready';
-  generatedMessage.textContent = createMessage(details);
   updateMessageLimit();
-  generatedMessage.contentEditable = 'false';
-  generatedMessage.classList.remove('is-editable');
-  resultAction.textContent = actionLabel(details);
-  resultTime.textContent = 'PREVIEW';
-  resultMessageBox.className = `message-box action-${actionTone(actionLabel(details))}`;
-  copyButton.disabled = true;
 }
 
 function updateCommandAssist(showSuggestions = true) {
@@ -1323,7 +1300,11 @@ function fitRobloxMessage(message) {
 function updateMessageLimit() {
   const length = Math.min((generatedMessage.textContent || '').length, GENERATED_MESSAGE_LIMIT);
   if (messageLimit) messageLimit.textContent = `${length} / ${GENERATED_MESSAGE_LIMIT}`;
-  if (messageLimitWarning) messageLimitWarning.hidden = length < 190;
+  if (helpfulHintNote) {
+    const nearLimit = length >= 190;
+    helpfulHintNote.textContent = nearLimit ? 'Character limit almost hit. Be careful!' : 'Hint: username + punishment + reason';
+    helpfulHintNote.hidden = !nearLimit && !helpfulHintsEnabled();
+  }
 }
 
 function ordinal(value) {
@@ -1428,7 +1409,7 @@ function generate() {
 }
 function showToast(message) { toast.textContent = message; toast.classList.add('show'); window.clearTimeout(showToast.timeout); showToast.timeout = window.setTimeout(() => toast.classList.remove('show'), 2200); }
 
-promptInput.addEventListener('input', () => { charCount.textContent = `${promptInput.value.length} / 500`; updateCommandAssist(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); });
+promptInput.addEventListener('input', () => { charCount.textContent = `${promptInput.value.length} / 500`; copyButton.disabled = true; updateCommandAssist(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); });
 generatedMessage.addEventListener('input', () => {
   if (generatedMessage.textContent.length > GENERATED_MESSAGE_LIMIT) {
     generatedMessage.textContent = fitRobloxMessage(generatedMessage.textContent);
@@ -1695,10 +1676,10 @@ document.querySelectorAll('[data-view]').forEach((item) => item.addEventListener
 window.addEventListener('hashchange', () => switchView(window.location.hash.slice(1)));
 charCount.textContent = `${promptInput.value.length} / 500`;
 resultTitle.textContent = 'Waiting for your command';
-generatedMessage.textContent = 'Your generated message will appear here.';
+// Keep the built-in demo message visible until the user explicitly generates one.
 updateMessageLimit();
-generatedMessage.contentEditable = 'false';
-generatedMessage.classList.remove('is-editable');
+generatedMessage.contentEditable = 'true';
+generatedMessage.classList.add('is-editable');
 copyButton.disabled = true;
 resultAction.textContent = 'WAITING FOR INPUT';
 resultTime.textContent = 'READY';
