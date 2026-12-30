@@ -71,6 +71,7 @@ try {
 }
 const authEmail = document.querySelector('#auth-email');
 const authPassword = document.querySelector('#auth-password');
+const togglePassword = document.querySelector('#toggle-password');
 const authSignInButton = document.querySelector('#auth-sign-in');
 const authSignUpButton = document.querySelector('#auth-sign-up');
 const authSignOutButton = document.querySelector('#auth-sign-out');
@@ -266,7 +267,7 @@ function updateAuthUI(session) {
   authSignOutButton.hidden = !session;
   authUser.hidden = !session;
   authUser.textContent = session?.user?.email || '';
-  authMessage.textContent = session ? 'Signed in.' : 'Not signed in.';
+  authMessage.textContent = session ? 'Signed in.' : '';
   authMessage.className = `auth-message${session ? ' success' : ''}`;
   accountCardTitle.textContent = session ? 'Account connected' : 'Sign in or create an account';
   if (session && ['#account', '#groups'].includes(window.location.hash) && activeView === 'signin') {
@@ -1567,6 +1568,13 @@ document.querySelector('#submit-bug-report').addEventListener('click', async () 
   void renderBugReports();
 });
 document.querySelector('#dev-passcode').addEventListener('keydown', (event) => { if (event.key === 'Enter') unlockDeveloperPanel(); });
+togglePassword?.addEventListener('click', () => {
+  const showing = authPassword.type === 'text';
+  authPassword.type = showing ? 'password' : 'text';
+  togglePassword.textContent = showing ? 'Show' : 'Hide';
+  togglePassword.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+  togglePassword.setAttribute('aria-pressed', String(!showing));
+});
 document.querySelector('#export-data').addEventListener('click', exportData);
 document.querySelector('#import-data').addEventListener('click', () => document.querySelector('#import-file').click());
 document.querySelector('#import-file').addEventListener('change', (event) => { importData(event.target.files[0]); event.target.value = ''; });

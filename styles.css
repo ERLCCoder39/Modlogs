@@ -525,6 +525,81 @@ html[data-theme="light"] .signin-actions #auth-sign-in {
   font-size:12px;
 }
 
+/* Centered sign-in card and compact password control. */
+.signin-view {
+  min-height:calc(100vh - 77px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:48px 24px 64px;
+}
+.signin-view .signin-page-heading {
+  width:min(100%, 460px);
+  margin:0 auto 22px;
+  text-align:center;
+}
+.signin-logo {
+  width:54px;
+  height:54px;
+  margin:0 auto 18px;
+  border-radius:15px;
+}
+.signin-logo span { width:8px; }
+.signin-logo span:nth-child(1) { height:16px; }
+.signin-logo span:nth-child(2) { height:29px; }
+.signin-logo span:nth-child(3) { height:22px; }
+.signin-view .signin-page-heading h1 {
+  font-size:32px;
+  line-height:1.15;
+  letter-spacing:-1px;
+  margin:0;
+}
+.signin-card {
+  width:min(100%, 460px);
+  margin:0 auto;
+}
+.signin-card input,
+.password-field {
+  border-radius:10px !important;
+}
+.password-field {
+  position:relative;
+  width:100%;
+}
+.password-field input {
+  padding-right:76px !important;
+}
+.password-toggle {
+  position:absolute;
+  top:50%;
+  right:12px;
+  transform:translateY(-50%);
+  border:0;
+  background:transparent;
+  color:var(--theme-accent-text);
+  font:12px var(--mono);
+  padding:7px 5px;
+}
+.password-toggle:hover { color:var(--theme-text); }
+.signin-actions #auth-sign-in,
+.signin-actions #auth-sign-up {
+  height:46px;
+  min-height:46px;
+  font-size:14px;
+  border-radius:8px;
+}
+.signin-actions #auth-sign-up { margin-top:22px !important; }
+.signin-card .auth-message:empty { display:none; }
+@media (max-width:560px) {
+  .signin-view { padding:34px 16px 48px; }
+  .signin-logo { width:48px; height:48px; margin-bottom:14px; }
+  .signin-logo span { width:7px; }
+  .signin-logo span:nth-child(1) { height:14px; }
+  .signin-logo span:nth-child(2) { height:25px; }
+  .signin-logo span:nth-child(3) { height:19px; }
+}
+
 /* Hidden controls must stay out of the layout, including the shift buttons. */
 *[hidden] {
   display:none !important;
