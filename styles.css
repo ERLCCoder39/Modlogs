@@ -3183,6 +3183,18 @@ html[data-theme] .main-content.has-art .page-wrap { background:transparent !impo
 }
 .group-art-background-layer.is-visible { opacity:1; }
 .main-content > :not(.group-art-background-layer) { position:relative; z-index:1; }
+
+/* Keep navigation and workspace scrolling independent. */
+html, body { height:100%; overflow:hidden; }
+.app-shell { height:100vh; min-height:0; overflow:hidden; }
+.sidebar {
+  height:100vh; min-height:0; overflow-y:auto; overflow-x:hidden;
+  overscroll-behavior:contain;
+}
+.main-content {
+  height:100vh; min-height:0; overflow-y:auto; overflow-x:hidden;
+  overscroll-behavior:contain;
+}
 #group-masthead {
   display:flex; align-items:center; gap:16px; min-height:120px;
   padding:20px; margin-bottom:20px; border-radius:12px;
