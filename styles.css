@@ -2251,6 +2251,28 @@ html[data-theme="dark"] .signin-view .signin-card {
 .prompt-wrap {
   position:relative;
 }
+.prompt-highlight {
+  position:absolute; inset:0 0 40px; z-index:0;
+  overflow:hidden; pointer-events:none; white-space:pre-wrap; overflow-wrap:anywhere;
+  padding:16px; color:transparent; font:16px/1.7 var(--mono);
+}
+.prompt-wrap textarea {
+  position:relative; z-index:1; color:transparent !important;
+  -webkit-text-fill-color:transparent !important;
+  caret-color:var(--theme-accent-text);
+}
+.prompt-wrap textarea::selection { background:color-mix(in srgb,var(--theme-accent-text) 28%,transparent); }
+.prompt-token-username { color:#60A5FA; }
+.prompt-token-punishment { color:#FACC15; }
+.prompt-token-violation { color:#F87171; }
+.prompt-legend {
+  display:flex; flex-wrap:wrap; gap:12px; margin:-3px 0 18px 2px;
+  font:11px var(--mono); color:var(--theme-text-soft);
+}
+.prompt-legend span::before { content:''; display:inline-block; width:7px; height:7px; margin-right:5px; border-radius:50%; background:currentColor; }
+.prompt-legend-username { color:#60A5FA; }
+.prompt-legend-punishment { color:#FACC15; }
+.prompt-legend-violation { color:#F87171; }
 .command-suggestions {
   position:absolute;
   top:calc(100% + 6px);
@@ -3025,22 +3047,22 @@ p,
 /* Unified emerald action buttons in both themes. */
 html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action) {
   color:#07140F !important;
-  background:linear-gradient(100deg,#08A77D,#35D39F) !important;
-  border-color:#6EE7B7 !important;
+  background:linear-gradient(100deg,var(--theme-accent-text),color-mix(in srgb,var(--theme-accent-text) 68%,white)) !important;
+  border-color:color-mix(in srgb,var(--theme-accent-text) 68%,white) !important;
 }
 html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover {
   color:#07140F !important;
-  background:linear-gradient(100deg,#079A73,#2FC592) !important;
-  border-color:#A7F3D0 !important;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--theme-accent-text) 82%,black),var(--theme-accent-text)) !important;
+  border-color:color-mix(in srgb,var(--theme-accent-text) 48%,white) !important;
 }
 html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):focus-visible {
-  outline:2px solid #A7F3D0 !important;
+  outline:2px solid var(--theme-accent-text) !important;
   outline-offset:2px;
 }
 html[data-theme] .developer-link {
   color:#07140F !important;
-  background:linear-gradient(100deg,#08A77D,#35D39F) !important;
-  border-color:#6EE7B7 !important;
+  background:linear-gradient(100deg,var(--theme-accent-text),color-mix(in srgb,var(--theme-accent-text) 68%,white)) !important;
+  border-color:color-mix(in srgb,var(--theme-accent-text) 68%,white) !important;
 }
 html[data-theme] button:disabled,
 html[data-theme] button:disabled:hover {
@@ -3150,4 +3172,149 @@ html[data-theme] button.text-button:not(.nav-item):not(.icon-button):not(.tips-c
   padding:5px 7px !important;
   font-size:11px !important;
   line-height:1.1;
+}
+.main-content.has-art { min-height:100vh; }
+html[data-theme] .main-content.has-art .page-wrap { background:transparent !important; }
+.main-content { position:relative; isolation:isolate; overflow:hidden; }
+.group-art-background-layer {
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  background-position:center; background-size:cover;
+  opacity:0; transition:opacity .7s ease;
+}
+.group-art-background-layer.is-visible { opacity:1; }
+.main-content > :not(.group-art-background-layer) { position:relative; z-index:1; }
+#group-masthead {
+  display:flex; align-items:center; gap:16px; min-height:120px;
+  padding:20px; margin-bottom:20px; border-radius:12px;
+  background:#1d3d2e center/cover; color:#f0fdf4; font-size:22px;
+  overflow-wrap:anywhere; text-shadow:0 1px 4px #07140f;
+}
+#group-masthead img { width:68px; height:68px; object-fit:contain; border-radius:14px; }
+#group-art { margin-bottom:16px; overflow-wrap:anywhere; }
+.group-color-fields {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+  margin-top:18px; padding-top:16px; border-top:1px solid var(--theme-border);
+}
+.group-color-fields label { display:grid; gap:7px; color:var(--theme-text-soft); font:12px var(--mono); }
+.group-color-fields input {
+  width:100%; height:42px; padding:4px; border:1px solid var(--theme-border);
+  border-radius:7px; background:var(--theme-input); cursor:pointer;
+}
+.art-fields { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); }
+.art-preview {
+  margin:10px 0; height:96px; background:var(--theme-input) center/cover no-repeat;
+  border:1px solid var(--theme-border); border-radius:9px;
+}
+.art-fields > div:first-child .art-preview { background-size:contain; }
+#group-art small { display:block; margin-top:6px; color:var(--theme-text-soft); }
+@media (max-width:560px) { .group-color-fields { grid-template-columns:1fr; } }
+
+/* Group appearance also carries through the navigation and icon system. */
+html[data-theme] .sidebar .nav-icon,
+html[data-theme] .sidebar .active .nav-icon,
+html[data-theme] .status-dot,
+html[data-theme] .green-dot,
+html[data-theme] .confidence-dot,
+html[data-theme] .notification-dot,
+html[data-theme] .action-icon {
+  color:var(--theme-accent-text) !important;
+}
+html[data-theme] .status-dot,
+html[data-theme] .green-dot,
+html[data-theme] .confidence-dot,
+html[data-theme] .notification-dot {
+  background:var(--theme-accent-text) !important;
+  box-shadow:0 0 9px color-mix(in srgb,var(--theme-accent-text) 70%,transparent) !important;
+}
+html[data-theme] .brand-mark {
+  background:linear-gradient(140deg,var(--theme-accent-text),color-mix(in srgb,var(--theme-accent-text) 62%,black)) !important;
+}
+html[data-theme] .workspace-avatar,
+html[data-theme] .user-avatar,
+html[data-theme] .top-avatar {
+  color:var(--theme-accent-text) !important;
+  background:var(--theme-accent-bg) !important;
+  border-color:var(--theme-border) !important;
+}
+html[data-theme] .sidebar {
+  background:var(--theme-sidebar) !important;
+  border-color:var(--theme-border) !important;
+}
+html[data-theme] .nav-item.active {
+  color:var(--theme-accent-text) !important;
+  background:color-mix(in srgb,var(--theme-accent-text) 20%,transparent) !important;
+  box-shadow:inset 3px 0 var(--theme-accent-text) !important;
+}
+html[data-theme] .nav-item:hover,
+html[data-theme] .settings-button:hover,
+html[data-theme] .profile-link:hover {
+  background:color-mix(in srgb,var(--theme-accent-text) 10%,transparent) !important;
+}
+html[data-theme] .nav-item .nav-icon,
+html[data-theme] .nav-item.active .nav-icon {
+  color:var(--theme-accent-text) !important;
+}
+
+/* Replace the remaining fixed emerald theme accents with the active group accent. */
+html[data-theme] .eyebrow,
+html[data-theme] .section-kicker,
+html[data-theme] .home-feature-icon,
+html[data-theme] .page-heading h1 em,
+html[data-theme] .history-page-heading h1 em,
+html[data-theme] .home-hero h1 em,
+html[data-theme] .text-button,
+html[data-theme] .settings-card a,
+html[data-theme] .group-config-tab.is-active,
+html[data-theme] .group-config-tab:hover,
+html[data-theme] .step-number,
+html[data-theme] .history-action,
+html[data-theme] .home-guide-step > span,
+html[data-theme] .message-meta,
+html[data-theme] .history-icon,
+html[data-theme] .stat-icon,
+html[data-theme] .account-modal-icon {
+  color:var(--theme-accent-text) !important;
+}
+html[data-theme] .eyebrow-line,
+html[data-theme] .account-modal,
+html[data-theme] .step-number,
+html[data-theme] .history-action,
+html[data-theme] .home-guide-step > span,
+html[data-theme] .group-config-tab.is-active,
+html[data-theme] .group-config-tab:hover,
+html[data-theme] .account-modal,
+html[data-theme] .account-modal-icon {
+  border-color:var(--theme-accent-text) !important;
+}
+html[data-theme] .eyebrow-line { background:var(--theme-accent-text) !important; }
+html[data-theme] .step-number,
+html[data-theme] .history-action,
+html[data-theme] .home-guide-step > span,
+html[data-theme] .group-config-tab.is-active,
+html[data-theme] .group-config-tab:hover,
+html[data-theme] .account-modal-icon,
+html[data-theme] .history-icon,
+html[data-theme] .stat-icon {
+  background:var(--theme-accent-bg) !important;
+}
+html[data-theme] .generate-button,
+html[data-theme] .small-action:not(.danger-action),
+html[data-theme] .copy-button,
+html[data-theme] .home-create-account,
+html[data-theme] .shift-button:not(.shift-stop),
+html[data-theme] .theme-button {
+  color:var(--theme-page) !important;
+  background:linear-gradient(100deg,var(--theme-accent-text),color-mix(in srgb,var(--theme-accent-text) 68%,white)) !important;
+  border-color:var(--theme-accent-text) !important;
+}
+html[data-theme] .generate-button:hover,
+html[data-theme] .small-action:not(.danger-action):hover,
+html[data-theme] .copy-button:hover,
+html[data-theme] .home-create-account:hover,
+html[data-theme] .shift-button:not(.shift-stop):hover,
+html[data-theme] .theme-button:hover {
+  background:color-mix(in srgb,var(--theme-accent-text) 78%,black) !important;
+}
+html[data-theme] .result-glow {
+  background:var(--theme-accent-text) !important;
 }

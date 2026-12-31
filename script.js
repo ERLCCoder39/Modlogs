@@ -5,6 +5,7 @@ const resultAction = document.querySelector('#result-action');
 const resultTime = document.querySelector('#result-time');
 const charCount = document.querySelector('#char-count');
 const commandSuggestionsMenu = document.querySelector('#command-suggestions');
+const promptHighlight = document.querySelector('#prompt-highlight');
 const commandFeedback = document.querySelector('#command-feedback');
 const historyList = document.querySelector('#history-list');
 const historyGroups = document.querySelector('#history-groups');
@@ -186,13 +187,14 @@ function scheduleWorkspaceSync() {
 function flushWorkspaceSync() {
   if (!isAuthenticated || !supabaseClient || remoteWorkspaceApplying) return;
   window.clearTimeout(remoteWorkspaceSyncTimer);
-  void syncWorkspaceToAccount();
+  return syncWorkspaceToAccount();
 }
 
 async function syncWorkspaceToAccount() {
   if (!isAuthenticated || !supabaseClient || remoteWorkspaceApplying) return;
   const { error } = await supabaseClient.auth.updateUser({ data: { modlogsWorkspace: workspaceSnapshot() } });
   if (error) addDebugLog(`Account workspace sync failed: ${error.message}`);
+  return !error;
 }
 
 function normalizedRemoteWorkspace(value) {
@@ -200,7 +202,7 @@ function normalizedRemoteWorkspace(value) {
   const groups = Object.fromEntries(Object.entries(value.groups).filter(([name, entries]) => typeof name === 'string' && name.trim() && Array.isArray(entries)).map(([name, entries]) => [name, entries.slice(0, 500)]));
   if (!Object.keys(groups).length) return null;
   const profileName = typeof value.profile?.name === 'string' && value.profile.name.trim() ? value.profile.name.trim() : 'User';
-  const groupDetails = Object.fromEntries(Object.entries(value.groupDetails || {}).filter(([name, details]) => groups[name] && details && typeof details === 'object').map(([name, details]) => ({ name, details })).map(({ name, details }) => [name, { rules: typeof details.rules === 'string' ? details.rules : '', ranks: typeof details.ranks === 'string' ? details.ranks : '', commands: details.commands || null, shiftHistory: Array.isArray(details.shiftHistory) ? details.shiftHistory.slice(0, 100) : [], shiftState: details.shiftState && typeof details.shiftState === 'object' ? details.shiftState : null }]));
+  const groupDetails = Object.fromEntries(Object.entries(value.groupDetails || {}).filter(([name, details]) => groups[name] && details && typeof details === 'object').map(([name, details]) => ({ name, details })).map(({ name, details }) => [name, { rules: typeof details.rules === 'string' ? details.rules : '', ranks: typeof details.ranks === 'string' ? details.ranks : '', artwork: details.artwork, accentColor: details.accentColor, lineColor: details.lineColor, commands: details.commands || null, shiftHistory: Array.isArray(details.shiftHistory) ? details.shiftHistory.slice(0, 100) : [], shiftState: details.shiftState && typeof details.shiftState === 'object' ? details.shiftState : null }]));
   return { groups, groupDetails, activeGroup: groups[value.activeGroup] ? value.activeGroup : Object.keys(groups)[0], profile: { name: profileName, helpfulHints: value.profile?.helpfulHints !== false }, shiftHistory: Array.isArray(value.shiftHistory) ? value.shiftHistory.slice(0, 100) : null, shiftState: value.shiftState && typeof value.shiftState === 'object' ? value.shiftState : null };
 }
 
@@ -208,6 +210,7 @@ async function loadWorkspaceFromAccount(session) {
   const remote = normalizedRemoteWorkspace(session?.user?.user_metadata?.modlogsWorkspace);
   remoteWorkspaceUserId = session?.user?.id || '';
   if (!remote) {
+    renderGroupArtwork();
     scheduleWorkspaceSync();
     return;
   }
@@ -254,6 +257,7 @@ function updateAuthUI(session) {
     renderSettings();
   }
   if (!session) {
+    remoteWorkspaceUserId = '';
     resetToLoggedOutDefaults();
     accountNavItem.hidden = true;
     if (['account', 'groups'].includes(activeView)) {
@@ -387,6 +391,9 @@ function ensureGroupDetails(name) {
   const existing = appState.groupDetails[name];
   const source = existing && typeof existing === 'object' ? existing : {};
   appState.groupDetails[name] = {
+    artwork: source.artwork && typeof source.artwork === 'object' ? source.artwork : {},
+    accentColor: /^#[0-9a-f]{6}$/i.test(source.accentColor) ? source.accentColor : '#34D399',
+    lineColor: /^#[0-9a-f]{6}$/i.test(source.lineColor) ? source.lineColor : '#3B7058',
     rules:typeof source.rules === 'string' ? source.rules : '',
     ranks:typeof source.ranks === 'string' ? source.ranks : '',
     commands: commandConfigFactory ? normalizeCommandConfig(source.commands) : (source.commands || null),
@@ -467,6 +474,7 @@ function renderProfile() { const initials = profileInitials(appState.profile.nam
 window.setInterval(renderGeneratorGreeting, 60000);
 window.addEventListener('focus', renderGeneratorGreeting);
 function renderGroupSelect() {
+  renderGroupArtwork();
   const names = Object.keys(appState.groups);
   groupSelect.replaceChildren(...names.map((name) => new Option(name, name)));
   groupSelect.value = activeGroup;
@@ -951,18 +959,9 @@ function getActiveCommandConfig() {
 }
 function getActiveCommandDefinitions() {
   const baseDefinitions = getActiveCommandConfig().punishments.map((definition) => ({ ...definition, aliases:[definition.code, ...definition.aliases].map((alias) => normalizeCommandKey(alias)).filter((alias, index, list) => list.indexOf(alias) === index), preferred:definition.code }));
-  const baseAliases = new Set(baseDefinitions.flatMap((definition) => definition.aliases));
-  const templateCommands = Object.keys(getActiveCommandConfig().templates || {}).filter((key) => {
-    const normalizedKey = normalizeCommandKey(key);
-    return normalizedKey && !baseAliases.has(normalizedKey);
-  }).map((key) => {
-    const normalizedKey = key.trim().toLowerCase();
-    const base = baseDefinitions.find((definition) => definition.aliases.includes(normalizedKey.split(/\s+/)[0]));
-    return base
-      ? { ...base, code:normalizedKey, preferred:normalizedKey, label:key, aliases:[normalizedKey] }
-      : { code:normalizedKey, preferred:normalizedKey, label:key, action:'custom', level:1, aliases:[normalizedKey] };
-  });
-  return [...templateCommands, ...baseDefinitions];
+  // Suggestions and command recognition must come from this group's punishment
+  // list. Message templates are output formats, not additional punishment codes.
+  return baseDefinitions;
 }
 function getActiveReasonMap() {
   const map = {};
@@ -1218,7 +1217,70 @@ function setCommandFeedback(validation) {
   commandFeedback.append(dot, document.createTextNode(` ${validation.message}`));
 }
 
+function updatePromptHighlight() {
+  const value = promptInput.value;
+  const segments = [];
+  const addSegment = (start, end, className) => {
+    if (end > start) segments.push({ start, end, className });
+  };
+  const commandMatch = findCommandMatch(value);
+  if (commandMatch) {
+    const commandStart = commandMatch.index;
+    const commandEnd = commandStart + commandMatch[0].length;
+    addSegment(commandStart, commandEnd, 'prompt-token-punishment');
+    const before = value.slice(0, commandStart);
+    const beforeStart = before.search(/\S/);
+    const beforeEnd = before.search(/\s*$/);
+    if (beforeStart !== -1) {
+      addSegment(beforeStart, beforeEnd === -1 ? commandStart : beforeEnd, 'prompt-token-username');
+      const afterStart = commandEnd;
+      const after = value.slice(afterStart);
+      const reasonOffset = after.search(/\S/);
+      let reasonStart = reasonOffset === -1 ? value.length : afterStart + reasonOffset;
+      if (getCommandDefinition(commandMatch[1])?.action === 'warn') {
+        const level = value.slice(reasonStart).match(/^[1-3](?=\s|$)\s*/);
+        if (level) {
+          addSegment(reasonStart, reasonStart + level[0].length, 'prompt-token-punishment');
+          reasonStart += level[0].length;
+        }
+      }
+      addSegment(reasonStart, value.length, 'prompt-token-violation');
+    } else {
+      let afterStart = commandEnd;
+      const level = value.slice(afterStart).match(/^\s*[1-3](?=\s|$)\s*/);
+      if (level) {
+        addSegment(afterStart + level[0].search(/\S/), afterStart + level[0].length, 'prompt-token-punishment');
+        afterStart += level[0].length;
+      }
+      const player = value.slice(afterStart).match(/^\s*\S+/);
+      if (player) {
+        const playerStart = afterStart + player[0].search(/\S/);
+        addSegment(playerStart, afterStart + player[0].length, 'prompt-token-username');
+        addSegment(afterStart + player[0].length, value.length, 'prompt-token-violation');
+      }
+    }
+  } else {
+    const username = value.match(/^\s*\S+/);
+    if (username) {
+      const start = username[0].search(/\S/);
+      addSegment(start, username[0].length, 'prompt-token-username');
+      addSegment(username[0].length, value.length, 'prompt-token-violation');
+    }
+  }
+  segments.sort((left, right) => left.start - right.start);
+  let cursor = 0;
+  promptHighlight.innerHTML = segments.map(({ start, end, className }) => {
+    const plain = escapeHtml(value.slice(cursor, start));
+    const colored = `<span class="${className}">${escapeHtml(value.slice(start, end))}</span>`;
+    cursor = end;
+    return plain + colored;
+  }).join('') + escapeHtml(value.slice(cursor)) + (value.endsWith('\n') ? '<br>' : '');
+  promptHighlight.scrollTop = promptInput.scrollTop;
+  promptHighlight.scrollLeft = promptInput.scrollLeft;
+}
+
 function updateLivePreview(validation) {
+  updatePromptHighlight();
   updateMessageLimit();
 }
 
@@ -1406,6 +1468,7 @@ function generate() {
 function showToast(message) { toast.textContent = message; toast.classList.add('show'); window.clearTimeout(showToast.timeout); showToast.timeout = window.setTimeout(() => toast.classList.remove('show'), 2200); }
 
 promptInput.addEventListener('input', () => { charCount.textContent = `${promptInput.value.length} / 500`; copyButton.disabled = true; updateCommandAssist(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); });
+promptInput.addEventListener('scroll', () => { promptHighlight.scrollTop = promptInput.scrollTop; promptHighlight.scrollLeft = promptInput.scrollLeft; });
 generatedMessage.addEventListener('input', () => {
   if (generatedMessage.textContent.length > GENERATED_MESSAGE_LIMIT) {
     generatedMessage.textContent = fitRobloxMessage(generatedMessage.textContent);
