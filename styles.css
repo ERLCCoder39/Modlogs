@@ -3196,6 +3196,21 @@ html, body { height:100%; overflow:hidden; }
   height:100vh; min-height:0; overflow-y:auto; overflow-x:hidden;
   overscroll-behavior:contain;
 }
+
+/* Compact sidebar layout: keep every control visible without a sidebar scrollbar. */
+.sidebar {
+  overflow-y:hidden;
+  padding:18px 12px 12px;
+}
+.sidebar .brand { padding:0 9px 24px; }
+.sidebar .nav { gap:3px; }
+.sidebar .nav-item { padding:9px 11px; }
+.sidebar .workspace-card { margin:0 5px 14px; padding:12px 3px; }
+.sidebar .settings-button { margin-bottom:10px; }
+.sidebar .user-row { padding:11px 6px 0; }
+.sidebar .sidebar-shift-slot .shift-tracker { padding:4px 6px 4px 8px; }
+.sidebar .sidebar-shift-slot .shift-summary { min-width:0; }
+.sidebar .sidebar-shift-slot .shift-button { min-height:30px !important; height:30px !important; padding:4px 6px !important; }
 #group-masthead {
   display:flex; align-items:center; gap:16px; min-height:120px;
   padding:20px; margin-bottom:20px; border-radius:12px;

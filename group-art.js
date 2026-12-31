@@ -86,10 +86,10 @@ const renderGroupArtwork = (() => {
         if (current !== revision) return;
         const id = crypto.randomUUID();
         const path = pathFor(id);
-        const cached = await localImage(path, blob).then(() => true, () => false);
+        await localImage(path, blob);
         if (current !== revision) return;
         const synced = await bucket().upload(path, blob).then(result => !result.error, () => false);
-        if (!cached && !synced) throw Error('Could not save this image. Try again.');
+        if (!synced) throw Error('Could not sync this image to your account. Check the artwork storage setup and try again.');
         entry = { id, synced };
       }
       if (current !== revision || !enabled()) return;
@@ -187,18 +187,25 @@ const renderGroupArtwork = (() => {
   async function display(kind, field, [entry, ...fallback], current) {
     const path = pathFor(entry.id);
     let blob = await localImage(path).catch(() => null);
+    let downloaded = false;
     if (current !== revision) return;
-    if (!blob && entry.synced) {
+    // Always try cloud storage when the local cache is empty. Older artwork
+    // records may not have a reliable synced flag, but the account path is
+    // enough to safely request the user's private object.
+    if (!blob && remoteWorkspaceUserId) {
       blob = await bucket().download(path).then(result => result.data, () => null);
       if (current !== revision) return;
-      if (blob) void localImage(path, blob).catch(() => {});
+      if (blob) {
+        downloaded = true;
+        void localImage(path, blob).catch(() => {});
+      }
     }
     if (!blob) {
       if (fallback.length) return display(kind, field, fallback, current);
       field.note.textContent = 'Image unavailable on this device.';
       return;
     }
-    field.note.textContent = entry.synced ? 'Image uploaded' : 'Saved in this browser only';
+    field.note.textContent = entry.synced || downloaded ? 'Image uploaded' : 'Saved in this browser only';
     field.url = URL.createObjectURL(blob);
     const css = 'url("' + field.url + '")';
     field.preview.style.backgroundImage = css;
