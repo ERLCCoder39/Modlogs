@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1.12.57" />
+    <link rel="stylesheet" href="styles.css?v=1.13.0" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -33,6 +33,7 @@
       </symbol>
     </svg>
     <div class="app-shell">
+      <div class="group-art-background-layer" aria-hidden="true"></div>
       <aside class="sidebar">
         <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div><strong>ModLogs</strong><small>moderation studio</small></div></div>
         <nav class="nav" aria-label="Main navigation">
@@ -116,22 +117,29 @@
             <section class="card settings-card" id="group-art" hidden>
               <span class="section-kicker">GROUP APPEARANCE</span>
               <h2></h2>
-              <p class="settings-help">Your banner also appears as a subtle background for this group. Upload PNG, JPEG or WebP images up to 5 MB each.</p>
-              <div class="art-fields"></div>
-              <div class="group-color-fields" aria-label="Group colors">
-                <label><span>Accent color</span><input id="group-accent-color" type="color" value="#34D399" /></label>
-                <label><span>Line color</span><input id="group-line-color" type="color" value="#3B7058" /></label>
-                <label><span>Background color</span><input id="group-background-color" type="color" value="#101714" /></label>
-                <label><span>Card color</span><input id="group-card-color" type="color" value="#1B2821" /></label>
-                <label><span>Background mode</span><select id="group-background-mode"><option value="solid">Solid Color</option><option value="image">Image</option><option value="image-tint">Image + Tint</option></select></label>
-                <label><span>Tint opacity <output id="group-tint-opacity-value">12%</output></span><input id="group-tint-opacity" type="range" min="0" max="100" step="1" value="12" /></label>
-                <label><span>Primary text color</span><input id="group-primary-text-color" type="color" value="#F0FDF4" /></label>
-                <label><span>Secondary text color</span><input id="group-secondary-text-color" type="color" value="#A3B8AB" /></label>
-                <label><span>Input text color</span><input id="group-input-text-color" type="color" value="#F0FDF4" /></label>
-                <label><span>Button text color</span><input id="group-button-text-color" type="color" value="#07140F" /></label>
+              <div id="theme-editor" hidden>
+                <div class="theme-actions">
+                  <strong id="editing-mode"></strong>
+                  <button class="text-button" type="button" id="copy-appearance"></button>
+                  <button class="text-button" type="button" id="reset-light-appearance">Reset light mode</button>
+                  <button class="text-button" type="button" id="reset-dark-appearance">Reset dark mode</button>
+                </div>
+                <div class="theme-preview" aria-label="Theme preview">
+                  <div class="theme-preview-nav"><span>Home</span></div>
+                  <div class="theme-preview-card">
+                    <strong>Sample message</strong><small>Preview your group’s colors here.</small><hr>
+                    <input readonly aria-label="Sample input" value="Example text">
+                    <div class="theme-actions">
+                      <button type="button" class="preview-action" aria-label="Primary button preview">Primary</button>
+                      <button type="button" class="preview-action preview-secondary" aria-label="Secondary button preview">Secondary</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="contrast-warning" hidden aria-live="polite"><span></span> <button class="text-button" id="fix-contrast" type="button">Fix contrast</button></div>
+                <div id="theme-categories"></div>
+                <div class="art-fields"></div>
+                <div class="theme-actions"><button type="button" class="text-button" id="reset-theme">Reset entire theme</button></div>
               </div>
-              <label class="auto-contrast-toggle"><input id="group-auto-contrast" type="checkbox" checked /><span>Automatic readable text contrast</span></label>
-              <div class="appearance-reset-actions"><button class="text-button" id="reset-light-appearance" type="button">Reset light mode</button><button class="text-button" id="reset-dark-appearance" type="button">Reset dark mode</button></div>
               <small role="status"></small><button class="text-button artwork-retry" id="retry-artwork" type="button" hidden>Retry upload</button>
             </section>
             <div class="settings-grid"><div class="card settings-card"><span class="section-kicker">DISPLAY</span><h2>Text size</h2><p class="settings-help">Choose a comfortable size for words across ModLogs.</p><label for="font-size-select">Font size</label><select id="font-size-select"><option value="small">Small</option><option value="medium">Default</option><option value="large">Large</option></select></div><div class="card settings-card"><span class="section-kicker">FEEDBACK</span><h2>Report a bug</h2><p class="settings-help">Describe what happened and how to reproduce it. Reports from any device appear in the developer panel.</p><label for="bug-report-input">Bug report</label><textarea id="bug-report-input" rows="4" maxlength="2000" placeholder="What happened? What did you expect?"></textarea><button class="small-action" id="submit-bug-report" type="button">Submit bug report</button><small class="auth-message" id="bug-report-status" aria-live="polite"></small></div></div>
@@ -166,8 +174,8 @@
     <div class="account-modal-backdrop" id="privacy-modal" hidden><div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title" aria-describedby="privacy-copy"><div class="account-modal-icon privacy-icon">i</div><span class="section-kicker">PRIVACY &amp; SAFETY</span><h2 id="privacy-title">How your information is kept</h2><p id="privacy-copy">ModLogs keeps your generated messages, groups, profile name, preferences, and shift history in this browser so the app can remember your workspace. You can remove saved messages and reset local data from the app. If you use an account, your sign-in email is used only to provide account access. We do not use your moderation notes to create advertisements.</p><div class="account-modal-actions"><button class="small-action modal-secondary" id="close-privacy" type="button">Close</button></div></div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="workspace-sync.js?v=1"></script>
-    <script src="group-art.js?v=9"></script>
-    <script src="script.js?v=2.5.0"></script>
+    <script src="workspace-sync.js?v=2"></script>
+    <script src="group-art.js?v=10"></script>
+    <script src="script.js?v=2.6.0"></script>
   </body>
 </html>

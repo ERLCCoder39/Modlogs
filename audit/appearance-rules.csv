@@ -1,0 +1,1527 @@
+Original CSS line,Selector,Original property,Original value,Resolution
+1,:root,--bg,#070a12,Consolidated into profile tokens
+1,:root,--panel,#101521,Consolidated into profile tokens
+1,:root,--line,"rgba(148,163,184,.13)",Consolidated into profile tokens
+1,:root,--muted,#8992a8,Consolidated into profile tokens
+1,:root,--white,#f7f8fb,Consolidated into profile tokens
+1,:root,--purple,#9b6cff,Consolidated into profile tokens
+1,:root,--green,#7eeca9,Consolidated into profile tokens
+2,:root,--theme-accent-light,#34D399,Consolidated into profile tokens
+2,:root,--theme-accent-dark,#047857,Consolidated into profile tokens
+2,:root,--theme-accent-soft,"rgba(52,211,153,.10)",Consolidated into profile tokens
+2,:root,--theme-accent-shadow,"rgba(52,211,153,.42)",Consolidated into profile tokens
+2,:root,--theme-accent-contrast,#07140F,Consolidated into profile tokens
+2,:root,--theme-border-soft,"rgba(148,163,184,.28)",Consolidated into profile tokens
+2,:root,--theme-text-primary,#F0FDF4,Consolidated into profile tokens
+2,:root,--theme-text-secondary,#A3B8AB,Consolidated into profile tokens
+2,:root,--theme-text-input,#F0FDF4,Consolidated into profile tokens
+2,:root,--theme-text-button,#07140F,Consolidated into profile tokens
+16,"html,body",background,var(--bg),Semantic component palette
+16,body,color,var(--white),Semantic component palette
+19,.sidebar,border-right,1px solid var(--line),Structural border
+19,.sidebar,background,#090c14,Semantic component palette
+20,.brand-mark,background,"linear-gradient(140deg,#b88cff,#5e38c7)",Semantic component palette
+20,.brand-mark,border-radius,9px,Optional custom radius
+20,.brand-mark,box-shadow,0 5px 18px #7043d340,Semantic component palette
+20,.brand-mark span,background,#fff,Semantic component palette
+20,.brand small,color,#69738a,Semantic component palette
+21,.nav-item,color,#929bad,Semantic component palette
+21,.nav-item,background,transparent,Semantic component palette
+21,.nav-item,border-radius,9px,Optional custom radius
+21,.nav-item:hover,color,var(--white),Semantic component palette
+21,.nav-item:hover,background,#111725,Semantic component palette
+21,.nav-item.active,color,#c8afff,Semantic component palette
+21,.nav-item.active,background,#281c47,Semantic component palette
+21,.nav-item.active,box-shadow,inset 3px 0 #a879ff,Semantic component palette
+21,.nav-icon,color,#718098,Semantic component palette
+21,.active .nav-icon,color,#b485ff,Semantic component palette
+21,.nav-count,color,#737c91,Semantic component palette
+21,.workspace-card,border-top,1px solid var(--line),Structural border
+21,.workspace-card,border-bottom,1px solid var(--line),Structural border
+21,".workspace-avatar,.user-avatar",border-radius,8px,Optional custom radius
+21,".workspace-avatar,.user-avatar",background,#224d42,Semantic component palette
+21,".workspace-avatar,.user-avatar",color,#9af1c1,Semantic component palette
+21,".workspace-card small,.user-row small",color,#707b90,Semantic component palette
+21,.workspace-card strong,color,#c5cada,Semantic component palette
+21,.chevron,color,#737e94,Semantic component palette
+21,.user-row,border-top,1px solid var(--line),Structural border
+21,.user-avatar,background,#332751,Semantic component palette
+21,.user-avatar,color,#cbb4ff,Semantic component palette
+21,.user-row strong,color,#d2d7e3,Semantic component palette
+21,.more,color,#5f687c,Semantic component palette
+22,.topbar,border-bottom,1px solid var(--line),Structural border
+22,.breadcrumb,color,#626d82,Semantic component palette
+22,.breadcrumb i,color,#394254,Semantic component palette
+22,.breadcrumb strong,color,#bfc6d4,Semantic component palette
+22,.status-pill,color,#7b8498,Semantic component palette
+22,".status-dot,.green-dot,.confidence-dot",background,#5eda91,Semantic component palette
+22,".status-dot,.green-dot,.confidence-dot",box-shadow,0 0 9px #5eda91,Semantic component palette
+22,.icon-button,color,#8992a6,Semantic component palette
+22,.icon-button,background,transparent,Semantic component palette
+22,.notification-dot,background,#b178ff,Semantic component palette
+22,.notification-dot,box-shadow,0 0 8px #a36fff,Semantic component palette
+22,.top-avatar,background,#30234b,Semantic component palette
+22,.top-avatar,border,1px solid #5e438b,Structural border
+22,.top-avatar,color,#d0baff,Semantic component palette
+24,".eyebrow,.section-kicker",color,#817092,Semantic component palette
+24,.eyebrow,color,#9d7bd2,Semantic component palette
+24,.eyebrow-line,background,#9666e8,Semantic component palette
+24,.page-heading h1 em,color,#9d78e7,Semantic component palette
+24,.page-heading p,color,#8791a6,Semantic component palette
+24,.heading-meta,color,#646e83,Semantic component palette
+24,.sparkle,color,#b079ff,Semantic component palette
+25,".card,.tips-card,.mini-stats",border,1px solid var(--theme-border),Structural border
+25,".card,.tips-card,.mini-stats",background,var(--panel),Semantic component palette
+25,".card,.tips-card,.mini-stats",border-radius,12px,Optional custom radius
+25,.step-number,border,1px solid var(--theme-border),Structural border
+25,.step-number,border-radius,7px,Optional custom radius
+25,.step-number,color,var(--theme-accent-text),Semantic component palette
+25,.step-number,background,var(--theme-accent-bg),Semantic component palette
+25,.section-label small,color,#6e788d,Semantic component palette
+25,.keyboard-hint,color,#596478,Semantic component palette
+25,.keyboard-hint,border,1px solid var(--theme-border),Structural border
+25,.keyboard-hint,border-radius,5px,Optional custom radius
+25,.prompt-wrap,border,1px solid var(--theme-border),Structural border
+25,.prompt-wrap,border-radius,8px,Optional custom radius
+25,.prompt-wrap,background,var(--theme-input),Semantic component palette
+25,.prompt-wrap:focus-within,border-color,var(--theme-accent-text),Semantic component palette
+25,.prompt-wrap:focus-within,box-shadow,0 0 0 3px var(--theme-accent-soft),Semantic component palette
+25,.prompt-wrap textarea,background,transparent,Semantic component palette
+25,.prompt-wrap textarea,outline,0,Semantic component palette
+25,.prompt-wrap textarea,color,var(--theme-text),Semantic component palette
+25,.prompt-wrap textarea::placeholder,color,var(--theme-text-soft),Semantic component palette
+25,.prompt-footer,border-top,1px solid var(--theme-border),Structural border
+25,.prompt-footer,color,var(--theme-text-soft),Semantic component palette
+25,.quick-prompts>span,color,var(--theme-text-soft),Semantic component palette
+25,.quick-prompts button,color,var(--theme-text-soft),Semantic component palette
+25,.quick-prompts button,background,var(--theme-surface-alt),Semantic component palette
+25,.quick-prompts button,border,1px solid var(--theme-border),Structural border
+25,.quick-prompts button,border-radius,5px,Optional custom radius
+25,.quick-prompts button:hover,color,var(--theme-accent-text),Semantic component palette
+25,.quick-prompts button:hover,border-color,var(--theme-accent-text),Semantic component palette
+25,.generate-button,background,"linear-gradient(100deg,var(--theme-accent-dark),var(--theme-accent-text))",Semantic component palette
+25,.generate-button,color,var(--theme-accent-contrast),Semantic component palette
+25,.generate-button,border-radius,7px,Optional custom radius
+25,.generate-button,box-shadow,0 7px 17px var(--theme-accent-shadow),Semantic component palette
+25,.generate-button:hover,filter,brightness(1.1),Semantic component palette
+26,.result-card,background,"linear-gradient(145deg,#18162b 0%,#17162a 48%,#111520 100%)",Semantic component palette
+26,.result-card,border,1px solid #453664,Structural border
+26,.result-card,border-radius,12px,Optional custom radius
+26,.result-glow,background,#8a5be5,Semantic component palette
+26,.section-kicker,color,#9180ac,Semantic component palette
+26,.section-kicker.light,color,#ac91ca,Semantic component palette
+26,.ai-badge,color,#bca2e0,Semantic component palette
+26,.ai-badge,background,#2b2140,Semantic component palette
+26,.ai-badge,border,1px solid #554175,Structural border
+26,.ai-badge,border-radius,20px,Optional custom radius
+26,.ai-badge span,color,#d299ff,Semantic component palette
+26,.message-box,background,#0e111c,Semantic component palette
+26,.message-box,border,1px solid #303044,Structural border
+26,.message-box,border-radius,8px,Optional custom radius
+26,.message-meta,color,#b190dd,Semantic component palette
+26,.roblox-dot,background,#b98aff,Semantic component palette
+26,.message-time,color,#5c647a,Semantic component palette
+26,.message-box p,color,#d8dbe4,Semantic component palette
+26,.confidence,color,#7e879c,Semantic component palette
+26,.copy-button,color,#d5b8ff,Semantic component palette
+26,.copy-button,border,1px solid #6e4d9c,Structural border
+26,.copy-button,background,#2b2041,Semantic component palette
+26,.copy-button,border-radius,6px,Optional custom radius
+26,.copy-button:hover,background,#3a2b55,Semantic component palette
+26,.tips-card,background,#111824,Semantic component palette
+26,.tips-icon,color,#a77bff,Semantic component palette
+26,.tips-card strong,color,#c8cfdb,Semantic component palette
+26,.tips-card p,color,#737f94,Semantic component palette
+26,.tips-card button,color,#68748b,Semantic component palette
+26,.tips-card button,background,transparent,Semantic component palette
+26,.mini-stats,background,transparent,Semantic component palette
+26,.mini-stats>div+div,border-left,1px solid var(--line),Structural border
+26,.stat-icon,border-radius,7px,Optional custom radius
+26,.stat-icon.purple,background,#211735,Semantic component palette
+26,.stat-icon.purple,color,#a271f1,Semantic component palette
+26,.stat-icon.orange,background,#302019,Semantic component palette
+26,.stat-icon.orange,color,#e6a26c,Semantic component palette
+26,.mini-stats strong,color,#c8cedb,Semantic component palette
+26,.mini-stats small,color,#657085,Semantic component palette
+26,.text-button,color,#8f69c9,Semantic component palette
+26,.text-button,background,none,Semantic component palette
+26,.history-item,border-top,1px solid #202838,Structural border
+26,.history-icon,border-radius,6px,Optional custom radius
+26,.history-icon,background,#1d2932,Semantic component palette
+26,.history-icon,color,#85d8a8,Semantic component palette
+26,.history-copy strong,color,#c0c8d8,Semantic component palette
+26,.history-copy small,color,#687489,Semantic component palette
+26,.history-time,color,#5d687e,Semantic component palette
+26,.empty-history,color,#687489,Semantic component palette
+26,.footer,color,#4d586c,Semantic component palette
+26,.footer,border-top,1px solid var(--line),Structural border
+26,.footer a,color,#626d81,Semantic component palette
+26,.toast,border,1px solid #65508a,Structural border
+26,.toast,border-radius,8px,Optional custom radius
+26,.toast,background,#211a31,Semantic component palette
+26,.toast,color,#d5c4ed,Semantic component palette
+27,.history-page-heading h1 em,color,#9d78e7,Semantic component palette
+27,.history-page-heading p,color,#8791a6,Semantic component palette
+27,.history-toolbar,border-bottom,1px solid var(--line),Structural border
+27,.history-toolbar select,color,#c9cfe0,Semantic component palette
+27,.history-toolbar select,background,#141b29,Semantic component palette
+27,.history-toolbar select,border,1px solid #2b3549,Structural border
+27,.history-toolbar select,border-radius,6px,Optional custom radius
+27,.history-toolbar select,outline,none,Semantic component palette
+27,.history-toolbar select:focus,border-color,#8b60e4,Semantic component palette
+27,".history-total,.history-date",color,#68748a,Semantic component palette
+27,.history-group,border,1px solid var(--line),Structural border
+27,.history-group,border-radius,12px,Optional custom radius
+27,.history-group,background,var(--panel),Semantic component palette
+27,.history-group-heading,background,#131a28,Semantic component palette
+27,.history-group-heading,border-bottom,1px solid var(--line),Structural border
+27,.history-group-heading h2,color,#ccd2df,Semantic component palette
+27,.history-full-item,border-bottom,1px solid #202838,Structural border
+27,.history-full-top strong,color,#c8cfdb,Semantic component palette
+27,.history-action,color,#b493e0,Semantic component palette
+27,.history-action,background,#271d3e,Semantic component palette
+27,.history-action,border,1px solid #49356e,Structural border
+27,.history-action,border-radius,12px,Optional custom radius
+27,.history-full-item p,color,#aab2c4,Semantic component palette
+27,.history-full-item small,color,#626e83,Semantic component palette
+29,.mini-stats>div+div,border-top,1px solid var(--line),Structural border
+31,.history-retention,color,#5f6b80,Semantic component palette
+31,.delete-history-button,color,#a87886,Semantic component palette
+31,.delete-history-button,background,transparent,Semantic component palette
+31,.delete-history-button:hover,color,#f39aa9,Semantic component palette
+33,.workspace-info select,color,#c5cada,Semantic component palette
+33,.workspace-info select,background,transparent,Semantic component palette
+33,.workspace-info select,outline,0,Semantic component palette
+33,.workspace-info select option,color,#d5d9e5,Semantic component palette
+33,.workspace-info select option,background,#111725,Semantic component palette
+33,.profile-link:hover,background,#111725,Semantic component palette
+33,.settings-help,color,#737f94,Semantic component palette
+33,.settings-card label,color,#8993a8,Semantic component palette
+33,.settings-card input,color,#d9deea,Semantic component palette
+33,.settings-card input,background,#0b101b,Semantic component palette
+33,.settings-card input,border,1px solid #303a50,Structural border
+33,.settings-card input,border-radius,7px,Optional custom radius
+33,.settings-card input,outline,0,Semantic component palette
+33,.settings-card input:focus,border-color,#8b60e4,Semantic component palette
+33,.settings-card input:focus,box-shadow,0 0 0 3px #8b60e41c,Semantic component palette
+33,.small-action,color,#d4bdff,Semantic component palette
+33,.small-action,background,#2b2041,Semantic component palette
+33,.small-action,border,1px solid #6e4d9c,Structural border
+33,.small-action,border-radius,6px,Optional custom radius
+33,.small-action:hover,background,#3a2b55,Semantic component palette
+33,.group-list,border-top,1px solid #202838,Structural border
+33,.group-row,border-bottom,1px solid #202838,Structural border
+33,.group-row strong,color,#c6cdda,Semantic component palette
+33,.group-row small,color,#667287,Semantic component palette
+33,.active-group-label,color,#7eeca9,Semantic component palette
+33,.delete-group-button,color,#a87886,Semantic component palette
+33,.delete-group-button,background,transparent,Semantic component palette
+33,.delete-group-button:hover:not(:disabled),color,#f39aa9,Semantic component palette
+33,.delete-group-button:disabled,color,#4d586c,Semantic component palette
+35,.home-mark .brand-mark,border-radius,14px,Optional custom radius
+35,.home-mark .brand-mark,box-shadow,0 10px 32px #7043d360,Semantic component palette
+35,.home-hero h1 em,color,#9d78e7,Semantic component palette
+35,.home-hero p,color,#8791a6,Semantic component palette
+35,.home-note,color,#667287,Semantic component palette
+35,.home-orbit,border,1px solid #5e44892d,Structural border
+35,.orbit-two,border-color,#5e448916,Semantic component palette
+35,.home-features,border,1px solid var(--line),Structural border
+35,.home-features,border-radius,12px,Optional custom radius
+35,.home-features,background,var(--line),Semantic component palette
+35,.home-features>div,background,#101521,Semantic component palette
+35,.home-feature-icon,color,#a879f6,Semantic component palette
+35,.home-features strong,color,#c8cfdb,Semantic component palette
+35,.home-features small,color,#6f7a8f,Semantic component palette
+36,.view[hidden],display,none !important,Retained layout or visibility constraint
+38,":root[data-theme=""light""]",--bg,#f3f5fa,Consolidated into profile tokens
+38,":root[data-theme=""light""]",--panel,#ffffff,Consolidated into profile tokens
+38,":root[data-theme=""light""]",--line,"rgba(51,65,85,.14)",Consolidated into profile tokens
+38,":root[data-theme=""light""]",--muted,#667085,Consolidated into profile tokens
+38,":root[data-theme=""light""]",--white,#171a28,Consolidated into profile tokens
+38,":root[data-theme=""light""]",--soft,#475467,Consolidated into profile tokens
+39,":root[data-theme=""light""] body,:root[data-theme=""light""] .app-shell,:root[data-theme=""light""] .main-content,:root[data-theme=""light""] .page-wrap",background,#f3f5fa,Semantic component palette
+39,":root[data-theme=""light""] body,:root[data-theme=""light""] .app-shell,:root[data-theme=""light""] .main-content,:root[data-theme=""light""] .page-wrap",color,var(--white),Semantic component palette
+39,.theme-button,color,#9e7ae0,Semantic component palette
+39,.theme-button,background,#201735,Semantic component palette
+39,.theme-button,border,1px solid #5d438b,Structural border
+39,.theme-button,border-radius,6px,Optional custom radius
+39,.theme-button:hover,background,#30224b,Semantic component palette
+40,":root[data-theme=""light""] .sidebar",background,#fafbfe,Semantic component palette
+40,":root[data-theme=""light""] .sidebar",border-color,#dfe3ec,Semantic component palette
+40,":root[data-theme=""light""] .topbar",border-color,#dfe3ec,Semantic component palette
+40,":root[data-theme=""light""] .theme-button",color,#6549a3,Semantic component palette
+40,":root[data-theme=""light""] .theme-button",background,#eeeafd,Semantic component palette
+40,":root[data-theme=""light""] .theme-button",border-color,#c8b9ef,Semantic component palette
+40,.theme-button:hover,background,#e4dcfb,Semantic component palette
+41,":root[data-theme=""light""] .nav-item",color,#667085,Semantic component palette
+41,.nav-item:hover,background,#eef0f6,Semantic component palette
+41,.nav-item:hover,color,#232638,Semantic component palette
+41,.nav-item.active,color,#6243a0,Semantic component palette
+41,.nav-item.active,background,#eeeafd,Semantic component palette
+41,.nav-item.active,box-shadow,inset 3px 0 #8960d9,Semantic component palette
+41,.nav-item.active .nav-icon,color,#8059cb,Semantic component palette
+41,".brand small,.workspace-card small,.user-row small",color,#7c8799,Semantic component palette
+41,".brand strong,.workspace-card strong,.user-row strong",color,#2b3040,Semantic component palette
+41,".workspace-card,.user-row",border-color,#dfe3ec,Semantic component palette
+41,.workspace-info select,color,#2b3040,Semantic component palette
+41,.workspace-info select option,color,#2b3040,Semantic component palette
+41,.workspace-info select option,background,#fff,Semantic component palette
+41,.workspace-avatar,background,#dcefe6,Semantic component palette
+41,.workspace-avatar,color,#24714a,Semantic component palette
+41,".user-avatar,.top-avatar",background,#eeeafd,Semantic component palette
+41,".user-avatar,.top-avatar",color,#6043a0,Semantic component palette
+41,".user-avatar,.top-avatar",border-color,#c8b9ef,Semantic component palette
+41,".status-pill,.heading-meta,.breadcrumb",color,#667085,Semantic component palette
+41,".page-heading p,.history-page-heading p",color,#667085,Semantic component palette
+41,".card,.tips-card,.mini-stats,.history-group",background,#fff,Semantic component palette
+41,".card,.tips-card,.mini-stats,.history-group",border-color,#dfe3ec,Semantic component palette
+41,.prompt-wrap,background,#fbfcff,Semantic component palette
+41,.prompt-wrap,border-color,#cbd5e1,Semantic component palette
+41,.prompt-wrap textarea,color,#1f2937,Semantic component palette
+41,.prompt-wrap textarea::placeholder,color,#8b96a8,Semantic component palette
+41,.prompt-footer,border-color,#e5e7eb,Semantic component palette
+41,.prompt-footer,color,#667085,Semantic component palette
+41,.quick-prompts button,color,#5f6b80,Semantic component palette
+41,.quick-prompts button,background,#f1f3f8,Semantic component palette
+41,.quick-prompts button,border-color,#d7dce6,Semantic component palette
+41,.result-card,background,"linear-gradient(145deg,#f0ebff 0%,#f8f9fc 62%,#edf1f7 100%)",Semantic component palette
+41,.result-card,border-color,#cbb8ed,Semantic component palette
+41,.message-box,background,#fff,Semantic component palette
+41,.message-box,border-color,#d8cbea,Semantic component palette
+41,.message-box p,color,#343a4c,Semantic component palette
+41,.message-time,color,#7b8495,Semantic component palette
+41,.confidence,color,#667085,Semantic component palette
+41,.tips-card,background,#f8f9fc,Semantic component palette
+41,".tips-card strong,.recent-heading h2",color,#303647,Semantic component palette
+41,".tips-card p,.history-copy small,.mini-stats small",color,#667085,Semantic component palette
+41,".mini-stats>div+div,.history-item,.history-group-heading,.history-full-item,.group-list,.footer",border-color,#e1e5ec,Semantic component palette
+41,.history-icon,background,#e4f2e9,Semantic component palette
+41,.history-icon,color,#31835a,Semantic component palette
+41,".history-copy strong,.history-full-top strong,.history-group-heading h2",color,#303647,Semantic component palette
+41,.history-group-heading,background,#f7f8fb,Semantic component palette
+41,.history-full-item p,color,#526071,Semantic component palette
+41,".history-toolbar select,.settings-card input",color,#2b3040,Semantic component palette
+41,".history-toolbar select,.settings-card input",background,#fbfcff,Semantic component palette
+41,".history-toolbar select,.settings-card input",border-color,#cbd5e1,Semantic component palette
+41,.history-toolbar select option,color,#2b3040,Semantic component palette
+41,.history-toolbar select option,background,#fff,Semantic component palette
+41,".history-retention,.history-total,.history-date,.empty-history,.footer",color,#667085,Semantic component palette
+41,.settings-help,color,#667085,Semantic component palette
+41,.settings-card label,color,#667085,Semantic component palette
+41,.group-row strong,color,#303647,Semantic component palette
+41,.group-row small,color,#667085,Semantic component palette
+41,.home-features>div,background,#fff,Semantic component palette
+41,.home-features,background,#dfe3ec,Semantic component palette
+41,.home-note,color,#667085,Semantic component palette
+41,.footer a,color,#526071,Semantic component palette
+42,":root[data-theme=""dark""] .card,:root[data-theme=""dark""] .tips-card,:root[data-theme=""dark""] .mini-stats,:root[data-theme=""dark""] .history-group",background,#101521,Semantic component palette
+42,":root[data-theme=""dark""] .card,:root[data-theme=""dark""] .tips-card,:root[data-theme=""dark""] .mini-stats,:root[data-theme=""dark""] .history-group",border-color,var(--line),Semantic component palette
+42,":root[data-theme=""dark""] .card,:root[data-theme=""dark""] .tips-card,:root[data-theme=""dark""] .mini-stats,:root[data-theme=""dark""] .history-group",color,#f7f8fb,Semantic component palette
+42,.topbar-actions,color,#f7f8fb,Semantic component palette
+42,.result-card,color,#f7f8fb,Semantic component palette
+42,.message-box,background,#0e111c,Semantic component palette
+42,.message-box,border-color,#303044,Semantic component palette
+42,.message-box p,color,#d8dbe4,Semantic component palette
+42,.tips-card,background,#111824,Semantic component palette
+42,.history-group-heading,background,#131a28,Semantic component palette
+42,".settings-card input,.history-toolbar select",background,#0b101b,Semantic component palette
+42,".settings-card input,.history-toolbar select",color,#d9deea,Semantic component palette
+42,".settings-card input,.history-toolbar select",border-color,#303a50,Semantic component palette
+42,.home-features>div,background,#101521,Semantic component palette
+42,.home-features,background,var(--line),Semantic component palette
+43,":root:not([data-theme=""light""]) .sidebar",background,#090c14,Semantic component palette
+43,":root:not([data-theme=""light""]) .sidebar",border-color,var(--line),Semantic component palette
+43,.nav-item,color,#929bad,Semantic component palette
+43,.nav-item:hover,background,#111725,Semantic component palette
+43,.nav-item:hover,color,#f7f8fb,Semantic component palette
+43,.nav-item.active,color,#c8afff,Semantic component palette
+43,.nav-item.active,background,#281c47,Semantic component palette
+43,.nav-item.active,box-shadow,inset 3px 0 #a879ff,Semantic component palette
+43,.nav-item.active .nav-icon,color,#b485ff,Semantic component palette
+43,".brand strong,.workspace-card strong,.user-row strong",color,#f7f8fb,Semantic component palette
+43,".brand small,.workspace-card small,.user-row small",color,#69738a,Semantic component palette
+43,".workspace-card,.user-row",border-color,var(--line),Semantic component palette
+43,.workspace-info select,color,#c5cada,Semantic component palette
+43,.workspace-info select option,color,#d5d9e5,Semantic component palette
+43,.workspace-info select option,background,#111725,Semantic component palette
+43,.workspace-avatar,background,#224d42,Semantic component palette
+43,.workspace-avatar,color,#9af1c1,Semantic component palette
+43,".user-avatar,.top-avatar",background,#332751,Semantic component palette
+43,".user-avatar,.top-avatar",color,#cbb4ff,Semantic component palette
+43,".user-avatar,.top-avatar",border-color,#5e438b,Semantic component palette
+43,".status-pill,.heading-meta",color,#7b8498,Semantic component palette
+43,".page-heading p,.history-page-heading p",color,#8791a6,Semantic component palette
+43,".card,.tips-card,.mini-stats,.history-group",background,#101521,Semantic component palette
+43,".card,.tips-card,.mini-stats,.history-group",border-color,var(--line),Semantic component palette
+43,".card,.tips-card,.mini-stats,.history-group",color,#f7f8fb,Semantic component palette
+43,.prompt-wrap,background,#0b101b,Semantic component palette
+43,.prompt-wrap,border-color,#313a50,Semantic component palette
+43,.prompt-wrap textarea,color,#dfe3ec,Semantic component palette
+43,.prompt-wrap textarea::placeholder,color,#5b6578,Semantic component palette
+43,.prompt-footer,border-color,#202838,Semantic component palette
+43,.prompt-footer,color,#69748a,Semantic component palette
+43,.quick-prompts button,color,#9fa8ba,Semantic component palette
+43,.quick-prompts button,background,#161d2c,Semantic component palette
+43,.quick-prompts button,border-color,#273145,Semantic component palette
+43,.result-card,background,"linear-gradient(145deg,#18162b 0%,#17162a 48%,#111520 100%)",Semantic component palette
+43,.result-card,border-color,#453664,Semantic component palette
+43,.message-box,background,#0e111c,Semantic component palette
+43,.message-box,border-color,#303044,Semantic component palette
+43,.message-box p,color,#d8dbe4,Semantic component palette
+43,.tips-card,background,#111824,Semantic component palette
+43,".tips-card strong,.recent-heading h2",color,#c8cfdb,Semantic component palette
+43,".tips-card p,.history-copy small,.mini-stats small",color,#737f94,Semantic component palette
+43,".history-item,.history-group-heading,.history-full-item,.group-list,.footer",border-color,#202838,Semantic component palette
+43,.history-icon,background,#1d2932,Semantic component palette
+43,.history-icon,color,#85d8a8,Semantic component palette
+43,".history-copy strong,.history-full-top strong,.history-group-heading h2",color,#c0c8d8,Semantic component palette
+43,.history-group-heading,background,#131a28,Semantic component palette
+43,.history-full-item p,color,#aab2c4,Semantic component palette
+43,".history-toolbar select,.settings-card input",color,#d9deea,Semantic component palette
+43,".history-toolbar select,.settings-card input",background,#0b101b,Semantic component palette
+43,".history-toolbar select,.settings-card input",border-color,#303a50,Semantic component palette
+43,.history-toolbar select option,color,#d9deea,Semantic component palette
+43,.history-toolbar select option,background,#111725,Semantic component palette
+43,".history-retention,.history-total,.history-date,.empty-history,.footer",color,#68748a,Semantic component palette
+43,".settings-help,.settings-card label",color,#737f94,Semantic component palette
+43,.group-row strong,color,#c6cdda,Semantic component palette
+43,.group-row small,color,#667287,Semantic component palette
+43,.home-features>div,background,#101521,Semantic component palette
+43,.home-features,background,var(--line),Semantic component palette
+43,.home-note,color,#667287,Semantic component palette
+43,.footer a,color,#626d81,Semantic component palette
+44,":root[data-theme=""light""] .sidebar",background,#fafbfe,Semantic component palette
+44,":root[data-theme=""light""] .sidebar",border-color,#dfe3ec,Semantic component palette
+44,.nav-item,color,#667085,Semantic component palette
+44,.nav-item:hover,background,#eef0f6,Semantic component palette
+44,.nav-item:hover,color,#232638,Semantic component palette
+44,.nav-item.active,color,#6243a0,Semantic component palette
+44,.nav-item.active,background,#eeeafd,Semantic component palette
+44,.nav-item.active,box-shadow,inset 3px 0 #8960d9,Semantic component palette
+44,.nav-item.active .nav-icon,color,#8059cb,Semantic component palette
+44,".brand strong,.workspace-card strong,.user-row strong",color,#2b3040,Semantic component palette
+44,".brand small,.workspace-card small,.user-row small",color,#7c8799,Semantic component palette
+44,".workspace-card,.user-row",border-color,#dfe3ec,Semantic component palette
+44,.workspace-info select,color,#2b3040,Semantic component palette
+44,.workspace-info select option,color,#2b3040,Semantic component palette
+44,.workspace-info select option,background,#fff,Semantic component palette
+44,.workspace-avatar,background,#dcefe6,Semantic component palette
+44,.workspace-avatar,color,#24714a,Semantic component palette
+44,".user-avatar,.top-avatar",background,#eeeafd,Semantic component palette
+44,".user-avatar,.top-avatar",color,#6043a0,Semantic component palette
+44,".user-avatar,.top-avatar",border-color,#c8b9ef,Semantic component palette
+44,".status-pill,.heading-meta",color,#667085,Semantic component palette
+44,".page-heading h1,.history-page-heading h1,.section-label strong,.result-header h2,.recent-heading h2,.history-group-heading h2",color,#171a28,Semantic component palette
+44,".page-heading p,.history-page-heading p",color,#667085,Semantic component palette
+44,".card,.tips-card,.mini-stats,.history-group,.settings-card",background,#fff,Semantic component palette
+44,".card,.tips-card,.mini-stats,.history-group,.settings-card",border-color,#dfe3ec,Semantic component palette
+44,".card,.tips-card,.mini-stats,.history-group,.settings-card",color,#171a28,Semantic component palette
+44,.prompt-wrap,background,#fbfcff,Semantic component palette
+44,.prompt-wrap,border-color,#cbd5e1,Semantic component palette
+44,.prompt-wrap textarea,color,#1f2937,Semantic component palette
+44,.prompt-wrap textarea::placeholder,color,#8b96a8,Semantic component palette
+44,.prompt-footer,border-color,#e5e7eb,Semantic component palette
+44,.prompt-footer,color,#667085,Semantic component palette
+44,.quick-prompts button,color,#5f6b80,Semantic component palette
+44,.quick-prompts button,background,#f1f3f8,Semantic component palette
+44,.quick-prompts button,border-color,#d7dce6,Semantic component palette
+44,.result-card,background,"linear-gradient(145deg,#f0ebff 0%,#f8f9fc 62%,#edf1f7 100%)",Semantic component palette
+44,.result-card,border-color,#cbb8ed,Semantic component palette
+44,.result-card,color,#171a28,Semantic component palette
+44,.message-box,background,#fff,Semantic component palette
+44,.message-box,border-color,#d8cbea,Semantic component palette
+44,.message-box p,color,#343a4c,Semantic component palette
+44,.tips-card,background,#f8f9fc,Semantic component palette
+44,.tips-card strong,color,#303647,Semantic component palette
+44,".tips-card p,.history-copy small,.mini-stats small",color,#667085,Semantic component palette
+44,".history-item,.history-group-heading,.history-full-item,.group-list,.footer",border-color,#e1e5ec,Semantic component palette
+44,.history-icon,background,#e4f2e9,Semantic component palette
+44,.history-icon,color,#31835a,Semantic component palette
+44,".history-copy strong,.history-full-top strong",color,#303647,Semantic component palette
+44,.history-group-heading,background,#f7f8fb,Semantic component palette
+44,.history-full-item p,color,#526071,Semantic component palette
+44,".history-toolbar select,.settings-card input",color,#2b3040,Semantic component palette
+44,".history-toolbar select,.settings-card input",background,#fbfcff,Semantic component palette
+44,".history-toolbar select,.settings-card input",border-color,#cbd5e1,Semantic component palette
+44,.history-toolbar select option,color,#2b3040,Semantic component palette
+44,.history-toolbar select option,background,#fff,Semantic component palette
+44,".history-retention,.history-total,.history-date,.empty-history,.footer",color,#667085,Semantic component palette
+44,".settings-help,.settings-card label",color,#667085,Semantic component palette
+44,.group-row strong,color,#303647,Semantic component palette
+44,.group-row small,color,#667085,Semantic component palette
+44,.home-features>div,background,#fff,Semantic component palette
+44,.home-features,background,#dfe3ec,Semantic component palette
+44,.home-note,color,#667085,Semantic component palette
+44,.footer a,color,#526071,Semantic component palette
+45,.theme-button,color,#d5b8ff,Semantic component palette
+45,.theme-button,background,#201735,Semantic component palette
+45,.theme-button,border-color,#5d438b,Semantic component palette
+45,".page-heading h1,.history-page-heading h1,.section-label strong,.result-header h2,.recent-heading h2,.tips-card strong,.mini-stats strong,.history-group-heading h2",color,#f7f8fb,Semantic component palette
+45,".page-heading p,.history-page-heading p",color,#8791a6,Semantic component palette
+45,".card,.tips-card,.mini-stats,.history-group,.settings-card",background,#101521,Semantic component palette
+45,".card,.tips-card,.mini-stats,.history-group,.settings-card",border-color,var(--line),Semantic component palette
+45,".card,.tips-card,.mini-stats,.history-group,.settings-card",color,#f7f8fb,Semantic component palette
+45,.prompt-wrap,background,#0b101b,Semantic component palette
+45,.prompt-wrap,border-color,#313a50,Semantic component palette
+45,.prompt-wrap textarea,color,#dfe3ec,Semantic component palette
+45,.prompt-wrap textarea::placeholder,color,#5b6578,Semantic component palette
+45,.prompt-footer,border-color,#202838,Semantic component palette
+45,.prompt-footer,color,#69748a,Semantic component palette
+45,.quick-prompts button,color,#9fa8ba,Semantic component palette
+45,.quick-prompts button,background,#161d2c,Semantic component palette
+45,.quick-prompts button,border-color,#273145,Semantic component palette
+45,.result-card,background,"linear-gradient(145deg,#18162b 0%,#17162a 48%,#111520 100%)",Semantic component palette
+45,.result-card,border-color,#453664,Semantic component palette
+45,.result-card,color,#f7f8fb,Semantic component palette
+45,.message-box,background,#0e111c,Semantic component palette
+45,.message-box,border-color,#303044,Semantic component palette
+45,.message-box p,color,#d8dbe4,Semantic component palette
+45,.tips-card,background,#111824,Semantic component palette
+45,".tips-card p,.history-copy small,.mini-stats small",color,#737f94,Semantic component palette
+45,".history-item,.history-group-heading,.history-full-item,.group-list,.footer",border-color,#202838,Semantic component palette
+45,".history-copy strong,.history-full-top strong",color,#c0c8d8,Semantic component palette
+45,.history-group-heading,background,#131a28,Semantic component palette
+45,.history-full-item p,color,#aab2c4,Semantic component palette
+45,".history-toolbar select,.settings-card input",color,#d9deea,Semantic component palette
+45,".history-toolbar select,.settings-card input",background,#0b101b,Semantic component palette
+45,".history-toolbar select,.settings-card input",border-color,#303a50,Semantic component palette
+45,.history-toolbar select option,color,#d9deea,Semantic component palette
+45,.history-toolbar select option,background,#111725,Semantic component palette
+45,".history-retention,.history-total,.history-date,.empty-history,.footer",color,#68748a,Semantic component palette
+45,".settings-help,.settings-card label",color,#737f94,Semantic component palette
+45,.group-row strong,color,#c6cdda,Semantic component palette
+45,.group-row small,color,#667287,Semantic component palette
+45,.home-features>div,background,#101521,Semantic component palette
+45,.home-features,background,var(--line),Semantic component palette
+45,.home-note,color,#667287,Semantic component palette
+45,.footer a,color,#626d81,Semantic component palette
+46,":root[data-theme=""dark""] .nav-item",color,#929bad,Semantic component palette
+46,.nav-item.active,color,#c8afff,Semantic component palette
+46,.nav-item.active,background,#281c47,Semantic component palette
+46,.nav-item.active,box-shadow,inset 3px 0 #a879ff,Semantic component palette
+46,.nav-item.active .nav-icon,color,#b485ff,Semantic component palette
+46,".brand strong,.workspace-card strong,.user-row strong",color,#f7f8fb,Semantic component palette
+46,".brand small,.workspace-card small,.user-row small",color,#69738a,Semantic component palette
+46,".workspace-card,.user-row",border-color,var(--line),Semantic component palette
+46,.workspace-info select,color,#c5cada,Semantic component palette
+46,.workspace-avatar,background,#224d42,Semantic component palette
+46,.workspace-avatar,color,#9af1c1,Semantic component palette
+46,".user-avatar,.top-avatar",background,#332751,Semantic component palette
+46,".user-avatar,.top-avatar",color,#cbb8ff,Semantic component palette
+46,".user-avatar,.top-avatar",border-color,#5e438b,Semantic component palette
+46,".status-pill,.heading-meta",color,#7b8498,Semantic component palette
+47,.theme-button,color,#6549a3,Semantic component palette
+47,.theme-button,background,#eeeafd,Semantic component palette
+47,.theme-button,border-color,#c8b9ef,Semantic component palette
+47,.topbar-actions,color,#171a28,Semantic component palette
+47,.nav-item,color,#667085,Semantic component palette
+47,.nav-item:hover,background,#eef0f6,Semantic component palette
+47,.nav-item:hover,color,#232638,Semantic component palette
+47,.nav-item.active,color,#6243a0,Semantic component palette
+47,.nav-item.active,background,#eeeafd,Semantic component palette
+47,.nav-item.active,box-shadow,inset 3px 0 #8960d9,Semantic component palette
+47,.nav-item.active .nav-icon,color,#8059cb,Semantic component palette
+47,".brand strong,.workspace-card strong,.user-row strong",color,#2b3040,Semantic component palette
+47,".brand small,.workspace-card small,.user-row small",color,#7c8799,Semantic component palette
+47,".workspace-card,.user-row",border-color,#dfe3ec,Semantic component palette
+47,.workspace-info select,color,#2b3040,Semantic component palette
+47,.workspace-info select option,color,#2b3040,Semantic component palette
+47,.workspace-info select option,background,#fff,Semantic component palette
+47,.workspace-avatar,background,#dcefe6,Semantic component palette
+47,.workspace-avatar,color,#24714a,Semantic component palette
+47,".user-avatar,.top-avatar",background,#eeeafd,Semantic component palette
+47,".user-avatar,.top-avatar",color,#6043a0,Semantic component palette
+47,".user-avatar,.top-avatar",border-color,#c8b9ef,Semantic component palette
+47,".status-pill,.heading-meta",color,#667085,Semantic component palette
+47,".page-heading h1,.history-page-heading h1,.section-label strong,.result-header h2,.recent-heading h2,.tips-card strong,.mini-stats strong,.history-group-heading h2",color,#171a28,Semantic component palette
+47,".page-heading p,.history-page-heading p",color,#667085,Semantic component palette
+47,".card,.tips-card,.mini-stats,.history-group,.settings-card",background,#fff,Semantic component palette
+47,".card,.tips-card,.mini-stats,.history-group,.settings-card",border-color,#dfe3ec,Semantic component palette
+47,".card,.tips-card,.mini-stats,.history-group,.settings-card",color,#171a28,Semantic component palette
+47,.prompt-wrap,background,#fbfcff,Semantic component palette
+47,.prompt-wrap,border-color,#cbd5e1,Semantic component palette
+47,.prompt-wrap textarea,color,#1f2937,Semantic component palette
+47,.prompt-wrap textarea::placeholder,color,#8b96a8,Semantic component palette
+47,.prompt-footer,border-color,#e5e7eb,Semantic component palette
+47,.prompt-footer,color,#667085,Semantic component palette
+47,.quick-prompts button,color,#5f6b80,Semantic component palette
+47,.quick-prompts button,background,#f1f3f8,Semantic component palette
+47,.quick-prompts button,border-color,#d7dce6,Semantic component palette
+47,.result-card,background,"linear-gradient(145deg,#f0ebff 0%,#f8f9fc 62%,#edf1f7 100%)",Semantic component palette
+47,.result-card,border-color,#cbb8ed,Semantic component palette
+47,.result-card,color,#171a28,Semantic component palette
+47,.message-box,background,#fff,Semantic component palette
+47,.message-box,border-color,#d8cbea,Semantic component palette
+47,.message-box p,color,#343a4c,Semantic component palette
+47,.tips-card,background,#f8f9fc,Semantic component palette
+47,".tips-card p,.history-copy small,.mini-stats small",color,#667085,Semantic component palette
+47,".history-item,.history-group-heading,.history-full-item,.group-list,.footer",border-color,#e1e5ec,Semantic component palette
+47,".history-copy strong,.history-full-top strong",color,#303647,Semantic component palette
+47,.history-group-heading,background,#f7f8fb,Semantic component palette
+47,.history-full-item p,color,#526071,Semantic component palette
+47,".history-toolbar select,.settings-card input",color,#2b3040,Semantic component palette
+47,".history-toolbar select,.settings-card input",background,#fbfcff,Semantic component palette
+47,".history-toolbar select,.settings-card input",border-color,#cbd5e1,Semantic component palette
+47,.history-toolbar select option,color,#2b3040,Semantic component palette
+47,.history-toolbar select option,background,#fff,Semantic component palette
+47,".history-retention,.history-total,.history-date,.empty-history,.footer",color,#667085,Semantic component palette
+47,".settings-help,.settings-card label",color,#667085,Semantic component palette
+47,.group-row strong,color,#303647,Semantic component palette
+47,.group-row small,color,#667085,Semantic component palette
+47,.home-features>div,background,#fff,Semantic component palette
+47,.home-features,background,#dfe3ec,Semantic component palette
+47,.home-note,color,#667085,Semantic component palette
+47,.footer a,color,#526071,Semantic component palette
+48,"html[data-theme],html[data-theme] body,html[data-theme] .app-shell,html[data-theme] .main-content,html[data-theme] .page-wrap",background,var(--theme-page) !important,Semantic component palette
+48,"html[data-theme],html[data-theme] body,html[data-theme] .app-shell,html[data-theme] .main-content,html[data-theme] .page-wrap",color,var(--theme-text) !important,Semantic component palette
+49,html[data-theme] .sidebar,background,var(--theme-sidebar) !important,Semantic component palette
+49,html[data-theme] .sidebar,border-color,var(--theme-border) !important,Semantic component palette
+50,html[data-theme] .topbar,background,var(--theme-page) !important,Semantic component palette
+50,html[data-theme] .topbar,border-color,var(--theme-border) !important,Semantic component palette
+51,"html[data-theme] .card,html[data-theme] .tips-card,html[data-theme] .mini-stats,html[data-theme] .history-group,html[data-theme] .settings-card",background,var(--theme-surface) !important,Semantic component palette
+51,"html[data-theme] .card,html[data-theme] .tips-card,html[data-theme] .mini-stats,html[data-theme] .history-group,html[data-theme] .settings-card",color,var(--theme-text) !important,Semantic component palette
+51,"html[data-theme] .card,html[data-theme] .tips-card,html[data-theme] .mini-stats,html[data-theme] .history-group,html[data-theme] .settings-card",border-color,var(--theme-border) !important,Semantic component palette
+52,"html[data-theme] .history-group-heading,html[data-theme] .home-features>div",background,var(--theme-surface-alt) !important,Semantic component palette
+52,"html[data-theme] .history-group-heading,html[data-theme] .home-features>div",color,var(--theme-text) !important,Semantic component palette
+53,"html[data-theme] .prompt-wrap,html[data-theme] .message-box,html[data-theme] .settings-card input,html[data-theme] .history-toolbar select",background,var(--theme-input) !important,Semantic component palette
+53,"html[data-theme] .prompt-wrap,html[data-theme] .message-box,html[data-theme] .settings-card input,html[data-theme] .history-toolbar select",color,var(--theme-text) !important,Semantic component palette
+53,"html[data-theme] .prompt-wrap,html[data-theme] .message-box,html[data-theme] .settings-card input,html[data-theme] .history-toolbar select",border-color,var(--theme-border) !important,Semantic component palette
+54,html[data-theme] .prompt-wrap textarea,background,transparent !important,Semantic component palette
+54,html[data-theme] .prompt-wrap textarea,color,var(--theme-text) !important,Semantic component palette
+54,.prompt-wrap textarea::placeholder,color,var(--theme-text-soft) !important,Semantic component palette
+55,html[data-theme] .result-card,background,var(--theme-surface) !important,Semantic component palette
+55,html[data-theme] .result-card,color,var(--theme-text) !important,Semantic component palette
+55,html[data-theme] .result-card,border-color,var(--theme-border) !important,Semantic component palette
+56,html[data-theme] .quick-prompts button,background,var(--theme-surface-alt) !important,Semantic component palette
+56,html[data-theme] .quick-prompts button,color,var(--theme-text-soft) !important,Semantic component palette
+56,html[data-theme] .quick-prompts button,border-color,var(--theme-border) !important,Semantic component palette
+57,"html[data-theme] .page-heading h1,html[data-theme] .history-page-heading h1,html[data-theme] .section-label strong,html[data-theme] .result-header h2,html[data-theme] .recent-heading h2,html[data-theme] .tips-card strong,html[data-theme] .mini-stats strong,html[data-theme] .history-group-heading h2,html[data-theme] .history-copy strong,html[data-theme] .history-full-top strong,html[data-theme] .brand strong,html[data-theme] .workspace-card strong,html[data-theme] .user-row strong",color,var(--theme-text) !important,Semantic component palette
+58,"html[data-theme] .page-heading p,html[data-theme] .history-page-heading p,html[data-theme] .tips-card p,html[data-theme] .history-copy small,html[data-theme] .mini-stats small,html[data-theme] .history-full-item p,html[data-theme] .settings-help,html[data-theme] .settings-card label,html[data-theme] .group-row small,html[data-theme] .status-pill",color,var(--theme-text-soft) !important,Semantic component palette
+59,html[data-theme] .message-box p,color,var(--theme-text) !important,Semantic component palette
+59,"html[data-theme] .workspace-card,html[data-theme] .user-row,html[data-theme] .history-item,html[data-theme] .history-group-heading,html[data-theme] .history-full-item,html[data-theme] .group-list,html[data-theme] .footer",border-color,var(--theme-border) !important,Semantic component palette
+60,"html[data-theme] .workspace-info select,html[data-theme] .history-toolbar select",color,var(--theme-text) !important,Semantic component palette
+60,"html[data-theme] .workspace-info select option,html[data-theme] .history-toolbar select option",color,var(--theme-text) !important,Semantic component palette
+60,"html[data-theme] .workspace-info select option,html[data-theme] .history-toolbar select option",background,var(--theme-surface) !important,Semantic component palette
+61,html[data-theme] .nav-item,color,var(--theme-text-soft) !important,Semantic component palette
+61,html[data-theme] .nav-item.active,color,var(--theme-accent-text) !important,Semantic component palette
+61,html[data-theme] .nav-item.active,background,var(--theme-accent-bg) !important,Semantic component palette
+61,html[data-theme] .nav-item:hover,color,var(--theme-text) !important,Semantic component palette
+62,"html[data-theme=""light""] .theme-button",background,#eeeafd !important,Semantic component palette
+62,"html[data-theme=""light""] .theme-button",color,#6243a0 !important,Semantic component palette
+62,"html[data-theme=""light""] .theme-button",border-color,#c8b9ef !important,Semantic component palette
+62,"html[data-theme=""dark""] .theme-button",background,#201735 !important,Semantic component palette
+62,"html[data-theme=""dark""] .theme-button",color,#d5b8ff !important,Semantic component palette
+62,"html[data-theme=""dark""] .theme-button",border-color,#5d438b !important,Semantic component palette
+63,"html[data-theme=""light""] .step-number",background,#eeeafd !important,Semantic component palette
+63,"html[data-theme=""light""] .step-number",color,#6243a0 !important,Semantic component palette
+63,"html[data-theme=""light""] .step-number",border-color,#c8b9ef !important,Semantic component palette
+63,"html[data-theme=""light""] .keyboard-hint",background,#f8f9fc !important,Semantic component palette
+63,"html[data-theme=""light""] .keyboard-hint",color,#667085 !important,Semantic component palette
+63,"html[data-theme=""light""] .keyboard-hint",border-color,#cbd5e1 !important,Semantic component palette
+63,"html[data-theme=""light""] .ai-badge",background,#eeeafd !important,Semantic component palette
+63,"html[data-theme=""light""] .ai-badge",color,#6243a0 !important,Semantic component palette
+63,"html[data-theme=""light""] .ai-badge",border-color,#c8b9ef !important,Semantic component palette
+63,"html[data-theme=""light""] .ai-badge span",color,#8059cb !important,Semantic component palette
+63,"html[data-theme=""light""] .copy-button",background,#eeeafd !important,Semantic component palette
+63,"html[data-theme=""light""] .copy-button",color,#6243a0 !important,Semantic component palette
+63,"html[data-theme=""light""] .copy-button",border-color,#bba6ea !important,Semantic component palette
+63,"html[data-theme=""light""] .copy-button:hover",background,#e4dcfb !important,Semantic component palette
+63,"html[data-theme=""light""] .message-meta",color,#8059cb !important,Semantic component palette
+63,"html[data-theme=""light""] .roblox-dot",background,#9b6cff !important,Semantic component palette
+64,"html[data-theme=""dark""] .settings-button:hover",background,#111725 !important,Semantic component palette
+64,"html[data-theme=""dark""] .settings-button:hover",color,#f7f8fb !important,Semantic component palette
+65,"html[data-theme=""dark""] .nav-item:hover",background,#111725 !important,Semantic component palette
+65,"html[data-theme=""dark""] .nav-item:hover",color,#f7f8fb !important,Semantic component palette
+66,"html[data-theme=""light""] .profile-link:hover",background,#eef0f6 !important,Semantic component palette
+66,"html[data-theme=""light""] .profile-link:hover",color,#171a28 !important,Semantic component palette
+67,.dev-message.success,color,#399468,Semantic component palette
+67,.dev-message.error,color,#c45f6f,Semantic component palette
+67,.developer-panel,border-top,1px solid var(--theme-border),Structural border
+67,.developer-grid>div,border,1px solid var(--theme-border),Structural border
+67,.developer-grid>div,border-radius,7px,Optional custom radius
+67,.developer-grid>div,background,var(--theme-surface-alt),Semantic component palette
+67,.developer-grid span,color,var(--theme-text-soft),Semantic component palette
+67,.developer-grid strong,color,var(--theme-text),Semantic component palette
+67,.developer-note,color,var(--theme-text-soft),Semantic component palette
+69,.dev-tool-card,border,1px solid var(--theme-border),Structural border
+69,.dev-tool-card,border-radius,8px,Optional custom radius
+69,.dev-tool-card,background,var(--theme-surface-alt),Semantic component palette
+69,.dev-tool-card h3,color,var(--theme-text),Semantic component palette
+69,.dev-tool-card pre,color,var(--theme-text-soft),Semantic component palette
+69,.danger-action,color,#c45f6f,Semantic component palette
+69,.danger-action,border-color,#c45f6f,Semantic component palette
+69,.dev-stat-row,border-bottom,1px solid var(--theme-border),Structural border
+69,.dev-stat-row,color,var(--theme-text-soft),Semantic component palette
+69,.dev-stat-row strong,color,var(--theme-text),Semantic component palette
+71,.account-modal-backdrop,background,"rgba(7,10,18,.62)",Semantic component palette
+73,.account-modal,border,2px solid #9b6cff,Structural border
+73,.account-modal,border-radius,12px,Optional custom radius
+73,.account-modal,background,var(--theme-surface),Semantic component palette
+73,.account-modal,color,var(--theme-text),Semantic component palette
+73,.account-modal,box-shadow,"0 0 0 5px rgba(155,108,255,.18),0 24px 70px rgba(0,0,0,.35)",Semantic component palette
+74,.account-modal-icon,color,#fff,Semantic component palette
+74,.account-modal-icon,background,#9b6cff,Semantic component palette
+74,.account-modal-icon,box-shadow,"0 0 18px rgba(155,108,255,.65)",Semantic component palette
+76,.account-modal p,color,var(--theme-text-soft),Semantic component palette
+79,.account-modal .modal-secondary,color,var(--theme-text-soft),Semantic component palette
+79,.account-modal .modal-secondary,background,var(--theme-surface-alt),Semantic component palette
+79,.account-modal .modal-secondary,border-color,var(--theme-border),Semantic component palette
+82,.shift-tracker,border,1px solid #273145,Structural border
+82,.shift-tracker,border-radius,8px,Optional custom radius
+82,.shift-tracker,background,#0b101b,Semantic component palette
+84,.shift-kicker,color,#7eeca9,Semantic component palette
+85,.shift-summary strong,color,#dfe3ec,Semantic component palette
+86,.shift-time,color,#8992a8,Semantic component palette
+88,.shift-button,color,#d5b8ff,Semantic component palette
+88,.shift-button,background,#211735,Semantic component palette
+88,.shift-button,border,1px solid #5d438b,Structural border
+88,.shift-button,border-radius,5px,Optional custom radius
+89,.shift-button:hover,background,#30214d,Semantic component palette
+90,.shift-stop,color,#f0b2bc,Semantic component palette
+90,.shift-stop,border-color,#79505c,Semantic component palette
+90,.shift-stop,background,#291b26,Semantic component palette
+91,.shift-stop:hover,background,#3a2531,Semantic component palette
+92,html[data-theme] .shift-tracker,background,var(--theme-surface-alt) !important,Semantic component palette
+92,html[data-theme] .shift-tracker,border-color,var(--theme-border) !important,Semantic component palette
+93,html[data-theme] .shift-summary strong,color,var(--theme-text) !important,Semantic component palette
+94,html[data-theme] .shift-time,color,var(--theme-text-soft) !important,Semantic component palette
+95,"html[data-theme=""light""] .shift-button",color,#6243a0,Semantic component palette
+95,"html[data-theme=""light""] .shift-button",background,#eeeafd,Semantic component palette
+95,"html[data-theme=""light""] .shift-button",border-color,#c8b9ef,Semantic component palette
+96,"html[data-theme=""light""] .shift-button:hover",background,#e4dcfb,Semantic component palette
+97,"html[data-theme=""light""] .shift-stop",color,#a34f5e,Semantic component palette
+97,"html[data-theme=""light""] .shift-stop",background,#fff0f2,Semantic component palette
+97,"html[data-theme=""light""] .shift-stop",border-color,#e7b8c0,Semantic component palette
+98,"html[data-theme=""light""] .shift-stop:hover",background,#ffe4e8,Semantic component palette
+115,.today-stats .stat-icon,border-radius,9px,Optional custom radius
+124,.mini-stats.today-stats > div,border-color,var(--theme-border),Semantic component palette
+129,.mini-stats-title,color,var(--theme-text),Semantic component palette
+140,.stat-icon.red,background,#351f29,Semantic component palette
+140,.stat-icon.red,color,#f09aa9,Semantic component palette
+141,"html[data-theme=""light""] .stat-icon.red",background,#fff0f2,Semantic component palette
+141,"html[data-theme=""light""] .stat-icon.red",color,#b34f60,Semantic component palette
+142,.stat-icon.jail,background,#253044,Semantic component palette
+142,.stat-icon.jail,color,#8fb4ee,Semantic component palette
+143,.stat-icon.mute,background,#2a2440,Semantic component palette
+143,.stat-icon.mute,color,#bd9cff,Semantic component palette
+144,.stat-icon.load,background,#20343a,Semantic component palette
+144,.stat-icon.load,color,#8fd5d1,Semantic component palette
+145,"html[data-theme=""light""] .stat-icon.jail",background,#eaf1ff,Semantic component palette
+145,"html[data-theme=""light""] .stat-icon.jail",color,#4d74ae,Semantic component palette
+146,"html[data-theme=""light""] .stat-icon.mute",background,#f0eafd,Semantic component palette
+146,"html[data-theme=""light""] .stat-icon.mute",color,#7251b2,Semantic component palette
+147,"html[data-theme=""light""] .stat-icon.load",background,#e6f5f3,Semantic component palette
+147,"html[data-theme=""light""] .stat-icon.load",color,#438f8b,Semantic component palette
+148,.mini-stats.today-stats > div,border-top,1px solid var(--line),Structural border
+155,.auth-message,color,var(--theme-text-soft),Semantic component palette
+156,.auth-message.success,color,#399468,Semantic component palette
+157,.auth-message.error,color,#c45f6f,Semantic component palette
+158,.auth-user,color,var(--theme-text),Semantic component palette
+161,.home-create-account,color,#d5b8ff,Semantic component palette
+161,.home-create-account,background,#211735,Semantic component palette
+161,.home-create-account,border,1px solid #5d438b,Structural border
+161,.home-create-account,border-radius,7px,Optional custom radius
+162,.home-create-account:hover,background,#30214d,Semantic component palette
+163,"html[data-theme=""light""] .home-create-account",color,#6243a0,Semantic component palette
+163,"html[data-theme=""light""] .home-create-account",background,#eeeafd,Semantic component palette
+163,"html[data-theme=""light""] .home-create-account",border-color,#c8b9ef,Semantic component palette
+164,"html[data-theme=""light""] .home-create-account:hover",background,#e4dcfb,Semantic component palette
+166,.home-actions,flex-direction,row !important,Retained layout or visibility constraint
+166,.home-actions,flex-wrap,nowrap !important,Retained layout or visibility constraint
+167,".home-actions .home-start,.home-actions .home-create-account",width,auto !important,Retained layout or visibility constraint
+167,".home-actions .home-start,.home-actions .home-create-account",margin,0 !important,Retained layout or visibility constraint
+171,.home-actions.account-hidden .home-start,margin,0 auto !important,Retained layout or visibility constraint
+172,.settings-card select,color,#d9deea,Semantic component palette
+172,.settings-card select,background,#0b101b,Semantic component palette
+172,.settings-card select,border,1px solid #303a50,Structural border
+172,.settings-card select,border-radius,7px,Optional custom radius
+172,.settings-card select,outline,0,Semantic component palette
+173,"html[data-theme=""light""] .settings-card select",color,#2b3040,Semantic component palette
+173,"html[data-theme=""light""] .settings-card select",background,#fbfcff,Semantic component palette
+173,"html[data-theme=""light""] .settings-card select",border-color,#cbd5e1,Semantic component palette
+174,"html[data-theme=""light""] .settings-card select option",color,#2b3040,Semantic component palette
+174,"html[data-theme=""light""] .settings-card select option",background,#fff,Semantic component palette
+175,"html[data-theme=""dark""] .settings-card select option",color,#d9deea,Semantic component palette
+175,"html[data-theme=""dark""] .settings-card select option",background,#111725,Semantic component palette
+180,".nav-item[data-view=""account""]",display,none !important,Retained layout or visibility constraint
+181,"html[data-authenticated=""true""] .nav-item[data-view=""account""]",display,flex !important,Retained layout or visibility constraint
+182,".nav-item[data-view=""account""][hidden]",display,none !important,Retained layout or visibility constraint
+183,".nav-item[data-view=""account""]:not([hidden])",display,flex !important,Retained layout or visibility constraint
+193,.home-guide,border,1px solid var(--theme-border),Structural border
+193,.home-guide,border-radius,12px,Optional custom radius
+193,.home-guide,background,var(--theme-surface),Semantic component palette
+194,.home-guide-heading h2,color,var(--theme-text),Semantic component palette
+197,.home-guide-step > span,color,#bd96ff,Semantic component palette
+197,.home-guide-step > span,border,1px solid #63469b,Structural border
+197,.home-guide-step > span,background,#201734,Semantic component palette
+197,.home-guide-step > span,border-radius,6px,Optional custom radius
+198,.home-guide-step strong,color,var(--theme-text),Semantic component palette
+199,.home-guide-step p,color,var(--theme-text-soft),Semantic component palette
+205,".nav-item:not(.active)::after,.nav-item",font-size,0 !important,Retained layout or visibility constraint
+207,.nav-icon,font-size,16px !important,Retained layout or visibility constraint
+212,.brand > .brand-mark,border-radius,11px,Optional custom radius
+222,#sync-status,background,none,Semantic component palette
+222,#sync-status,color,var(--theme-text-secondary),Semantic component palette
+224,#sync-status:enabled,color,var(--theme-text-primary),Semantic component palette
+423,.signin-view .signin-page-heading h1,color,var(--theme-text) !important,Semantic component palette
+430,.signin-card,padding,0 !important,Retained layout or visibility constraint
+430,.signin-card,border,0 !important,Structural border
+430,.signin-card,background,transparent !important,Semantic component palette
+430,.signin-card,box-shadow,none !important,Semantic component palette
+439,".signin-card > .section-kicker, .signin-card > h2, .signin-card > .settings-help",display,none !important,Retained layout or visibility constraint
+442,.signin-card label,color,var(--theme-text) !important,Semantic component palette
+442,.signin-card label,font-size,15px !important,Retained layout or visibility constraint
+442,.signin-card label,margin,26px 0 10px !important,Retained layout or visibility constraint
+449,.signin-card input,padding,0 26px !important,Retained layout or visibility constraint
+449,.signin-card input,border-radius,34px !important,Optional custom radius
+449,.signin-card input,border,1px solid var(--theme-border) !important,Structural border
+449,.signin-card input,background,var(--theme-input) !important,Semantic component palette
+449,.signin-card input,color,var(--theme-text) !important,Semantic component palette
+449,.signin-card input,font-size,16px !important,Retained layout or visibility constraint
+461,.signin-card input::placeholder,color,var(--theme-text-soft) !important,Semantic component palette
+464,.signin-card input:focus,border-color,var(--theme-accent-text) !important,Semantic component palette
+464,.signin-card input:focus,box-shadow,"0 0 0 3px rgba(52,211,153,.16) !important",Semantic component palette
+468,.signin-actions,display,flex !important,Retained layout or visibility constraint
+468,.signin-actions,gap,0 !important,Retained layout or visibility constraint
+468,.signin-actions,margin-top,24px !important,Retained layout or visibility constraint
+476,.signin-actions > button,margin,0 !important,Retained layout or visibility constraint
+476,.signin-actions > button,flex,none !important,Retained layout or visibility constraint
+481,.signin-actions #auth-reset,padding,0 !important,Retained layout or visibility constraint
+481,.signin-actions #auth-reset,border,0 !important,Structural border
+481,.signin-actions #auth-reset,background,transparent !important,Semantic component palette
+481,.signin-actions #auth-reset,color,var(--theme-accent-text) !important,Semantic component palette
+494,.signin-actions #auth-reset:hover,background,transparent !important,Semantic component palette
+494,.signin-actions #auth-reset:hover,color,var(--theme-text) !important,Semantic component palette
+498,.signin-actions #auth-sign-in,border,0 !important,Structural border
+498,.signin-actions #auth-sign-in,border-radius,10px,Optional custom radius
+498,.signin-actions #auth-sign-in,background,"linear-gradient(100deg,#10B981,#34D399) !important",Semantic component palette
+498,.signin-actions #auth-sign-in,color,#101714 !important,Semantic component palette
+509,"html[data-theme=""light""] .signin-actions #auth-sign-in",background,"linear-gradient(100deg,#047857,#0A9F76) !important",Semantic component palette
+509,"html[data-theme=""light""] .signin-actions #auth-sign-in",color,#FFFFFF !important,Semantic component palette
+513,.signin-actions::after,color,var(--theme-text-soft),Semantic component palette
+513,.signin-actions::after,border-top,1px solid var(--theme-border),Structural border
+527,.signin-actions #auth-sign-up,margin-top,30px !important,Retained layout or visibility constraint
+527,.signin-actions #auth-sign-up,border,2px solid var(--theme-accent-text) !important,Structural border
+527,.signin-actions #auth-sign-up,border-radius,10px,Optional custom radius
+527,.signin-actions #auth-sign-up,color,var(--theme-accent-text) !important,Semantic component palette
+527,.signin-actions #auth-sign-up,background,transparent !important,Semantic component palette
+539,.signin-actions #auth-sign-up:hover,background,var(--theme-accent-bg) !important,Semantic component palette
+561,.signin-logo,border-radius,15px,Optional custom radius
+582,".signin-card input, .password-field",border-radius,10px !important,Optional custom radius
+589,.password-field input,padding-right,76px !important,Retained layout or visibility constraint
+592,.password-toggle,background,transparent,Semantic component palette
+592,.password-toggle,color,var(--theme-accent-text),Semantic component palette
+592,.password-toggle,border-radius,7px !important,Optional custom radius
+604,.password-toggle:hover,color,var(--theme-text),Semantic component palette
+606,"html[data-theme] button.copy-button:disabled, html[data-theme] button.copy-button:disabled:hover",color,var(--theme-text-soft) !important,Semantic component palette
+606,"html[data-theme] button.copy-button:disabled, html[data-theme] button.copy-button:disabled:hover",background,var(--theme-surface-alt) !important,Semantic component palette
+606,"html[data-theme] button.copy-button:disabled, html[data-theme] button.copy-button:disabled:hover",border-color,var(--theme-border) !important,Semantic component palette
+606,"html[data-theme] button.copy-button:disabled, html[data-theme] button.copy-button:disabled:hover",box-shadow,none !important,Semantic component palette
+606,"html[data-theme] button.copy-button:disabled, html[data-theme] button.copy-button:disabled:hover",filter,none,Semantic component palette
+631,.workspace-grid,grid-template-columns,"minmax(0,1fr) !important",Retained layout or visibility constraint
+649,".signin-actions #auth-sign-in, .signin-actions #auth-sign-up",border-radius,8px,Optional custom radius
+655,.signin-actions #auth-sign-up,margin-top,22px !important,Retained layout or visibility constraint
+667,*[hidden],display,none !important,Retained layout or visibility constraint
+692,.history-search input,color,var(--theme-text),Semantic component palette
+692,.history-search input,background,var(--theme-surface-alt),Semantic component palette
+692,.history-search input,border,1px solid var(--theme-border),Structural border
+692,.history-search input,border-radius,6px,Optional custom radius
+692,.history-search input,outline,0,Semantic component palette
+703,.history-search input::placeholder,color,var(--theme-text-soft),Semantic component palette
+706,.history-search input:focus,border-color,#8b60e4,Semantic component palette
+706,.history-search input:focus,box-shadow,0 0 0 3px #8b60e41c,Semantic component palette
+748,.sidebar .shift-tracker,border-radius,10px,Optional custom radius
+800,.sidebar .shift-tracker,background,transparent !important,Semantic component palette
+813,.sidebar .shift-actions .shift-button,font-size,0 !important,Retained layout or visibility constraint
+813,.sidebar .shift-actions .shift-button,color,transparent !important,Semantic component palette
+822,.sidebar .shift-actions .shift-button::before,color,var(--theme-accent) !important,Semantic component palette
+877,.shift-history-list,border-top,1px solid var(--theme-border),Structural border
+881,.shift-history-item,border-bottom,1px solid var(--theme-border),Structural border
+892,.shift-history-item strong,color,var(--theme-text),Semantic component palette
+902,.shift-history-item small,color,var(--theme-text-soft),Semantic component palette
+1017,"html[data-theme=""light""]",--theme-page,#F3F7F4,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--theme-sidebar,#FFFFFF,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--theme-surface,#FFFFFF,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--theme-surface-alt,#EEF5F1,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--theme-input,#FFFFFF,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--theme-text,#14251B,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--theme-text-soft,#536B5C,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--theme-border,#D8E5DD,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--theme-accent-bg,#D1FAE5,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--theme-accent-text,#065F46,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--bg,#F3F7F4,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--panel,#FFFFFF,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--line,#D8E5DD,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--white,#14251B,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--purple,#047857,Consolidated into profile tokens
+1017,"html[data-theme=""light""]",--green,#047857,Consolidated into profile tokens
+1039,"html[data-theme=""light""] body, html[data-theme=""light""] .app-shell, html[data-theme=""light""] .main-content, html[data-theme=""light""] .page-wrap, html[data-theme=""light""] .topbar",background,#F3F7F4 !important,Semantic component palette
+1039,"html[data-theme=""light""] body, html[data-theme=""light""] .app-shell, html[data-theme=""light""] .main-content, html[data-theme=""light""] .page-wrap, html[data-theme=""light""] .topbar",color,#14251B !important,Semantic component palette
+1049,"html[data-theme=""light""] .sidebar, html[data-theme=""light""] .card, html[data-theme=""light""] .tips-card, html[data-theme=""light""] .mini-stats, html[data-theme=""light""] .history-group, html[data-theme=""light""] .settings-card, html[data-theme=""light""] .shift-history-card",background,#FFFFFF !important,Semantic component palette
+1049,"html[data-theme=""light""] .sidebar, html[data-theme=""light""] .card, html[data-theme=""light""] .tips-card, html[data-theme=""light""] .mini-stats, html[data-theme=""light""] .history-group, html[data-theme=""light""] .settings-card, html[data-theme=""light""] .shift-history-card",border-color,#D8E5DD !important,Semantic component palette
+1049,"html[data-theme=""light""] .sidebar, html[data-theme=""light""] .card, html[data-theme=""light""] .tips-card, html[data-theme=""light""] .mini-stats, html[data-theme=""light""] .history-group, html[data-theme=""light""] .settings-card, html[data-theme=""light""] .shift-history-card",color,#14251B !important,Semantic component palette
+1056,"html[data-theme=""light""] .history-group-heading, html[data-theme=""light""] .home-features>div, html[data-theme=""light""] .quick-prompts button",background,#EEF5F1 !important,Semantic component palette
+1056,"html[data-theme=""light""] .history-group-heading, html[data-theme=""light""] .home-features>div, html[data-theme=""light""] .quick-prompts button",border-color,#D8E5DD !important,Semantic component palette
+1060,"html[data-theme=""light""] .brand-mark",background,"linear-gradient(140deg,#10B981,#047857) !important",Semantic component palette
+1060,"html[data-theme=""light""] .brand-mark",box-shadow,"0 5px 18px rgba(4,120,87,.25)",Semantic component palette
+1064,"html[data-theme=""light""] .nav-item.active",color,#065F46 !important,Semantic component palette
+1064,"html[data-theme=""light""] .nav-item.active",background,#D1FAE5 !important,Semantic component palette
+1064,"html[data-theme=""light""] .nav-item.active",box-shadow,inset 3px 0 #047857 !important,Semantic component palette
+1071,"html[data-theme=""light""] .nav-item:hover, html[data-theme=""light""] .settings-button:hover, html[data-theme=""light""] .profile-link:hover",color,#14251B !important,Semantic component palette
+1071,"html[data-theme=""light""] .nav-item:hover, html[data-theme=""light""] .settings-button:hover, html[data-theme=""light""] .profile-link:hover",background,#EEF8F2 !important,Semantic component palette
+1086,"html[data-theme=""light""] .brand strong, html[data-theme=""light""] .workspace-card strong, html[data-theme=""light""] .user-row strong, html[data-theme=""light""] .page-heading h1, html[data-theme=""light""] .history-page-heading h1, html[data-theme=""light""] .section-label strong, html[data-theme=""light""] .result-header h2, html[data-theme=""light""] .recent-heading h2, html[data-theme=""light""] .history-group-heading h2, html[data-theme=""light""] .history-copy strong, html[data-theme=""light""] .history-full-top strong, html[data-theme=""light""] .shift-history-item strong",color,#14251B !important,Semantic component palette
+1104,"html[data-theme=""light""] .brand small, html[data-theme=""light""] .workspace-card small, html[data-theme=""light""] .user-row small, html[data-theme=""light""] .page-heading p, html[data-theme=""light""] .history-page-heading p, html[data-theme=""light""] .settings-help, html[data-theme=""light""] .settings-card label, html[data-theme=""light""] .history-copy small, html[data-theme=""light""] .history-full-item p, html[data-theme=""light""] .history-full-item small, html[data-theme=""light""] .history-total, html[data-theme=""light""] .history-date, html[data-theme=""light""] .history-time, html[data-theme=""light""] .shift-history-item small, html[data-theme=""light""] .shift-history-item>span, html[data-theme=""light""] .footer",color,#536B5C !important,Semantic component palette
+1109,"html[data-theme=""light""] .eyebrow, html[data-theme=""light""] .section-kicker, html[data-theme=""light""] .home-feature-icon",color,#047857 !important,Semantic component palette
+1112,"html[data-theme=""light""] .eyebrow-line",background,#047857 !important,Semantic component palette
+1117,"html[data-theme=""light""] .page-heading h1 em, html[data-theme=""light""] .history-page-heading h1 em, html[data-theme=""light""] .home-hero h1 em",color,#047857 !important,Semantic component palette
+1125,"html[data-theme=""light""] .prompt-wrap, html[data-theme=""light""] .message-box, html[data-theme=""light""] .settings-card input, html[data-theme=""light""] .settings-card select, html[data-theme=""light""] .history-toolbar select, html[data-theme=""light""] .history-search input",background,#FFFFFF !important,Semantic component palette
+1125,"html[data-theme=""light""] .prompt-wrap, html[data-theme=""light""] .message-box, html[data-theme=""light""] .settings-card input, html[data-theme=""light""] .settings-card select, html[data-theme=""light""] .history-toolbar select, html[data-theme=""light""] .history-search input",color,#14251B !important,Semantic component palette
+1125,"html[data-theme=""light""] .prompt-wrap, html[data-theme=""light""] .message-box, html[data-theme=""light""] .settings-card input, html[data-theme=""light""] .settings-card select, html[data-theme=""light""] .history-toolbar select, html[data-theme=""light""] .history-search input",border-color,#D8E5DD !important,Semantic component palette
+1131,"html[data-theme=""light""] .prompt-wrap textarea, html[data-theme=""light""] .message-box p",color,#14251B !important,Semantic component palette
+1135,"html[data-theme=""light""] .prompt-wrap textarea::placeholder, html[data-theme=""light""] .history-search input::placeholder",color,#536B5C !important,Semantic component palette
+1138,"html[data-theme=""light""] .generate-button",background,"linear-gradient(100deg,#047857,#0A9F76) !important",Semantic component palette
+1141,"html[data-theme=""light""] .result-card",background,#FFFFFF !important,Semantic component palette
+1141,"html[data-theme=""light""] .result-card",border-color,#D8E5DD !important,Semantic component palette
+1145,"html[data-theme=""light""] .result-glow",background,#10B981,Semantic component palette
+1152,"html[data-theme=""light""] .small-action, html[data-theme=""light""] .copy-button, html[data-theme=""light""] .home-create-account, html[data-theme=""light""] .shift-button, html[data-theme=""light""] .theme-button",color,#065F46 !important,Semantic component palette
+1152,"html[data-theme=""light""] .small-action, html[data-theme=""light""] .copy-button, html[data-theme=""light""] .home-create-account, html[data-theme=""light""] .shift-button, html[data-theme=""light""] .theme-button",background,#D1FAE5 !important,Semantic component palette
+1152,"html[data-theme=""light""] .small-action, html[data-theme=""light""] .copy-button, html[data-theme=""light""] .home-create-account, html[data-theme=""light""] .shift-button, html[data-theme=""light""] .theme-button",border-color,#A7DCC2 !important,Semantic component palette
+1161,"html[data-theme=""light""] .small-action:hover, html[data-theme=""light""] .copy-button:hover, html[data-theme=""light""] .home-create-account:hover, html[data-theme=""light""] .shift-button:hover, html[data-theme=""light""] .theme-button:hover",background,#B7F0D2 !important,Semantic component palette
+1166,"html[data-theme=""light""] .step-number, html[data-theme=""light""] .history-action, html[data-theme=""light""] .home-guide-step>span",color,#065F46 !important,Semantic component palette
+1166,"html[data-theme=""light""] .step-number, html[data-theme=""light""] .history-action, html[data-theme=""light""] .home-guide-step>span",background,#D1FAE5 !important,Semantic component palette
+1166,"html[data-theme=""light""] .step-number, html[data-theme=""light""] .history-action, html[data-theme=""light""] .home-guide-step>span",border-color,#A7DCC2 !important,Semantic component palette
+1177,"html[data-theme=""light""] .history-icon, html[data-theme=""light""] .stat-icon.purple, html[data-theme=""light""] .stat-icon.orange, html[data-theme=""light""] .stat-icon.red, html[data-theme=""light""] .stat-icon.jail, html[data-theme=""light""] .stat-icon.mute, html[data-theme=""light""] .stat-icon.load",color,#047857 !important,Semantic component palette
+1177,"html[data-theme=""light""] .history-icon, html[data-theme=""light""] .stat-icon.purple, html[data-theme=""light""] .stat-icon.orange, html[data-theme=""light""] .stat-icon.red, html[data-theme=""light""] .stat-icon.jail, html[data-theme=""light""] .stat-icon.mute, html[data-theme=""light""] .stat-icon.load",background,#E7F4EC !important,Semantic component palette
+1181,"html[data-theme=""light""] .account-modal",border-color,#047857,Semantic component palette
+1184,"html[data-theme=""light""] .account-modal-icon",background,#047857,Semantic component palette
+1184,"html[data-theme=""light""] .account-modal-icon",box-shadow,"0 0 18px rgba(4,120,87,.35)",Semantic component palette
+1188,"html[data-theme=""light""] .toast",color,#14251B,Semantic component palette
+1188,"html[data-theme=""light""] .toast",background,#FFFFFF,Semantic component palette
+1188,"html[data-theme=""light""] .toast",border-color,#D8E5DD,Semantic component palette
+1194,"html[data-theme=""light""] .danger-action, html[data-theme=""light""] .shift-stop",color,#9F1239 !important,Semantic component palette
+1194,"html[data-theme=""light""] .danger-action, html[data-theme=""light""] .shift-stop",background,#FFF1F2 !important,Semantic component palette
+1194,"html[data-theme=""light""] .danger-action, html[data-theme=""light""] .shift-stop",border-color,#F2B8C6 !important,Semantic component palette
+1201,"html[data-theme=""dark""]",--theme-page,#101714,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--theme-sidebar,#151E19,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--theme-surface,#1B2821,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--theme-surface-alt,#203229,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--theme-input,#151E19,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--theme-text,#F0FDF4,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--theme-text-soft,#A3B8AB,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--theme-border,#314239,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--theme-accent-bg,#1D3D2E,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--theme-accent-text,#34D399,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--bg,#101714,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--panel,#1B2821,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--line,#314239,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--white,#F0FDF4,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--purple,#34D399,Consolidated into profile tokens
+1201,"html[data-theme=""dark""]",--green,#34D399,Consolidated into profile tokens
+1223,"html[data-theme=""dark""] body, html[data-theme=""dark""] .app-shell, html[data-theme=""dark""] .main-content, html[data-theme=""dark""] .page-wrap, html[data-theme=""dark""] .topbar",background,#101714 !important,Semantic component palette
+1223,"html[data-theme=""dark""] body, html[data-theme=""dark""] .app-shell, html[data-theme=""dark""] .main-content, html[data-theme=""dark""] .page-wrap, html[data-theme=""dark""] .topbar",color,#F0FDF4 !important,Semantic component palette
+1233,"html[data-theme=""dark""] .sidebar, html[data-theme=""dark""] .card, html[data-theme=""dark""] .tips-card, html[data-theme=""dark""] .mini-stats, html[data-theme=""dark""] .history-group, html[data-theme=""dark""] .settings-card, html[data-theme=""dark""] .shift-history-card",background,#1B2821 !important,Semantic component palette
+1233,"html[data-theme=""dark""] .sidebar, html[data-theme=""dark""] .card, html[data-theme=""dark""] .tips-card, html[data-theme=""dark""] .mini-stats, html[data-theme=""dark""] .history-group, html[data-theme=""dark""] .settings-card, html[data-theme=""dark""] .shift-history-card",border-color,#314239 !important,Semantic component palette
+1233,"html[data-theme=""dark""] .sidebar, html[data-theme=""dark""] .card, html[data-theme=""dark""] .tips-card, html[data-theme=""dark""] .mini-stats, html[data-theme=""dark""] .history-group, html[data-theme=""dark""] .settings-card, html[data-theme=""dark""] .shift-history-card",color,#F0FDF4 !important,Semantic component palette
+1240,"html[data-theme=""dark""] .history-group-heading, html[data-theme=""dark""] .home-features>div, html[data-theme=""dark""] .quick-prompts button",background,#203229 !important,Semantic component palette
+1240,"html[data-theme=""dark""] .history-group-heading, html[data-theme=""dark""] .home-features>div, html[data-theme=""dark""] .quick-prompts button",border-color,#314239 !important,Semantic component palette
+1244,"html[data-theme=""dark""] .brand-mark",background,"linear-gradient(140deg,#34D399,#10B981) !important",Semantic component palette
+1244,"html[data-theme=""dark""] .brand-mark",box-shadow,"0 5px 18px rgba(16,185,129,.24)",Semantic component palette
+1248,"html[data-theme=""dark""] .nav-item.active",color,#34D399 !important,Semantic component palette
+1248,"html[data-theme=""dark""] .nav-item.active",background,#1D3D2E !important,Semantic component palette
+1248,"html[data-theme=""dark""] .nav-item.active",box-shadow,inset 3px 0 #34D399 !important,Semantic component palette
+1255,"html[data-theme=""dark""] .nav-item:hover, html[data-theme=""dark""] .settings-button:hover, html[data-theme=""dark""] .profile-link:hover",color,#F0FDF4 !important,Semantic component palette
+1255,"html[data-theme=""dark""] .nav-item:hover, html[data-theme=""dark""] .settings-button:hover, html[data-theme=""dark""] .profile-link:hover",background,#203229 !important,Semantic component palette
+1270,"html[data-theme=""dark""] .brand strong, html[data-theme=""dark""] .workspace-card strong, html[data-theme=""dark""] .user-row strong, html[data-theme=""dark""] .page-heading h1, html[data-theme=""dark""] .history-page-heading h1, html[data-theme=""dark""] .section-label strong, html[data-theme=""dark""] .result-header h2, html[data-theme=""dark""] .recent-heading h2, html[data-theme=""dark""] .history-group-heading h2, html[data-theme=""dark""] .history-copy strong, html[data-theme=""dark""] .history-full-top strong, html[data-theme=""dark""] .shift-history-item strong",color,#F0FDF4 !important,Semantic component palette
+1288,"html[data-theme=""dark""] .brand small, html[data-theme=""dark""] .workspace-card small, html[data-theme=""dark""] .user-row small, html[data-theme=""dark""] .page-heading p, html[data-theme=""dark""] .history-page-heading p, html[data-theme=""dark""] .settings-help, html[data-theme=""dark""] .settings-card label, html[data-theme=""dark""] .history-copy small, html[data-theme=""dark""] .history-full-item p, html[data-theme=""dark""] .history-full-item small, html[data-theme=""dark""] .history-total, html[data-theme=""dark""] .history-date, html[data-theme=""dark""] .history-time, html[data-theme=""dark""] .shift-history-item small, html[data-theme=""dark""] .shift-history-item>span, html[data-theme=""dark""] .footer",color,#A3B8AB !important,Semantic component palette
+1293,"html[data-theme=""dark""] .eyebrow, html[data-theme=""dark""] .section-kicker, html[data-theme=""dark""] .home-feature-icon",color,#34D399 !important,Semantic component palette
+1296,"html[data-theme=""dark""] .eyebrow-line",background,#34D399 !important,Semantic component palette
+1301,"html[data-theme=""dark""] .page-heading h1 em, html[data-theme=""dark""] .history-page-heading h1 em, html[data-theme=""dark""] .home-hero h1 em",color,#34D399 !important,Semantic component palette
+1309,"html[data-theme=""dark""] .prompt-wrap, html[data-theme=""dark""] .message-box, html[data-theme=""dark""] .settings-card input, html[data-theme=""dark""] .settings-card select, html[data-theme=""dark""] .history-toolbar select, html[data-theme=""dark""] .history-search input",background,#151E19 !important,Semantic component palette
+1309,"html[data-theme=""dark""] .prompt-wrap, html[data-theme=""dark""] .message-box, html[data-theme=""dark""] .settings-card input, html[data-theme=""dark""] .settings-card select, html[data-theme=""dark""] .history-toolbar select, html[data-theme=""dark""] .history-search input",color,#F0FDF4 !important,Semantic component palette
+1309,"html[data-theme=""dark""] .prompt-wrap, html[data-theme=""dark""] .message-box, html[data-theme=""dark""] .settings-card input, html[data-theme=""dark""] .settings-card select, html[data-theme=""dark""] .history-toolbar select, html[data-theme=""dark""] .history-search input",border-color,#314239 !important,Semantic component palette
+1315,"html[data-theme=""dark""] .prompt-wrap textarea, html[data-theme=""dark""] .message-box p",color,#F0FDF4 !important,Semantic component palette
+1319,"html[data-theme=""dark""] .prompt-wrap textarea::placeholder, html[data-theme=""dark""] .history-search input::placeholder",color,#A3B8AB !important,Semantic component palette
+1322,"html[data-theme=""dark""] .generate-button",background,"linear-gradient(100deg,#10B981,#34D399) !important",Semantic component palette
+1322,"html[data-theme=""dark""] .generate-button",color,#101714 !important,Semantic component palette
+1326,"html[data-theme=""dark""] .result-card",background,#1B2821 !important,Semantic component palette
+1326,"html[data-theme=""dark""] .result-card",border-color,#314239 !important,Semantic component palette
+1330,"html[data-theme=""dark""] .result-glow",background,#10B981,Semantic component palette
+1337,"html[data-theme=""dark""] .small-action, html[data-theme=""dark""] .copy-button, html[data-theme=""dark""] .home-create-account, html[data-theme=""dark""] .shift-button, html[data-theme=""dark""] .theme-button",color,#34D399 !important,Semantic component palette
+1337,"html[data-theme=""dark""] .small-action, html[data-theme=""dark""] .copy-button, html[data-theme=""dark""] .home-create-account, html[data-theme=""dark""] .shift-button, html[data-theme=""dark""] .theme-button",background,#1D3D2E !important,Semantic component palette
+1337,"html[data-theme=""dark""] .small-action, html[data-theme=""dark""] .copy-button, html[data-theme=""dark""] .home-create-account, html[data-theme=""dark""] .shift-button, html[data-theme=""dark""] .theme-button",border-color,#3B7058 !important,Semantic component palette
+1346,"html[data-theme=""dark""] .small-action:hover, html[data-theme=""dark""] .copy-button:hover, html[data-theme=""dark""] .home-create-account:hover, html[data-theme=""dark""] .shift-button:hover, html[data-theme=""dark""] .theme-button:hover",background,#254B39 !important,Semantic component palette
+1351,"html[data-theme=""dark""] .step-number, html[data-theme=""dark""] .history-action, html[data-theme=""dark""] .home-guide-step>span",color,#34D399 !important,Semantic component palette
+1351,"html[data-theme=""dark""] .step-number, html[data-theme=""dark""] .history-action, html[data-theme=""dark""] .home-guide-step>span",background,#1D3D2E !important,Semantic component palette
+1351,"html[data-theme=""dark""] .step-number, html[data-theme=""dark""] .history-action, html[data-theme=""dark""] .home-guide-step>span",border-color,#3B7058 !important,Semantic component palette
+1362,"html[data-theme=""dark""] .history-icon, html[data-theme=""dark""] .stat-icon.purple, html[data-theme=""dark""] .stat-icon.orange, html[data-theme=""dark""] .stat-icon.red, html[data-theme=""dark""] .stat-icon.jail, html[data-theme=""dark""] .stat-icon.mute, html[data-theme=""dark""] .stat-icon.load",color,#34D399 !important,Semantic component palette
+1362,"html[data-theme=""dark""] .history-icon, html[data-theme=""dark""] .stat-icon.purple, html[data-theme=""dark""] .stat-icon.orange, html[data-theme=""dark""] .stat-icon.red, html[data-theme=""dark""] .stat-icon.jail, html[data-theme=""dark""] .stat-icon.mute, html[data-theme=""dark""] .stat-icon.load",background,#203C2F !important,Semantic component palette
+1366,"html[data-theme=""dark""] .account-modal",border-color,#34D399,Semantic component palette
+1369,"html[data-theme=""dark""] .account-modal-icon",background,#10B981,Semantic component palette
+1369,"html[data-theme=""dark""] .account-modal-icon",box-shadow,"0 0 18px rgba(16,185,129,.35)",Semantic component palette
+1373,"html[data-theme=""dark""] .toast",color,#F0FDF4,Semantic component palette
+1373,"html[data-theme=""dark""] .toast",background,#1B2821,Semantic component palette
+1373,"html[data-theme=""dark""] .toast",border-color,#314239,Semantic component palette
+1379,"html[data-theme=""dark""] .danger-action, html[data-theme=""dark""] .shift-stop",color,#FDA4AF !important,Semantic component palette
+1379,"html[data-theme=""dark""] .danger-action, html[data-theme=""dark""] .shift-stop",background,#3B2028 !important,Semantic component palette
+1379,"html[data-theme=""dark""] .danger-action, html[data-theme=""dark""] .shift-stop",border-color,#71404A !important,Semantic component palette
+1393,.mini-stats.today-stats > div:nth-of-type(n+4),border-top,1px solid var(--theme-border),Structural border
+1396,.workspace-card .chevron,display,none !important,Retained layout or visibility constraint
+1407,.mini-stats.today-stats > div + div,border-top,1px solid var(--theme-border),Structural border
+1657,"html[data-theme=""light""] .nav-icon, html[data-theme=""light""] .nav-item.active .nav-icon, html[data-theme=""light""] .message-meta, html[data-theme=""light""] .tips-icon, html[data-theme=""light""] .home-feature-icon, html[data-theme=""light""] .section-kicker, html[data-theme=""light""] .eyebrow, html[data-theme=""light""] .text-button, html[data-theme=""light""] .footer a, html[data-theme=""light""] .history-action",color,#047857 !important,Semantic component palette
+1660,"html[data-theme=""light""] .roblox-dot",background,#047857 !important,Semantic component palette
+1665,"html[data-theme=""light""] .text-button:hover, html[data-theme=""light""] .footer a:hover, html[data-theme=""light""] .quick-prompts button:hover",color,#065F46 !important,Semantic component palette
+1668,"html[data-theme=""light""] .quick-prompts button:hover",border-color,#A7DCC2 !important,Semantic component palette
+1668,"html[data-theme=""light""] .quick-prompts button:hover",background,#B7F0D2 !important,Semantic component palette
+1674,"html[data-theme=""light""] .prompt-wrap:focus-within, html[data-theme=""light""] .history-toolbar select:focus, html[data-theme=""light""] .settings-card input:focus",border-color,#047857 !important,Semantic component palette
+1674,"html[data-theme=""light""] .prompt-wrap:focus-within, html[data-theme=""light""] .history-toolbar select:focus, html[data-theme=""light""] .settings-card input:focus",box-shadow,"0 0 0 3px rgba(4,120,87,.14) !important",Semantic component palette
+1682,"html[data-theme=""light""] .copy-button, html[data-theme=""light""] .small-action, html[data-theme=""light""] .home-create-account, html[data-theme=""light""] .shift-button, html[data-theme=""light""] .theme-button",color,#065F46 !important,Semantic component palette
+1682,"html[data-theme=""light""] .copy-button, html[data-theme=""light""] .small-action, html[data-theme=""light""] .home-create-account, html[data-theme=""light""] .shift-button, html[data-theme=""light""] .theme-button",border-color,#A7DCC2 !important,Semantic component palette
+1690,"html[data-theme=""light""] .copy-button:hover, html[data-theme=""light""] .small-action:hover, html[data-theme=""light""] .home-create-account:hover, html[data-theme=""light""] .shift-button:hover, html[data-theme=""light""] .theme-button:hover",color,#065F46 !important,Semantic component palette
+1690,"html[data-theme=""light""] .copy-button:hover, html[data-theme=""light""] .small-action:hover, html[data-theme=""light""] .home-create-account:hover, html[data-theme=""light""] .shift-button:hover, html[data-theme=""light""] .theme-button:hover",background,#B7F0D2 !important,Semantic component palette
+1704,"html[data-theme=""dark""] .nav-icon, html[data-theme=""dark""] .nav-item.active .nav-icon, html[data-theme=""dark""] .message-meta, html[data-theme=""dark""] .tips-icon, html[data-theme=""dark""] .home-feature-icon, html[data-theme=""dark""] .section-kicker, html[data-theme=""dark""] .eyebrow, html[data-theme=""dark""] .text-button, html[data-theme=""dark""] .footer a, html[data-theme=""dark""] .history-action",color,#34D399 !important,Semantic component palette
+1707,"html[data-theme=""dark""] .roblox-dot",background,#34D399 !important,Semantic component palette
+1712,"html[data-theme=""dark""] .text-button:hover, html[data-theme=""dark""] .footer a:hover, html[data-theme=""dark""] .quick-prompts button:hover",color,#10B981 !important,Semantic component palette
+1715,"html[data-theme=""dark""] .quick-prompts button:hover",border-color,#3B7058 !important,Semantic component palette
+1715,"html[data-theme=""dark""] .quick-prompts button:hover",background,#254B39 !important,Semantic component palette
+1721,"html[data-theme=""dark""] .prompt-wrap:focus-within, html[data-theme=""dark""] .history-toolbar select:focus, html[data-theme=""dark""] .settings-card input:focus",border-color,#34D399 !important,Semantic component palette
+1721,"html[data-theme=""dark""] .prompt-wrap:focus-within, html[data-theme=""dark""] .history-toolbar select:focus, html[data-theme=""dark""] .settings-card input:focus",box-shadow,"0 0 0 3px rgba(52,211,153,.16) !important",Semantic component palette
+1729,"html[data-theme=""dark""] .copy-button, html[data-theme=""dark""] .small-action, html[data-theme=""dark""] .home-create-account, html[data-theme=""dark""] .shift-button, html[data-theme=""dark""] .theme-button",color,#34D399 !important,Semantic component palette
+1729,"html[data-theme=""dark""] .copy-button, html[data-theme=""dark""] .small-action, html[data-theme=""dark""] .home-create-account, html[data-theme=""dark""] .shift-button, html[data-theme=""dark""] .theme-button",border-color,#3B7058 !important,Semantic component palette
+1737,"html[data-theme=""dark""] .copy-button:hover, html[data-theme=""dark""] .small-action:hover, html[data-theme=""dark""] .home-create-account:hover, html[data-theme=""dark""] .shift-button:hover, html[data-theme=""dark""] .theme-button:hover",color,#34D399 !important,Semantic component palette
+1737,"html[data-theme=""dark""] .copy-button:hover, html[data-theme=""dark""] .small-action:hover, html[data-theme=""dark""] .home-create-account:hover, html[data-theme=""dark""] .shift-button:hover, html[data-theme=""dark""] .theme-button:hover",background,#254B39 !important,Semantic component palette
+1746,"html[data-theme=""light""] .history-icon.action-warning, html[data-theme=""light""] .stat-icon.purple, html[data-theme=""light""] .message-box.action-warning .roblox-dot",color,#B45309 !important,Preserved moderation category palette without forced priority
+1746,"html[data-theme=""light""] .history-icon.action-warning, html[data-theme=""light""] .stat-icon.purple, html[data-theme=""light""] .message-box.action-warning .roblox-dot",background,#FEF3C7 !important,Preserved moderation category palette without forced priority
+1752,"html[data-theme=""light""] .history-icon.action-ban, html[data-theme=""light""] .stat-icon.red, html[data-theme=""light""] .message-box.action-ban .roblox-dot",color,#B91C1C !important,Preserved moderation category palette without forced priority
+1752,"html[data-theme=""light""] .history-icon.action-ban, html[data-theme=""light""] .stat-icon.red, html[data-theme=""light""] .message-box.action-ban .roblox-dot",background,#FEE2E2 !important,Preserved moderation category palette without forced priority
+1758,"html[data-theme=""light""] .history-icon.action-kick, html[data-theme=""light""] .stat-icon.orange, html[data-theme=""light""] .message-box.action-kick .roblox-dot",color,#C2410C !important,Preserved moderation category palette without forced priority
+1758,"html[data-theme=""light""] .history-icon.action-kick, html[data-theme=""light""] .stat-icon.orange, html[data-theme=""light""] .message-box.action-kick .roblox-dot",background,#FFEDD5 !important,Preserved moderation category palette without forced priority
+1764,"html[data-theme=""light""] .history-icon.action-jail, html[data-theme=""light""] .stat-icon.jail, html[data-theme=""light""] .message-box.action-jail .roblox-dot",color,#1D4ED8 !important,Preserved moderation category palette without forced priority
+1764,"html[data-theme=""light""] .history-icon.action-jail, html[data-theme=""light""] .stat-icon.jail, html[data-theme=""light""] .message-box.action-jail .roblox-dot",background,#DBEAFE !important,Preserved moderation category palette without forced priority
+1770,"html[data-theme=""light""] .history-icon.action-mute, html[data-theme=""light""] .stat-icon.mute, html[data-theme=""light""] .message-box.action-mute .roblox-dot",color,#7E22CE !important,Preserved moderation category palette without forced priority
+1770,"html[data-theme=""light""] .history-icon.action-mute, html[data-theme=""light""] .stat-icon.mute, html[data-theme=""light""] .message-box.action-mute .roblox-dot",background,#F3E8FF !important,Preserved moderation category palette without forced priority
+1776,"html[data-theme=""light""] .history-icon.action-load, html[data-theme=""light""] .stat-icon.load, html[data-theme=""light""] .message-box.action-load .roblox-dot",color,#047857 !important,Preserved moderation category palette without forced priority
+1776,"html[data-theme=""light""] .history-icon.action-load, html[data-theme=""light""] .stat-icon.load, html[data-theme=""light""] .message-box.action-load .roblox-dot",background,#D1FAE5 !important,Preserved moderation category palette without forced priority
+1783,"html[data-theme=""dark""] .history-icon.action-warning, html[data-theme=""dark""] .stat-icon.purple, html[data-theme=""dark""] .message-box.action-warning .roblox-dot",color,#FBBF24 !important,Preserved moderation category palette without forced priority
+1783,"html[data-theme=""dark""] .history-icon.action-warning, html[data-theme=""dark""] .stat-icon.purple, html[data-theme=""dark""] .message-box.action-warning .roblox-dot",background,#5A4315 !important,Preserved moderation category palette without forced priority
+1789,"html[data-theme=""dark""] .history-icon.action-ban, html[data-theme=""dark""] .stat-icon.red, html[data-theme=""dark""] .message-box.action-ban .roblox-dot",color,#FCA5A5 !important,Preserved moderation category palette without forced priority
+1789,"html[data-theme=""dark""] .history-icon.action-ban, html[data-theme=""dark""] .stat-icon.red, html[data-theme=""dark""] .message-box.action-ban .roblox-dot",background,#5B2028 !important,Preserved moderation category palette without forced priority
+1795,"html[data-theme=""dark""] .history-icon.action-kick, html[data-theme=""dark""] .stat-icon.orange, html[data-theme=""dark""] .message-box.action-kick .roblox-dot",color,#FB923C !important,Preserved moderation category palette without forced priority
+1795,"html[data-theme=""dark""] .history-icon.action-kick, html[data-theme=""dark""] .stat-icon.orange, html[data-theme=""dark""] .message-box.action-kick .roblox-dot",background,#5A2E16 !important,Preserved moderation category palette without forced priority
+1801,"html[data-theme=""dark""] .history-icon.action-jail, html[data-theme=""dark""] .stat-icon.jail, html[data-theme=""dark""] .message-box.action-jail .roblox-dot",color,#93C5FD !important,Preserved moderation category palette without forced priority
+1801,"html[data-theme=""dark""] .history-icon.action-jail, html[data-theme=""dark""] .stat-icon.jail, html[data-theme=""dark""] .message-box.action-jail .roblox-dot",background,#1F3552 !important,Preserved moderation category palette without forced priority
+1807,"html[data-theme=""dark""] .history-icon.action-mute, html[data-theme=""dark""] .stat-icon.mute, html[data-theme=""dark""] .message-box.action-mute .roblox-dot",color,#D8B4FE !important,Preserved moderation category palette without forced priority
+1807,"html[data-theme=""dark""] .history-icon.action-mute, html[data-theme=""dark""] .stat-icon.mute, html[data-theme=""dark""] .message-box.action-mute .roblox-dot",background,#3F2A56 !important,Preserved moderation category palette without forced priority
+1813,"html[data-theme=""dark""] .history-icon.action-load, html[data-theme=""dark""] .stat-icon.load, html[data-theme=""dark""] .message-box.action-load .roblox-dot",color,#34D399 !important,Preserved moderation category palette without forced priority
+1813,"html[data-theme=""dark""] .history-icon.action-load, html[data-theme=""dark""] .stat-icon.load, html[data-theme=""dark""] .message-box.action-load .roblox-dot",background,#1D3D2E !important,Preserved moderation category palette without forced priority
+1817,"html[data-theme=""light""] .message-box.action-warning .message-meta",color,#B45309 !important,Preserved moderation category palette without forced priority
+1818,"html[data-theme=""light""] .message-box.action-ban .message-meta",color,#B91C1C !important,Preserved moderation category palette without forced priority
+1819,"html[data-theme=""light""] .message-box.action-kick .message-meta",color,#C2410C !important,Preserved moderation category palette without forced priority
+1820,"html[data-theme=""light""] .message-box.action-jail .message-meta",color,#1D4ED8 !important,Preserved moderation category palette without forced priority
+1821,"html[data-theme=""light""] .message-box.action-mute .message-meta",color,#7E22CE !important,Preserved moderation category palette without forced priority
+1822,"html[data-theme=""light""] .message-box.action-load .message-meta",color,#047857 !important,Preserved moderation category palette without forced priority
+1823,"html[data-theme=""dark""] .message-box.action-warning .message-meta",color,#FBBF24 !important,Preserved moderation category palette without forced priority
+1824,"html[data-theme=""dark""] .message-box.action-ban .message-meta",color,#FCA5A5 !important,Preserved moderation category palette without forced priority
+1825,"html[data-theme=""dark""] .message-box.action-kick .message-meta",color,#FB923C !important,Preserved moderation category palette without forced priority
+1826,"html[data-theme=""dark""] .message-box.action-jail .message-meta",color,#93C5FD !important,Preserved moderation category palette without forced priority
+1827,"html[data-theme=""dark""] .message-box.action-mute .message-meta",color,#D8B4FE !important,Preserved moderation category palette without forced priority
+1828,"html[data-theme=""dark""] .message-box.action-load .message-meta",color,#34D399 !important,Preserved moderation category palette without forced priority
+1831,"html[data-theme=""light""] .history-action.action-warning",color,#92400E !important,Preserved moderation category palette without forced priority
+1831,"html[data-theme=""light""] .history-action.action-warning",background,#FEF3C7 !important,Preserved moderation category palette without forced priority
+1831,"html[data-theme=""light""] .history-action.action-warning",border-color,#F6D365 !important,Preserved moderation category palette without forced priority
+1832,"html[data-theme=""light""] .history-action.action-ban",color,#991B1B !important,Preserved moderation category palette without forced priority
+1832,"html[data-theme=""light""] .history-action.action-ban",background,#FEE2E2 !important,Preserved moderation category palette without forced priority
+1832,"html[data-theme=""light""] .history-action.action-ban",border-color,#FCA5A5 !important,Preserved moderation category palette without forced priority
+1833,"html[data-theme=""light""] .history-action.action-kick",color,#9A3412 !important,Preserved moderation category palette without forced priority
+1833,"html[data-theme=""light""] .history-action.action-kick",background,#FFEDD5 !important,Preserved moderation category palette without forced priority
+1833,"html[data-theme=""light""] .history-action.action-kick",border-color,#FDBA74 !important,Preserved moderation category palette without forced priority
+1834,"html[data-theme=""light""] .history-action.action-jail",color,#1E40AF !important,Preserved moderation category palette without forced priority
+1834,"html[data-theme=""light""] .history-action.action-jail",background,#DBEAFE !important,Preserved moderation category palette without forced priority
+1834,"html[data-theme=""light""] .history-action.action-jail",border-color,#93C5FD !important,Preserved moderation category palette without forced priority
+1835,"html[data-theme=""light""] .history-action.action-mute",color,#6B21A8 !important,Preserved moderation category palette without forced priority
+1835,"html[data-theme=""light""] .history-action.action-mute",background,#F3E8FF !important,Preserved moderation category palette without forced priority
+1835,"html[data-theme=""light""] .history-action.action-mute",border-color,#D8B4FE !important,Preserved moderation category palette without forced priority
+1836,"html[data-theme=""light""] .history-action.action-load",color,#065F46 !important,Preserved moderation category palette without forced priority
+1836,"html[data-theme=""light""] .history-action.action-load",background,#D1FAE5 !important,Preserved moderation category palette without forced priority
+1836,"html[data-theme=""light""] .history-action.action-load",border-color,#A7DCC2 !important,Preserved moderation category palette without forced priority
+1837,"html[data-theme=""dark""] .history-action.action-warning",color,#FDE68A !important,Preserved moderation category palette without forced priority
+1837,"html[data-theme=""dark""] .history-action.action-warning",background,#5A4315 !important,Preserved moderation category palette without forced priority
+1837,"html[data-theme=""dark""] .history-action.action-warning",border-color,#8A6A20 !important,Preserved moderation category palette without forced priority
+1838,"html[data-theme=""dark""] .history-action.action-ban",color,#FECACA !important,Preserved moderation category palette without forced priority
+1838,"html[data-theme=""dark""] .history-action.action-ban",background,#5B2028 !important,Preserved moderation category palette without forced priority
+1838,"html[data-theme=""dark""] .history-action.action-ban",border-color,#8C3A46 !important,Preserved moderation category palette without forced priority
+1839,"html[data-theme=""dark""] .history-action.action-kick",color,#FED7AA !important,Preserved moderation category palette without forced priority
+1839,"html[data-theme=""dark""] .history-action.action-kick",background,#5A2E16 !important,Preserved moderation category palette without forced priority
+1839,"html[data-theme=""dark""] .history-action.action-kick",border-color,#9A5225 !important,Preserved moderation category palette without forced priority
+1840,"html[data-theme=""dark""] .history-action.action-jail",color,#BFDBFE !important,Preserved moderation category palette without forced priority
+1840,"html[data-theme=""dark""] .history-action.action-jail",background,#1F3552 !important,Preserved moderation category palette without forced priority
+1840,"html[data-theme=""dark""] .history-action.action-jail",border-color,#41658F !important,Preserved moderation category palette without forced priority
+1841,"html[data-theme=""dark""] .history-action.action-mute",color,#E9D5FF !important,Preserved moderation category palette without forced priority
+1841,"html[data-theme=""dark""] .history-action.action-mute",background,#3F2A56 !important,Preserved moderation category palette without forced priority
+1841,"html[data-theme=""dark""] .history-action.action-mute",border-color,#71529A !important,Preserved moderation category palette without forced priority
+1842,"html[data-theme=""dark""] .history-action.action-load",color,#A7F3D0 !important,Preserved moderation category palette without forced priority
+1842,"html[data-theme=""dark""] .history-action.action-load",background,#1D3D2E !important,Preserved moderation category palette without forced priority
+1842,"html[data-theme=""dark""] .history-action.action-load",border-color,#3B7058 !important,Preserved moderation category palette without forced priority
+1846,"html[data-theme=""light""] .step-number, html[data-theme=""light""] .home-guide-step>span, html[data-theme=""light""] .keyboard-hint",color,#065F46 !important,Semantic component palette
+1846,"html[data-theme=""light""] .step-number, html[data-theme=""light""] .home-guide-step>span, html[data-theme=""light""] .keyboard-hint",background,#D1FAE5 !important,Semantic component palette
+1846,"html[data-theme=""light""] .step-number, html[data-theme=""light""] .home-guide-step>span, html[data-theme=""light""] .keyboard-hint",border-color,#A7DCC2 !important,Semantic component palette
+1853,"html[data-theme=""dark""] .step-number, html[data-theme=""dark""] .home-guide-step>span, html[data-theme=""dark""] .keyboard-hint",color,#34D399 !important,Semantic component palette
+1853,"html[data-theme=""dark""] .step-number, html[data-theme=""dark""] .home-guide-step>span, html[data-theme=""dark""] .keyboard-hint",background,#1D3D2E !important,Semantic component palette
+1853,"html[data-theme=""dark""] .step-number, html[data-theme=""dark""] .home-guide-step>span, html[data-theme=""dark""] .keyboard-hint",border-color,#3B7058 !important,Semantic component palette
+1869,"html[data-theme=""light""] .message-time, html[data-theme=""light""] .confidence, html[data-theme=""light""] .history-time, html[data-theme=""light""] .prompt-footer, html[data-theme=""light""] .quick-prompts>span, html[data-theme=""light""] .section-label small, html[data-theme=""light""] .home-hero p, html[data-theme=""light""] .home-note, html[data-theme=""light""] .home-features small, html[data-theme=""light""] .more, html[data-theme=""light""] .chevron, html[data-theme=""light""] .tips-card button",color,#536B5C !important,Semantic component palette
+1883,"html[data-theme=""dark""] .message-time, html[data-theme=""dark""] .confidence, html[data-theme=""dark""] .history-time, html[data-theme=""dark""] .prompt-footer, html[data-theme=""dark""] .quick-prompts>span, html[data-theme=""dark""] .section-label small, html[data-theme=""dark""] .home-hero p, html[data-theme=""dark""] .home-note, html[data-theme=""dark""] .home-features small, html[data-theme=""dark""] .more, html[data-theme=""dark""] .chevron, html[data-theme=""dark""] .tips-card button",color,#A3B8AB !important,Semantic component palette
+1887,"html[data-theme=""light""] .user-avatar, html[data-theme=""light""] .top-avatar",color,#065F46 !important,Semantic component palette
+1887,"html[data-theme=""light""] .user-avatar, html[data-theme=""light""] .top-avatar",background,#D1FAE5 !important,Semantic component palette
+1887,"html[data-theme=""light""] .user-avatar, html[data-theme=""light""] .top-avatar",border-color,#A7DCC2 !important,Semantic component palette
+1893,"html[data-theme=""dark""] .user-avatar, html[data-theme=""dark""] .top-avatar",color,#34D399 !important,Semantic component palette
+1893,"html[data-theme=""dark""] .user-avatar, html[data-theme=""dark""] .top-avatar",background,#1D3D2E !important,Semantic component palette
+1893,"html[data-theme=""dark""] .user-avatar, html[data-theme=""dark""] .top-avatar",border-color,#3B7058 !important,Semantic component palette
+1901,"html[data-theme=""light""] .sidebar .shift-tracker",background,#FFFFFF !important,Semantic component palette
+1901,"html[data-theme=""light""] .sidebar .shift-tracker",border-color,#D8E5DD !important,Semantic component palette
+1905,"html[data-theme=""light""] .sidebar .shift-button",color,#065F46 !important,Semantic component palette
+1905,"html[data-theme=""light""] .sidebar .shift-button",background,#D1FAE5 !important,Semantic component palette
+1905,"html[data-theme=""light""] .sidebar .shift-button",border-color,#A7DCC2 !important,Semantic component palette
+1910,"html[data-theme=""light""] .sidebar .shift-button:hover",background,#B7F0D2 !important,Semantic component palette
+1913,"html[data-theme=""dark""] .sidebar .shift-tracker",background,#1B2821 !important,Semantic component palette
+1913,"html[data-theme=""dark""] .sidebar .shift-tracker",border-color,#314239 !important,Semantic component palette
+1917,"html[data-theme=""dark""] .sidebar .shift-button",color,#34D399 !important,Semantic component palette
+1917,"html[data-theme=""dark""] .sidebar .shift-button",background,#1D3D2E !important,Semantic component palette
+1917,"html[data-theme=""dark""] .sidebar .shift-button",border-color,#3B7058 !important,Semantic component palette
+1922,"html[data-theme=""dark""] .sidebar .shift-button:hover",background,#254B39 !important,Semantic component palette
+1931,.message-box p.is-editable,outline,0,Semantic component palette
+1931,.message-box p.is-editable,border-radius,5px,Optional custom radius
+1937,.message-limit,color,var(--theme-text-soft),Semantic component palette
+1942,.helpful-hint-note,color,var(--theme-text-soft),Semantic component palette
+1949,.helpful-space-note,border,1px solid var(--theme-border),Structural border
+1949,.helpful-space-note,border-radius,10px,Optional custom radius
+1949,.helpful-space-note,color,var(--theme-text-soft),Semantic component palette
+1949,.helpful-space-note,background,var(--theme-surface-alt),Semantic component palette
+1958,.hint-toggle,display,flex !important,Retained layout or visibility constraint
+1958,.hint-toggle,color,var(--theme-text-soft) !important,Semantic component palette
+1958,.hint-toggle,font,11px var(--sans) !important,Retained layout or visibility constraint
+1958,.hint-toggle,letter-spacing,0 !important,Retained layout or visibility constraint
+1967,.hint-toggle input,width,16px !important,Retained layout or visibility constraint
+1967,.hint-toggle input,accent-color,var(--theme-accent),Semantic component palette
+1972,"html[data-theme=""light""] .message-box p.is-editable:focus",outline,2px solid #A7DCC2,Semantic component palette
+1972,"html[data-theme=""light""] .message-box p.is-editable:focus",background,#F3F7F4,Semantic component palette
+1977,"html[data-theme=""dark""] .message-box p.is-editable:focus",outline,2px solid #3B7058,Semantic component palette
+1977,"html[data-theme=""dark""] .message-box p.is-editable:focus",background,#203229,Semantic component palette
+1983,"html[data-theme=""light""] .copy-button:disabled, html[data-theme=""dark""] .copy-button:disabled",color,var(--theme-text-soft) !important,Semantic component palette
+1983,"html[data-theme=""light""] .copy-button:disabled, html[data-theme=""dark""] .copy-button:disabled",background,var(--theme-surface-alt) !important,Semantic component palette
+1983,"html[data-theme=""light""] .copy-button:disabled, html[data-theme=""dark""] .copy-button:disabled",border-color,var(--theme-border) !important,Semantic component palette
+1983,"html[data-theme=""light""] .copy-button:disabled, html[data-theme=""dark""] .copy-button:disabled",box-shadow,none !important,Semantic component palette
+1998,.history-empty-prompt h2,color,var(--theme-text),Semantic component palette
+2003,.history-empty-prompt p,color,var(--theme-text-soft),Semantic component palette
+2012,.copy-history-button,border,1px solid var(--theme-border),Structural border
+2012,.copy-history-button,border-radius,6px,Optional custom radius
+2012,.copy-history-button,color,var(--theme-accent-text),Semantic component palette
+2012,.copy-history-button,background,var(--theme-surface-alt),Semantic component palette
+2023,.copy-history-button:hover,filter,brightness(1.08),Semantic component palette
+2047,.sidebar-identity-stack,border,1px solid var(--theme-border),Structural border
+2047,.sidebar-identity-stack,border-radius,12px,Optional custom radius
+2047,.sidebar-identity-stack,background,var(--theme-surface),Semantic component palette
+2054,.sidebar-identity-stack .user-row,border-bottom,1px solid var(--theme-border),Structural border
+2069,.sidebar-identity-stack .user-row .chevron,display,block !important,Retained layout or visibility constraint
+2095,.sidebar-identity-stack .combined-group select,outline,0,Semantic component palette
+2095,.sidebar-identity-stack .combined-group select,color,var(--theme-text-soft),Semantic component palette
+2095,.sidebar-identity-stack .combined-group select,background,transparent,Semantic component palette
+2107,.sidebar-identity-stack .combined-group select option,color,var(--theme-text),Semantic component palette
+2107,.sidebar-identity-stack .combined-group select option,background,var(--theme-surface),Semantic component palette
+2111,.sidebar-identity-stack .user-row .chevron,color,var(--theme-accent-text),Semantic component palette
+2120,"html[data-theme=""light""] .home-guide, html[data-theme=""light""] .sidebar-identity-stack",background,#FFFFFF !important,Semantic component palette
+2120,"html[data-theme=""light""] .home-guide, html[data-theme=""light""] .sidebar-identity-stack",border-color,#D8E5DD !important,Semantic component palette
+2120,"html[data-theme=""light""] .home-guide, html[data-theme=""light""] .sidebar-identity-stack",color,#14251B !important,Semantic component palette
+2126,"html[data-theme=""dark""] .home-guide, html[data-theme=""dark""] .sidebar-identity-stack",background,#1B2821 !important,Semantic component palette
+2126,"html[data-theme=""dark""] .home-guide, html[data-theme=""dark""] .sidebar-identity-stack",border-color,#314239 !important,Semantic component palette
+2126,"html[data-theme=""dark""] .home-guide, html[data-theme=""dark""] .sidebar-identity-stack",color,#F0FDF4 !important,Semantic component palette
+2132,"html[data-theme=""dark""] .home-guide h2, html[data-theme=""dark""] .sidebar-identity-stack .user-info strong",color,#F0FDF4 !important,Semantic component palette
+2136,"html[data-theme=""light""] .home-guide h2, html[data-theme=""light""] .sidebar-identity-stack .user-info strong",color,#14251B !important,Semantic component palette
+2140,"html[data-theme=""dark""] .home-guide-step p, html[data-theme=""dark""] .sidebar-identity-stack .combined-group select",color,#A3B8AB !important,Semantic component palette
+2144,"html[data-theme=""light""] .home-guide-step p, html[data-theme=""light""] .sidebar-identity-stack .combined-group select",color,#536B5C !important,Semantic component palette
+2149,"html[data-theme=""light""] .signin-view",color,#14251B,Semantic component palette
+2153,"html[data-theme=""light""] .signin-view .signin-page-heading h1, html[data-theme=""light""] .signin-card label",color,#14251B !important,Semantic component palette
+2156,"html[data-theme=""light""] .signin-card input",color,#14251B !important,Semantic component palette
+2156,"html[data-theme=""light""] .signin-card input",background,#FFFFFF !important,Semantic component palette
+2156,"html[data-theme=""light""] .signin-card input",border-color,#D8E5DD !important,Semantic component palette
+2163,"html[data-theme=""light""] .signin-card input::placeholder, html[data-theme=""light""] .signin-card .auth-message, html[data-theme=""light""] .signin-actions::after",color,#536B5C !important,Semantic component palette
+2167,"html[data-theme=""light""] .signin-actions #auth-reset, html[data-theme=""light""] .signin-actions #auth-sign-up",color,#047857 !important,Semantic component palette
+2170,"html[data-theme=""light""] .signin-actions #auth-sign-in",color,#FFFFFF !important,Semantic component palette
+2170,"html[data-theme=""light""] .signin-actions #auth-sign-in",background,#047857 !important,Semantic component palette
+2174,"html[data-theme=""light""] .signin-actions #auth-sign-in:hover",background,#065F46 !important,Semantic component palette
+2177,"html[data-theme=""light""] .signin-actions #auth-sign-up",border-color,#047857 !important,Semantic component palette
+2180,"html[data-theme=""light""] .signin-actions #auth-sign-up:hover",color,#065F46 !important,Semantic component palette
+2180,"html[data-theme=""light""] .signin-actions #auth-sign-up:hover",background,#D1FAE5 !important,Semantic component palette
+2185,"html[data-theme=""dark""] .signin-view",color,#F0FDF4,Semantic component palette
+2189,"html[data-theme=""dark""] .signin-view .signin-page-heading h1, html[data-theme=""dark""] .signin-card label",color,#F0FDF4 !important,Semantic component palette
+2192,"html[data-theme=""dark""] .signin-card input",color,#F0FDF4 !important,Semantic component palette
+2192,"html[data-theme=""dark""] .signin-card input",background,#151E19 !important,Semantic component palette
+2192,"html[data-theme=""dark""] .signin-card input",border-color,#314239 !important,Semantic component palette
+2199,"html[data-theme=""dark""] .signin-card input::placeholder, html[data-theme=""dark""] .signin-card .auth-message, html[data-theme=""dark""] .signin-actions::after",color,#A3B8AB !important,Semantic component palette
+2203,"html[data-theme=""dark""] .signin-actions #auth-reset, html[data-theme=""dark""] .signin-actions #auth-sign-up",color,#34D399 !important,Semantic component palette
+2206,"html[data-theme=""dark""] .signin-actions #auth-sign-in",color,#101714 !important,Semantic component palette
+2206,"html[data-theme=""dark""] .signin-actions #auth-sign-in",background,#34D399 !important,Semantic component palette
+2210,"html[data-theme=""dark""] .signin-actions #auth-sign-in:hover",background,#10B981 !important,Semantic component palette
+2213,"html[data-theme=""dark""] .signin-actions #auth-sign-up",border-color,#34D399 !important,Semantic component palette
+2216,"html[data-theme=""dark""] .signin-actions #auth-sign-up:hover",color,#F0FDF4 !important,Semantic component palette
+2216,"html[data-theme=""dark""] .signin-actions #auth-sign-up:hover",background,#1D3D2E !important,Semantic component palette
+2225,"html[data-theme=""light""] .signin-view .signin-card, html[data-theme=""dark""] .signin-view .signin-card",background,transparent !important,Semantic component palette
+2225,"html[data-theme=""light""] .signin-view .signin-card, html[data-theme=""dark""] .signin-view .signin-card",border-color,transparent !important,Semantic component palette
+2225,"html[data-theme=""light""] .signin-view .signin-card, html[data-theme=""dark""] .signin-view .signin-card",box-shadow,none !important,Semantic component palette
+2254,".history-view .message-history-card > .recent-heading, .history-view .shift-history-card > .recent-heading",border-bottom,1px solid var(--theme-border),Structural border
+2268,.prompt-highlight,color,transparent,Semantic component palette
+2273,.prompt-wrap textarea,color,transparent !important,Semantic component palette
+2273,.prompt-wrap textarea,-webkit-text-fill-color,transparent !important,Semantic component palette
+2273,.prompt-wrap textarea,caret-color,var(--theme-accent-text),Semantic component palette
+2278,.prompt-wrap textarea::selection,background,"color-mix(in srgb,var(--theme-accent-text) 28%,transparent)",Semantic component palette
+2279,.prompt-token-username,color,#60A5FA,Recognition controls and contrast-aware defaults
+2280,.prompt-token-punishment,color,#FACC15,Recognition controls and contrast-aware defaults
+2281,.prompt-token-violation,color,#F87171,Recognition controls and contrast-aware defaults
+2282,.prompt-legend,color,var(--theme-text-soft),Semantic component palette
+2286,.prompt-legend span::before,background,currentColor,Semantic component palette
+2287,.prompt-legend-username,color,#60A5FA,Recognition controls and contrast-aware defaults
+2288,.prompt-legend-punishment,color,#FACC15,Recognition controls and contrast-aware defaults
+2289,.prompt-legend-violation,color,#F87171,Recognition controls and contrast-aware defaults
+2290,.command-suggestions,border,1px solid var(--theme-border),Structural border
+2290,.command-suggestions,border-radius,10px,Optional custom radius
+2290,.command-suggestions,background,var(--theme-surface),Semantic component palette
+2290,.command-suggestions,box-shadow,"0 12px 28px rgba(16,23,20,.18)",Semantic component palette
+2308,.command-suggestion,border,1px solid transparent,Structural border
+2308,.command-suggestion,border-radius,7px,Optional custom radius
+2308,.command-suggestion,color,var(--theme-text),Semantic component palette
+2308,.command-suggestion,background,transparent,Semantic component palette
+2324,".command-suggestion:hover, .command-suggestion.is-highlighted",color,var(--theme-text),Semantic component palette
+2324,".command-suggestion:hover, .command-suggestion.is-highlighted",background,var(--theme-accent-bg),Semantic component palette
+2324,".command-suggestion:hover, .command-suggestion.is-highlighted",border-color,var(--theme-border),Semantic component palette
+2329,.command-suggestion-code,color,var(--theme-accent-text),Semantic component palette
+2341,.command-suggestion-kind,color,var(--theme-text-soft),Semantic component palette
+2351,.command-feedback.is-warning,color,#B45309 !important,Semantic component palette
+2352,.command-feedback.is-error,color,#B91C1C !important,Semantic component palette
+2353,.command-feedback.is-warning .green-dot,background,#B45309,Semantic component palette
+2353,.command-feedback.is-warning .green-dot,box-shadow,0 0 9px #B45309,Semantic component palette
+2354,.command-feedback.is-error .green-dot,background,#B91C1C,Semantic component palette
+2354,.command-feedback.is-error .green-dot,box-shadow,0 0 9px #B91C1C,Semantic component palette
+2355,"html[data-theme=""dark""] .command-feedback.is-warning",color,#FBBF24 !important,Semantic component palette
+2356,"html[data-theme=""dark""] .command-feedback.is-error",color,#FCA5A5 !important,Semantic component palette
+2357,"html[data-theme=""dark""] .command-feedback.is-warning .green-dot",background,#FBBF24,Semantic component palette
+2357,"html[data-theme=""dark""] .command-feedback.is-warning .green-dot",box-shadow,0 0 9px #FBBF24,Semantic component palette
+2358,"html[data-theme=""dark""] .command-feedback.is-error .green-dot",background,#FCA5A5,Semantic component palette
+2358,"html[data-theme=""dark""] .command-feedback.is-error .green-dot",box-shadow,0 0 9px #FCA5A5,Semantic component palette
+2359,"html[data-theme=""dark""] .command-suggestions",box-shadow,"0 14px 32px rgba(0,0,0,.35)",Semantic component palette
+2397,.groups-view .card h2,color,var(--theme-text),Semantic component palette
+2412,".groups-active-badge select, .group-management-form input, .group-doc-card input, .group-doc-card textarea",border,1px solid var(--theme-border),Structural border
+2412,".groups-active-badge select, .group-management-form input, .group-doc-card input, .group-doc-card textarea",border-radius,8px,Optional custom radius
+2412,".groups-active-badge select, .group-management-form input, .group-doc-card input, .group-doc-card textarea",background,var(--theme-input),Semantic component palette
+2412,".groups-active-badge select, .group-management-form input, .group-doc-card input, .group-doc-card textarea",color,var(--theme-text),Semantic component palette
+2426,".groups-view :is(input,textarea)::placeholder",color,var(--theme-text-soft),Semantic component palette
+2429,".groups-view :is(input,textarea,select):focus",outline,2px solid var(--theme-accent-text),Semantic component palette
+2439,.group-management-form label,color,var(--theme-text-soft),Semantic component palette
+2448,.groups-view .group-row,border-color,var(--theme-border),Semantic component palette
+2457,.groups-view .group-row strong,color,var(--theme-text),Semantic component palette
+2462,.groups-view .active-group-label,background,var(--theme-accent-bg),Semantic component palette
+2462,.groups-view .active-group-label,color,var(--theme-accent-text),Semantic component palette
+2462,.groups-view .active-group-label,border-radius,12px,Optional custom radius
+2470,".groups-view .delete-group-button, .groups-view .config-remove",color,var(--theme-text-soft),Semantic component palette
+2470,".groups-view .delete-group-button, .groups-view .config-remove",border-color,var(--theme-border),Semantic component palette
+2477,".groups-view .delete-group-button:hover:enabled, .groups-view .config-remove:hover",color,white,Semantic component palette
+2477,".groups-view .delete-group-button:hover:enabled, .groups-view .config-remove:hover",background,#991B1B,Semantic component palette
+2477,".groups-view .delete-group-button:hover:enabled, .groups-view .config-remove:hover",border-radius,6px,Optional custom radius
+2488,".group-doc-heading span, .group-config-current",color,var(--theme-accent-text),Semantic component palette
+2488,".group-doc-heading span, .group-config-current",background,var(--theme-accent-bg),Semantic component palette
+2488,".group-doc-heading span, .group-config-current",border-radius,7px,Optional custom radius
+2505,.group-doc-status,color,var(--theme-text-soft),Semantic component palette
+2528,".group-config-heading p, .config-help",color,var(--theme-text-soft),Semantic component palette
+2534,.group-config-tabs,border-bottom,1px solid var(--theme-border),Structural border
+2541,.group-config-tab,border,1px solid transparent,Structural border
+2541,.group-config-tab,border-radius,7px,Optional custom radius
+2541,.group-config-tab,color,var(--theme-text-soft),Semantic component palette
+2541,.group-config-tab,background,transparent,Semantic component palette
+2550,".group-config-tab:hover, .group-config-tab.is-active",border-color,var(--theme-border),Semantic component palette
+2550,".group-config-tab:hover, .group-config-tab.is-active",color,var(--theme-accent-text),Semantic component palette
+2550,".group-config-tab:hover, .group-config-tab.is-active",background,var(--theme-accent-bg),Semantic component palette
+2564,.group-config-section-heading h3,color,var(--theme-text),Semantic component palette
+2577,.config-row,border,1px solid var(--theme-border),Structural border
+2577,.config-row,border-radius,8px,Optional custom radius
+2577,.config-row,background,var(--theme-surface-alt),Semantic component palette
+2600,.config-row label,color,var(--theme-text-soft),Semantic component palette
+2607,".config-row input, .config-row textarea",border,1px solid var(--theme-border),Structural border
+2607,".config-row input, .config-row textarea",border-radius,6px,Optional custom radius
+2607,".config-row input, .config-row textarea",outline,0,Semantic component palette
+2607,".config-row input, .config-row textarea",background,var(--theme-input),Semantic component palette
+2607,".config-row input, .config-row textarea",color,var(--theme-text),Semantic component palette
+2629,".config-row input:focus, .config-row textarea:focus",border-color,var(--theme-accent-text),Semantic component palette
+2629,".config-row input:focus, .config-row textarea:focus",box-shadow,"0 0 0 3px rgba(52,211,153,.14)",Semantic component palette
+2637,.config-remove,border,1px solid var(--theme-border),Structural border
+2637,.config-remove,border-radius,6px,Optional custom radius
+2637,.config-remove,background,transparent,Semantic component palette
+2646,.config-empty,border,1px dashed var(--theme-border),Structural border
+2646,.config-empty,border-radius,7px,Optional custom radius
+2646,.config-empty,color,var(--theme-text-soft),Semantic component palette
+2654,.config-help code,color,var(--theme-accent-text),Semantic component palette
+2710,.sidebar-identity-stack,border-radius,10px,Optional custom radius
+2725,".sidebar-identity-stack .user-row::before,   .sidebar-identity-stack .workspace-card::before",color,var(--theme-accent-text),Semantic component palette
+2732,.sidebar-identity-stack .user-row .chevron,display,none !important,Retained layout or visibility constraint
+2763,.delete-shift-button,border,1px solid var(--theme-border),Structural border
+2763,.delete-shift-button,border-radius,6px,Optional custom radius
+2763,.delete-shift-button,color,var(--theme-text-soft),Semantic component palette
+2763,.delete-shift-button,background,var(--theme-surface-alt),Semantic component palette
+2775,"html[data-theme=""light""] .delete-shift-button",color,#536B5C !important,Semantic component palette
+2775,"html[data-theme=""light""] .delete-shift-button",background,#EEF5F1 !important,Semantic component palette
+2775,"html[data-theme=""light""] .delete-shift-button",border-color,#D8E5DD !important,Semantic component palette
+2780,"html[data-theme=""dark""] .delete-shift-button",color,#A3B8AB !important,Semantic component palette
+2780,"html[data-theme=""dark""] .delete-shift-button",background,#203229 !important,Semantic component palette
+2780,"html[data-theme=""dark""] .delete-shift-button",border-color,#314239 !important,Semantic component palette
+2785,.delete-shift-button:hover,color,#9F1239,Semantic component palette
+2785,.delete-shift-button:hover,border-color,#F2B8C6,Semantic component palette
+2785,.delete-shift-button:hover,background,#FFF1F2,Semantic component palette
+2790,"html[data-theme=""light""] .shift-history-meta > span",color,#536B5C !important,Semantic component palette
+2790,"html[data-theme=""light""] .shift-history-meta > span",font,9px var(--mono) !important,Merged shared shift metadata typography
+2794,"html[data-theme=""dark""] .shift-history-meta > span",color,#A3B8AB !important,Semantic component palette
+2794,"html[data-theme=""dark""] .shift-history-meta > span",font,8px var(--mono) !important,Merged shared shift metadata typography
+2794,"html[data-theme=""dark""] .shift-history-meta > span",line-height,1.3 !important,Retained layout or visibility constraint
+2799,"html[data-theme=""light""] .shift-history-meta > span",font,8px var(--mono) !important,Merged shared shift metadata typography
+2799,"html[data-theme=""light""] .shift-history-meta > span",line-height,1.3 !important,Retained layout or visibility constraint
+2803,"html[data-theme=""light""] .delete-shift-button:hover",color,#991B1B !important,Semantic component palette
+2803,"html[data-theme=""light""] .delete-shift-button:hover",border-color,#FCA5A5 !important,Semantic component palette
+2803,"html[data-theme=""light""] .delete-shift-button:hover",background,#FEE2E2 !important,Semantic component palette
+2808,"html[data-theme=""dark""] .delete-shift-button:hover",color,#FECACA !important,Semantic component palette
+2808,"html[data-theme=""dark""] .delete-shift-button:hover",border-color,#71404A !important,Semantic component palette
+2808,"html[data-theme=""dark""] .delete-shift-button:hover",background,#3B2028 !important,Semantic component palette
+2815,"html[data-theme=""light""] .account-modal-backdrop",background,"rgba(20,37,27,.30) !important",Semantic component palette
+2818,"html[data-theme=""dark""] .account-modal-backdrop",background,"rgba(16,23,20,.76) !important",Semantic component palette
+2821,"html[data-theme=""light""] .account-modal",background,#FFFFFF !important,Semantic component palette
+2821,"html[data-theme=""light""] .account-modal",color,#14251B !important,Semantic component palette
+2821,"html[data-theme=""light""] .account-modal",border-color,#047857 !important,Semantic component palette
+2821,"html[data-theme=""light""] .account-modal",box-shadow,"0 0 0 5px rgba(4,120,87,.14),0 24px 70px rgba(20,37,27,.28) !important",Semantic component palette
+2827,"html[data-theme=""dark""] .account-modal",background,#1B2821 !important,Semantic component palette
+2827,"html[data-theme=""dark""] .account-modal",color,#F0FDF4 !important,Semantic component palette
+2827,"html[data-theme=""dark""] .account-modal",border-color,#34D399 !important,Semantic component palette
+2827,"html[data-theme=""dark""] .account-modal",box-shadow,"0 0 0 5px rgba(52,211,153,.14),0 24px 70px rgba(0,0,0,.42) !important",Semantic component palette
+2833,"html[data-theme=""light""] .account-modal h2",color,#14251B !important,Semantic component palette
+2834,"html[data-theme=""dark""] .account-modal h2",color,#F0FDF4 !important,Semantic component palette
+2835,"html[data-theme=""light""] .account-modal p",color,#536B5C !important,Semantic component palette
+2836,"html[data-theme=""dark""] .account-modal p",color,#A3B8AB !important,Semantic component palette
+2837,"html[data-theme=""light""] .account-modal .modal-secondary",color,#536B5C !important,Semantic component palette
+2837,"html[data-theme=""light""] .account-modal .modal-secondary",background,#EEF5F1 !important,Semantic component palette
+2837,"html[data-theme=""light""] .account-modal .modal-secondary",border-color,#D8E5DD !important,Semantic component palette
+2842,"html[data-theme=""dark""] .account-modal .modal-secondary",color,#A3B8AB !important,Semantic component palette
+2842,"html[data-theme=""dark""] .account-modal .modal-secondary",background,#203229 !important,Semantic component palette
+2842,"html[data-theme=""dark""] .account-modal .modal-secondary",border-color,#314239 !important,Semantic component palette
+2847,"html[data-theme=""light""] .account-modal .modal-secondary:hover",background,#D1FAE5 !important,Semantic component palette
+2847,"html[data-theme=""light""] .account-modal .modal-secondary:hover",color,#065F46 !important,Semantic component palette
+2848,"html[data-theme=""dark""] .account-modal .modal-secondary:hover",background,#254B39 !important,Semantic component palette
+2848,"html[data-theme=""dark""] .account-modal .modal-secondary:hover",color,#F0FDF4 !important,Semantic component palette
+2867,"html[data-theme=""light""] .top-avatar, html[data-theme=""light""] .user-avatar",color,#047857 !important,Semantic component palette
+2867,"html[data-theme=""light""] .top-avatar, html[data-theme=""light""] .user-avatar",background,#D1FAE5 !important,Semantic component palette
+2867,"html[data-theme=""light""] .top-avatar, html[data-theme=""light""] .user-avatar",border-color,#A7DCC2 !important,Semantic component palette
+2873,"html[data-theme=""dark""] .top-avatar, html[data-theme=""dark""] .user-avatar",color,#34D399 !important,Semantic component palette
+2873,"html[data-theme=""dark""] .top-avatar, html[data-theme=""dark""] .user-avatar",background,#1D3D2E !important,Semantic component palette
+2873,"html[data-theme=""dark""] .top-avatar, html[data-theme=""dark""] .user-avatar",border-color,#3B7058 !important,Semantic component palette
+2878,"html[data-theme=""light""] .ai-badge",color,#065F46 !important,Semantic component palette
+2878,"html[data-theme=""light""] .ai-badge",background,#D1FAE5 !important,Semantic component palette
+2878,"html[data-theme=""light""] .ai-badge",border-color,#A7DCC2 !important,Semantic component palette
+2883,"html[data-theme=""light""] .ai-badge span",color,#047857 !important,Semantic component palette
+2886,"html[data-theme=""dark""] .ai-badge",color,#34D399 !important,Semantic component palette
+2886,"html[data-theme=""dark""] .ai-badge",background,#1D3D2E !important,Semantic component palette
+2886,"html[data-theme=""dark""] .ai-badge",border-color,#3B7058 !important,Semantic component palette
+2891,"html[data-theme=""dark""] .ai-badge span",color,#34D399 !important,Semantic component palette
+2896,"html[data-theme=""light""] .sparkle, html[data-theme=""light""] .home-orbit, html[data-theme=""light""] .orbit-two",color,#047857 !important,Semantic component palette
+2896,"html[data-theme=""light""] .sparkle, html[data-theme=""light""] .home-orbit, html[data-theme=""light""] .orbit-two",border-color,"rgba(4,120,87,.18) !important",Semantic component palette
+2902,"html[data-theme=""dark""] .sparkle, html[data-theme=""dark""] .home-orbit, html[data-theme=""dark""] .orbit-two",color,#34D399 !important,Semantic component palette
+2902,"html[data-theme=""dark""] .sparkle, html[data-theme=""dark""] .home-orbit, html[data-theme=""dark""] .orbit-two",border-color,"rgba(52,211,153,.18) !important",Semantic component palette
+2906,"html[data-theme=""light""] .home-mark .brand-mark",box-shadow,"0 10px 32px rgba(4,120,87,.24) !important",Semantic component palette
+2909,"html[data-theme=""dark""] .home-mark .brand-mark",box-shadow,"0 10px 32px rgba(16,185,129,.24) !important",Semantic component palette
+2913,"html[data-theme=""light""] .group-config-tab:hover, html[data-theme=""light""] .group-config-tab.is-active",color,#065F46 !important,Semantic component palette
+2913,"html[data-theme=""light""] .group-config-tab:hover, html[data-theme=""light""] .group-config-tab.is-active",background,#D1FAE5 !important,Semantic component palette
+2913,"html[data-theme=""light""] .group-config-tab:hover, html[data-theme=""light""] .group-config-tab.is-active",border-color,#A7DCC2 !important,Semantic component palette
+2919,"html[data-theme=""dark""] .group-config-tab:hover, html[data-theme=""dark""] .group-config-tab.is-active",color,#34D399 !important,Semantic component palette
+2919,"html[data-theme=""dark""] .group-config-tab:hover, html[data-theme=""dark""] .group-config-tab.is-active",background,#1D3D2E !important,Semantic component palette
+2919,"html[data-theme=""dark""] .group-config-tab:hover, html[data-theme=""dark""] .group-config-tab.is-active",border-color,#3B7058 !important,Semantic component palette
+2924,"html[data-theme=""light""] .notification-dot",background,#10B981 !important,Semantic component palette
+2924,"html[data-theme=""light""] .notification-dot",box-shadow,"0 0 8px rgba(16,185,129,.45) !important",Semantic component palette
+2928,"html[data-theme=""dark""] .notification-dot",background,#34D399 !important,Semantic component palette
+2928,"html[data-theme=""dark""] .notification-dot",box-shadow,"0 0 8px rgba(52,211,153,.45) !important",Semantic component palette
+2933,.settings-card #bug-report-input,color,var(--theme-text),Semantic component palette
+2933,.settings-card #bug-report-input,background,var(--theme-input),Semantic component palette
+2933,.settings-card #bug-report-input,border,1px solid var(--theme-border),Structural border
+2933,.settings-card #bug-report-input,border-radius,7px,Optional custom radius
+2966,".page-heading h1, .history-page-heading h1, .signin-view .signin-page-heading h1, .home-hero h1",font-size,32px !important,Retained layout or visibility constraint
+2975,".card h2, .card h3, .history-group-heading h2, .home-guide-heading h2, .history-empty-prompt h2, .result-header h2, .recent-heading h2, .groups-view .card h2, .group-config-section-heading h3",font-size,20px !important,Retained layout or visibility constraint
+2977,"p, .developer-note",font-size,16px !important,Retained layout or visibility constraint
+2995,".eyebrow, .home-hero .eyebrow, .section-kicker, .message-meta, .prompt-footer, .quick-prompts > span, .settings-card label, .signin-card label, .group-management-form label, .config-row label, .group-doc-status, .shift-kicker, .history-total, .history-date, .history-time, .mini-stats small, .developer-grid span, .card small",font-size,12px !important,Retained layout or visibility constraint
+2997,.nav-item,font-size,16px !important,Retained layout or visibility constraint
+3007,".small-action, .generate-button, .copy-button, .text-button, .quick-prompts button, .shift-button, .theme-button, .group-config-tab, .copy-history-button",font-size,14px !important,Retained layout or visibility constraint
+3008,.mini-stats strong,font-size,22px !important,Retained layout or visibility constraint
+3012,".section-label strong, .tips-card strong, .home-guide-step strong",font-size,20px !important,Retained layout or visibility constraint
+3026,".prompt-wrap textarea, .settings-card input, .settings-card select, .group-doc-search, .group-doc-card textarea, .config-row input, .config-row textarea, .history-toolbar select, #generated-message",font-size,16px !important,Retained layout or visibility constraint
+3029,".empty-history, .history-copy strong, .history-full-item strong",font-size,16px !important,Retained layout or visibility constraint
+3031,"#dev-history-count, .dev-stat-row strong",font-size,22px !important,Retained layout or visibility constraint
+3054,.today-stats > div,border-left,1px solid var(--theme-border),Structural border
+3054,.today-stats > div,border-top,1px solid var(--theme-border),Structural border
+3058,.today-stats > div:nth-of-type(n+2),border-top,1px solid var(--theme-border),Structural border
+3062,html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action),color,var(--theme-accent-contrast) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3062,html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action),background,"linear-gradient(100deg,var(--theme-accent-text),color-mix(in srgb,var(--theme-accent-text) 68%,white)) !important",Removed exclusion chain. Use action variants and independent hover / disabled paints
+3062,html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action),border-color,"color-mix(in srgb,var(--theme-accent-text) 68%,white) !important",Removed exclusion chain. Use action variants and independent hover / disabled paints
+3067,html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover,color,var(--theme-accent-contrast) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3067,html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover,background,"linear-gradient(100deg,color-mix(in srgb,var(--theme-accent-text) 82%,black),var(--theme-accent-text)) !important",Removed exclusion chain. Use action variants and independent hover / disabled paints
+3067,html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover,border-color,"color-mix(in srgb,var(--theme-accent-text) 48%,white) !important",Removed exclusion chain. Use action variants and independent hover / disabled paints
+3072,html[data-theme] button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):focus-visible,outline,2px solid var(--theme-accent-text) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3076,html[data-theme] .developer-link,color,var(--theme-accent-contrast) !important,Semantic component palette
+3076,html[data-theme] .developer-link,background,"linear-gradient(100deg,var(--theme-accent-dark),var(--theme-accent-light)) !important",Semantic component palette
+3076,html[data-theme] .developer-link,border-color,var(--theme-accent-light) !important,Semantic component palette
+3082,"html[data-theme] button:disabled, html[data-theme] button:disabled:hover",color,var(--theme-text-soft) !important,Semantic component palette
+3082,"html[data-theme] button:disabled, html[data-theme] button:disabled:hover",background,var(--theme-surface-alt) !important,Semantic component palette
+3082,"html[data-theme] button:disabled, html[data-theme] button:disabled:hover",border-color,var(--theme-border) !important,Semantic component palette
+3082,"html[data-theme] button:disabled, html[data-theme] button:disabled:hover",filter,none,Semantic component palette
+3091,html[data-theme] .quick-prompts button,color,var(--theme-text-soft) !important,Semantic component palette
+3091,html[data-theme] .quick-prompts button,background,var(--theme-surface-alt) !important,Semantic component palette
+3091,html[data-theme] .quick-prompts button,border-color,var(--theme-border) !important,Semantic component palette
+3096,html[data-theme] .quick-prompts button:hover,color,var(--theme-accent-text) !important,Semantic component palette
+3096,html[data-theme] .quick-prompts button:hover,background,var(--theme-accent-bg) !important,Semantic component palette
+3096,html[data-theme] .quick-prompts button:hover,border-color,var(--theme-accent-text) !important,Semantic component palette
+3101,"html[data-theme=""light""] .quick-prompts button:hover",color,#065F46 !important,Semantic component palette
+3101,"html[data-theme=""light""] .quick-prompts button:hover",background,#B7F0D2 !important,Semantic component palette
+3101,"html[data-theme=""light""] .quick-prompts button:hover",border-color,#A7DCC2 !important,Semantic component palette
+3106,"html[data-theme=""dark""] .quick-prompts button:hover",color,#10B981 !important,Semantic component palette
+3106,"html[data-theme=""dark""] .quick-prompts button:hover",background,#254B39 !important,Semantic component palette
+3106,"html[data-theme=""dark""] .quick-prompts button:hover",border-color,#3B7058 !important,Semantic component palette
+3111,"html[data-theme=""light""] .text-button",color,#047857 !important,Semantic component palette
+3111,"html[data-theme=""light""] .text-button",background,transparent !important,Semantic component palette
+3111,"html[data-theme=""light""] .text-button",border,0 !important,Structural border
+3116,"html[data-theme=""dark""] .text-button",color,#34D399 !important,Semantic component palette
+3116,"html[data-theme=""dark""] .text-button",background,transparent !important,Semantic component palette
+3116,"html[data-theme=""dark""] .text-button",border,0 !important,Structural border
+3121,"html[data-theme=""light""] .text-button:hover",color,#065F46 !important,Semantic component palette
+3121,"html[data-theme=""light""] .text-button:hover",background,transparent !important,Semantic component palette
+3125,"html[data-theme=""dark""] .text-button:hover",color,#10B981 !important,Semantic component palette
+3125,"html[data-theme=""dark""] .text-button:hover",background,transparent !important,Semantic component palette
+3132,"html[data-theme=""light""] #clear-history, html[data-theme=""light""] #clear-history-page, html[data-theme=""light""] #clear-shift-history",color,#047857 !important,Semantic component palette
+3132,"html[data-theme=""light""] #clear-history, html[data-theme=""light""] #clear-history-page, html[data-theme=""light""] #clear-shift-history",background,transparent !important,Semantic component palette
+3132,"html[data-theme=""light""] #clear-history, html[data-theme=""light""] #clear-history-page, html[data-theme=""light""] #clear-shift-history",border,0 !important,Structural border
+3139,"html[data-theme=""dark""] #clear-history, html[data-theme=""dark""] #clear-history-page, html[data-theme=""dark""] #clear-shift-history",color,#34D399 !important,Semantic component palette
+3139,"html[data-theme=""dark""] #clear-history, html[data-theme=""dark""] #clear-history-page, html[data-theme=""dark""] #clear-shift-history",background,transparent !important,Semantic component palette
+3139,"html[data-theme=""dark""] #clear-history, html[data-theme=""dark""] #clear-history-page, html[data-theme=""dark""] #clear-shift-history",border,0 !important,Structural border
+3146,html[data-theme] .quick-prompts button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action),color,var(--theme-text-soft) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3146,html[data-theme] .quick-prompts button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action),background,var(--theme-surface-alt) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3146,html[data-theme] .quick-prompts button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action),border-color,var(--theme-border) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3151,html[data-theme] button.text-button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action),color,var(--theme-accent-text) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3151,html[data-theme] button.text-button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action),background,transparent !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3151,html[data-theme] button.text-button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action),border,0 !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3156,html[data-theme] .quick-prompts button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover,color,var(--theme-accent-text) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3156,html[data-theme] .quick-prompts button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover,background,var(--theme-accent-bg) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3156,html[data-theme] .quick-prompts button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover,border-color,var(--theme-accent-text) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3161,html[data-theme] button.text-button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover,color,var(--theme-accent-text) !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3161,html[data-theme] button.text-button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover,background,transparent !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3161,html[data-theme] button.text-button:not(.nav-item):not(.icon-button):not(.tips-card button):not(.delete-history-button):not(.delete-group-button):not(.config-remove):not(.danger-action):hover,border,0 !important,Removed exclusion chain. Use action variants and independent hover / disabled paints
+3168,.sidebar .shift-kicker,font-size,13px !important,Retained layout or visibility constraint
+3169,.sidebar .shift-summary strong,color,var(--theme-text-soft) !important,Semantic component palette
+3169,.sidebar .shift-summary strong,font-size,10px !important,Retained layout or visibility constraint
+3169,.sidebar .shift-summary strong,font-weight,500 !important,Retained layout or visibility constraint
+3175,.sidebar .shift-time,color,var(--theme-text-soft) !important,Semantic component palette
+3175,.sidebar .shift-time,font-size,16px !important,Retained layout or visibility constraint
+3183,.sidebar .shift-actions .shift-button,min-height,34px !important,Retained layout or visibility constraint
+3183,.sidebar .shift-actions .shift-button,height,34px !important,Retained layout or visibility constraint
+3183,.sidebar .shift-actions .shift-button,padding,5px 7px !important,Retained layout or visibility constraint
+3183,.sidebar .shift-actions .shift-button,font-size,11px !important,Retained layout or visibility constraint
+3190,.main-content.has-art,min-height,100vh,Rebuilt artwork and editor
+3191,html[data-theme] .main-content.has-art .page-wrap,background,transparent !important,Rebuilt artwork and editor
+3192,.main-content,position,relative,Rebuilt artwork and editor
+3192,.main-content,isolation,isolate,Rebuilt artwork and editor
+3192,.main-content,overflow,hidden,Rebuilt artwork and editor
+3193,.group-art-background-layer,position,sticky,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,top,0,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,z-index,0,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,pointer-events,none,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,width,100%,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,height,100vh,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,margin-bottom,-100vh,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,background-color,"var(--theme-group-page, var(--theme-page))",Stationary artwork layer and separate tint
+3193,.group-art-background-layer,background-position,center,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,background-size,cover,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,background-repeat,no-repeat,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,background-blend-mode,normal,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,opacity,0,Stationary artwork layer and separate tint
+3193,.group-art-background-layer,transition,opacity .7s ease,Stationary artwork layer and separate tint
+3201,.group-art-background-layer.is-visible,opacity,1,Stationary artwork layer and separate tint
+3202,.main-content > :not(.group-art-background-layer),position,relative,Stationary artwork layer and separate tint
+3202,.main-content > :not(.group-art-background-layer),z-index,1,Stationary artwork layer and separate tint
+3229,.sidebar .sidebar-shift-slot .shift-button,min-height,30px !important,Retained layout or visibility constraint
+3229,.sidebar .sidebar-shift-slot .shift-button,height,30px !important,Retained layout or visibility constraint
+3229,.sidebar .sidebar-shift-slot .shift-button,padding,4px 6px !important,Retained layout or visibility constraint
+3230,#group-masthead,border-radius,12px,Optional custom radius
+3230,#group-masthead,background,var(--theme-accent-bg) center/cover,Semantic component palette
+3230,#group-masthead,color,var(--theme-text),Semantic component palette
+3230,#group-masthead,text-shadow,0 1px 4px var(--theme-accent-shadow),Semantic component palette
+3236,#group-masthead img,border-radius,14px,Optional custom radius
+3238,.group-color-fields,display,grid,Rebuilt artwork and editor
+3238,.group-color-fields,grid-template-columns,"repeat(2,minmax(0,1fr))",Rebuilt artwork and editor
+3238,.group-color-fields,gap,12px,Rebuilt artwork and editor
+3238,.group-color-fields,margin-top,18px,Rebuilt artwork and editor
+3238,.group-color-fields,padding-top,16px,Rebuilt artwork and editor
+3238,.group-color-fields,border-top,1px solid var(--theme-border),Rebuilt artwork and editor
+3242,.group-color-fields label,display,grid,Rebuilt artwork and editor
+3242,.group-color-fields label,gap,7px,Rebuilt artwork and editor
+3242,.group-color-fields label,color,var(--theme-text-soft),Rebuilt artwork and editor
+3242,.group-color-fields label,font,12px var(--mono),Rebuilt artwork and editor
+3243,".group-color-fields input[type=""color""]",width,100%,Rebuilt artwork and editor
+3243,".group-color-fields input[type=""color""]",height,42px,Rebuilt artwork and editor
+3243,".group-color-fields input[type=""color""]",padding,4px,Rebuilt artwork and editor
+3243,".group-color-fields input[type=""color""]",border,1px solid var(--theme-border),Rebuilt artwork and editor
+3243,".group-color-fields input[type=""color""]",border-radius,7px,Rebuilt artwork and editor
+3243,".group-color-fields input[type=""color""]",background,var(--theme-input),Rebuilt artwork and editor
+3243,".group-color-fields input[type=""color""]",cursor,pointer,Rebuilt artwork and editor
+3247,".group-color-fields input[type=""range""]",width,100%,Rebuilt artwork and editor
+3247,".group-color-fields input[type=""range""]",margin,11px 0 0,Rebuilt artwork and editor
+3247,".group-color-fields input[type=""range""]",accent-color,var(--theme-accent-text),Rebuilt artwork and editor
+3247,".group-color-fields input[type=""range""]",cursor,pointer,Rebuilt artwork and editor
+3250,.group-color-fields output,color,var(--theme-accent-text),Rebuilt artwork and editor
+3250,.group-color-fields output,font,inherit,Rebuilt artwork and editor
+3250,.group-color-fields output,float,right,Rebuilt artwork and editor
+3251,.appearance-reset-actions,display,flex,Rebuilt artwork and editor
+3251,.appearance-reset-actions,flex-wrap,wrap,Rebuilt artwork and editor
+3251,.appearance-reset-actions,gap,12px,Rebuilt artwork and editor
+3251,.appearance-reset-actions,margin-top,14px,Rebuilt artwork and editor
+3254,.auto-contrast-toggle,display,flex,Rebuilt artwork and editor
+3254,.auto-contrast-toggle,align-items,center,Rebuilt artwork and editor
+3254,.auto-contrast-toggle,gap,8px,Rebuilt artwork and editor
+3254,.auto-contrast-toggle,margin-top,14px,Rebuilt artwork and editor
+3254,.auto-contrast-toggle,color,var(--theme-text-secondary),Rebuilt artwork and editor
+3254,.auto-contrast-toggle,font,12px var(--mono),Rebuilt artwork and editor
+3258,.auto-contrast-toggle input,accent-color,var(--theme-accent-text),Rebuilt artwork and editor
+3262,"html[data-theme] body, html[data-theme] .app-shell, html[data-theme] .main-content, html[data-theme] .topbar",background,"var(--theme-group-page, var(--theme-page)) !important",Unified page or card surface
+3271,"html[data-theme] .card, html[data-theme] .tips-card, html[data-theme] .mini-stats, html[data-theme] .history-group, html[data-theme] .settings-card, html[data-theme] .shift-history-card, html[data-theme] .dev-tool-card",background,"var(--theme-group-card, var(--theme-surface)) !important",Unified page or card surface
+3277,"html[data-theme] .history-group-heading, html[data-theme] .home-features > div, html[data-theme] .quick-prompts button, html[data-theme] .command-suggestions",background,"color-mix(in srgb,var(--theme-group-card, var(--theme-surface)) 82%,var(--theme-group-page, var(--theme-page))) !important",Unified page or card surface
+3281,.art-preview,background,var(--theme-input) center/cover no-repeat,Semantic component palette
+3281,.art-preview,border,1px solid var(--theme-border),Structural border
+3281,.art-preview,border-radius,9px,Optional custom radius
+3286,#group-art small,color,var(--theme-text-soft),Semantic component palette
+3287,.group-color-fields,grid-template-columns,1fr,Rebuilt artwork and editor
+3295,"html[data-theme] .sidebar .nav-icon, html[data-theme] .sidebar .active .nav-icon, html[data-theme] .status-dot, html[data-theme] .green-dot, html[data-theme] .confidence-dot, html[data-theme] .notification-dot",color,var(--theme-accent-text) !important,Semantic component palette
+3301,"html[data-theme] .status-dot, html[data-theme] .green-dot, html[data-theme] .confidence-dot, html[data-theme] .notification-dot",background,var(--theme-accent-text) !important,Semantic component palette
+3301,"html[data-theme] .status-dot, html[data-theme] .green-dot, html[data-theme] .confidence-dot, html[data-theme] .notification-dot",box-shadow,"0 0 9px color-mix(in srgb,var(--theme-accent-text) 70%,transparent) !important",Semantic component palette
+3305,html[data-theme] .brand-mark,background,"linear-gradient(140deg,var(--theme-accent-text),color-mix(in srgb,var(--theme-accent-text) 62%,black)) !important",Semantic component palette
+3310,"html[data-theme] .workspace-avatar, html[data-theme] .user-avatar, html[data-theme] .top-avatar",color,var(--theme-accent-text) !important,Semantic component palette
+3310,"html[data-theme] .workspace-avatar, html[data-theme] .user-avatar, html[data-theme] .top-avatar",background,var(--theme-accent-bg) !important,Semantic component palette
+3310,"html[data-theme] .workspace-avatar, html[data-theme] .user-avatar, html[data-theme] .top-avatar",border-color,var(--theme-border) !important,Semantic component palette
+3315,html[data-theme] .sidebar,background,var(--theme-sidebar) !important,Semantic component palette
+3315,html[data-theme] .sidebar,border-color,var(--theme-border) !important,Semantic component palette
+3319,html[data-theme] .nav-item.active,color,var(--theme-accent-text) !important,Semantic component palette
+3319,html[data-theme] .nav-item.active,background,"color-mix(in srgb,var(--theme-accent-text) 20%,transparent) !important",Semantic component palette
+3319,html[data-theme] .nav-item.active,box-shadow,inset 3px 0 var(--theme-accent-text) !important,Semantic component palette
+3326,"html[data-theme] .nav-item:hover, html[data-theme] .settings-button:hover, html[data-theme] .profile-link:hover",background,"color-mix(in srgb,var(--theme-accent-text) 10%,transparent) !important",Semantic component palette
+3330,"html[data-theme] .nav-item .nav-icon, html[data-theme] .nav-item.active .nav-icon",color,var(--theme-accent-text) !important,Semantic component palette
+3344,"html[data-theme] :is(   .topbar, .workspace-card, .user-row, .card, .tips-card, .mini-stats,   .history-group, .history-group-heading, .history-full-item, .history-item,   .settings-card, .signin-card, .prompt-wrap, .prompt-footer, .message-box,   .result-card, .shift-tracker, .history-toolbar, .group-list, .group-row,   .group-doc-card, .group-management, .group-config-card, .config-row,   .group-color-fields, .art-preview, .command-suggestions, .account-modal,   .footer, .history-view .history-toolbar )",border-color,var(--theme-border) !important,Rebuilt artwork and editor
+3361,"html[data-theme] .eyebrow, html[data-theme] .section-kicker, html[data-theme] .home-feature-icon, html[data-theme] .page-heading h1 em, html[data-theme] .history-page-heading h1 em, html[data-theme] .home-hero h1 em, html[data-theme] .text-button, html[data-theme] .settings-card a, html[data-theme] .group-config-tab.is-active, html[data-theme] .group-config-tab:hover, html[data-theme] .step-number, html[data-theme] .home-guide-step > span, html[data-theme] .account-modal-icon",color,var(--theme-accent-text) !important,Semantic component palette
+3370,"html[data-theme] .eyebrow-line, html[data-theme] .step-number, html[data-theme] .history-action, html[data-theme] .home-guide-step > span, html[data-theme] .group-config-tab.is-active, html[data-theme] .group-config-tab:hover, html[data-theme] .account-modal-icon",border-color,var(--theme-accent-text) !important,Semantic component palette
+3373,html[data-theme] .eyebrow-line,background,var(--theme-accent-text) !important,Semantic component palette
+3379,"html[data-theme] .step-number, html[data-theme] .history-action, html[data-theme] .home-guide-step > span, html[data-theme] .group-config-tab.is-active, html[data-theme] .group-config-tab:hover, html[data-theme] .account-modal-icon",background,var(--theme-accent-bg) !important,Semantic component palette
+3387,"html[data-theme] .generate-button, html[data-theme] .small-action:not(.danger-action), html[data-theme] .copy-button, html[data-theme] .home-create-account, html[data-theme] .shift-button:not(.shift-stop), html[data-theme] .theme-button",color,var(--theme-accent-contrast) !important,Semantic component palette
+3387,"html[data-theme] .generate-button, html[data-theme] .small-action:not(.danger-action), html[data-theme] .copy-button, html[data-theme] .home-create-account, html[data-theme] .shift-button:not(.shift-stop), html[data-theme] .theme-button",background,"linear-gradient(100deg,var(--theme-accent-dark),var(--theme-accent-light)) !important",Semantic component palette
+3387,"html[data-theme] .generate-button, html[data-theme] .small-action:not(.danger-action), html[data-theme] .copy-button, html[data-theme] .home-create-account, html[data-theme] .shift-button:not(.shift-stop), html[data-theme] .theme-button",border-color,var(--theme-accent-text) !important,Semantic component palette
+3397,"html[data-theme] .generate-button:hover, html[data-theme] .small-action:not(.danger-action):hover, html[data-theme] .copy-button:hover, html[data-theme] .home-create-account:hover, html[data-theme] .shift-button:not(.shift-stop):hover, html[data-theme] .theme-button:hover",background,var(--theme-accent-dark) !important,Semantic component palette
+3400,html[data-theme] .result-glow,background,var(--theme-accent-text) !important,Semantic component palette
+3400,html[data-theme] .result-glow,box-shadow,0 0 32px var(--theme-accent-shadow) !important,Semantic component palette
+3413,"html[data-theme] :is(   .page-heading h1, .history-page-heading h1, .home-hero h1,   .card h2, .card h3, .history-group-heading h2, .section-label strong,   .recent-heading h2, .brand strong, .workspace-card strong, .user-row strong,   .mini-stats strong, .group-row strong, .developer-grid strong,   .nav-item )",color,var(--theme-text-primary) !important,Semantic component palette
+3420,"html[data-theme] :is(   .page-heading p, .history-page-heading p, .home-hero p, .settings-help,   .group-row small, .history-copy small, .history-full-item small,   .history-time, .history-total, .history-date, .empty-history,   .footer, .tips-card p, .developer-note, .status-pill, .card small,   .brand small, .workspace-card small, .user-row small )",color,var(--theme-text-secondary) !important,Semantic component palette
+3426,"html[data-theme] :is(   .settings-card input:not([type=""color""]):not([type=""range""]),   .settings-card textarea, .settings-card select, .group-doc-search,   .group-doc-card textarea, .config-row input, .config-row textarea,   .history-toolbar select, .history-search input, #generated-message )",color,var(--theme-text-input) !important,Semantic component palette
+3430,"html[data-theme] :is(   .generate-button, .copy-button, .small-action:not(.danger-action),   .home-create-account, .shift-button:not(.shift-stop), .theme-button )",color,var(--theme-text-button) !important,Semantic component palette
+3431,"html[data-theme] :is(.page-heading h1 em, .history-page-heading h1 em, .home-hero h1 em)",color,var(--theme-accent-text) !important,Semantic component palette
+3434,html[data-theme] .nav-item.active,color,var(--theme-accent-text) !important,Semantic component palette

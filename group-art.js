@@ -1,101 +1,377 @@
+// Profiles store explicit choices only. Derived colors follow their parent until edited.
 const renderGroupArtwork = (() => {
   const ARTWORK_BUCKET = 'modlogs-art';
+  const root = document.documentElement;
   const panel = document.querySelector('#group-art');
+  const editor = panel.querySelector('#theme-editor');
   const header = document.querySelector('#group-masthead');
   const logo = header.querySelector('img');
   const status = panel.querySelector('[role=status]');
-  const main = document.querySelector('.main-content');
-  const accentColor = panel.querySelector('#group-accent-color');
-  const lineColor = panel.querySelector('#group-line-color');
-  const backgroundColor = panel.querySelector('#group-background-color');
-  const cardColor = panel.querySelector('#group-card-color');
-  const backgroundMode = panel.querySelector('#group-background-mode');
-  const tintOpacity = panel.querySelector('#group-tint-opacity');
-  const tintOpacityValue = panel.querySelector('#group-tint-opacity-value');
-  const resetLightAppearance = panel.querySelector('#reset-light-appearance');
-  const resetDarkAppearance = panel.querySelector('#reset-dark-appearance');
   const retryArtwork = panel.querySelector('#retry-artwork');
-  const primaryTextColor = panel.querySelector('#group-primary-text-color');
-  const secondaryTextColor = panel.querySelector('#group-secondary-text-color');
-  const inputTextColor = panel.querySelector('#group-input-text-color');
-  const buttonTextColor = panel.querySelector('#group-button-text-color');
-  const autoContrast = panel.querySelector('#group-auto-contrast');
-  const backgroundLayers = [];
+  const layer = document.querySelector('.group-art-background-layer');
   const fields = {};
   let revision = 0;
-  let database;
-  let appearanceSaveTimer;
-  let failedUpload;
+  let database, failedUpload;
+  const activeMode = () => root.dataset.theme === 'light' ? 'light' : 'dark';
+  const opposite = mode => mode === 'dark' ? 'light' : 'dark';
+  const artKey = (kind, mode) => kind + (mode === 'light' ? 'Light' : '');
+  const hex = value => typeof value === 'string' && /^#[a-f\d]{6}$/i.test(value);
+  const groups = [
+    ['General colors', {
+      accentColor:'Primary accent', secondaryAccentColor:'Secondary accent', backgroundColor:'Background',
+      cardColor:'Cards', sidebarColor:'Sidebar', lineColor:'Borders and dividers', inputBackground:'Input background'
+    }],
+    ['Text colors', {
+      primaryTextColor:'Primary text', secondaryTextColor:'Secondary text', mutedTextColor:'Muted text',
+      inputTextColor:'Input text', placeholderColor:'Placeholder text', buttonTextColor:'Button text', linkColor:'Links'
+    }],
+    ['Buttons and interactions', {
+      buttonPrimary:'Primary button', buttonSecondary:'Secondary button', buttonHover:'Button hover',
+      selectedBackground:'Selected item', navHover:'Navigation hover', navActive:'Active navigation', focusRing:'Focus outline'
+    }],
+    ['Background and artwork', {
+      tintColor:'Background tint', tintOpacity:['Tint opacity',12,100,'%'], backgroundBlur:['Blur',0,30,'px'],
+      cardOpacity:['Card opacity',100,100,'%'], sidebarOpacity:['Sidebar opacity',100,100,'%']
+    }],
+    ['Advanced appearance', {
+      borderWidth:['Border thickness',1,5,'px'], borderRadius:['Corner roundness',10,32,'px'],
+      shadowStrength:['Card shadow',10,80,'%'], glowStrength:['Accent glow',32,100,'%'],
+      username:'Username recognition', punishment:'Punishment recognition', violation:'Violation recognition'
+    }]
+  ];
+  const specs = Object.assign({}, ...groups.map(([,items]) => items));
+  const manualText = Object.keys(groups[1][1]);
+  const ranges = Object.entries(specs).filter(([,spec]) => Array.isArray(spec));
+  const themes = {
+    light:{accentColor:'#065F46', lineColor:'#D8E5DD', backgroundColor:'#F3F7F4', cardColor:'#FFFFFF', primary:'#14251B', secondary:'#536B5C'},
+    dark:{accentColor:'#34D399', lineColor:'#314239', backgroundColor:'#101714', cardColor:'#1B2821', primary:'#F0FDF4', secondary:'#A3B8AB'}
+  };
 
-  function activeMode() { return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; }
+  function initialize(details) {
+    const art = details.artwork;
+    const profiles = details.appearance ||= {};
+    if (profiles.version === 2) return profiles;
+    const legacy = {};
+    // A single pre-profile palette applied to both modes. Once profiles exist,
+    // the flattened fields may only reflect the last edited mode.
+    if (!profiles.light && !profiles.dark) {
+      for (const key of Object.keys(specs)) if (hex(details[key])) legacy[key] = details[key];
+      if (legacy.accentColor === '#34D399') delete legacy.accentColor;
+      if (legacy.lineColor === '#3B7058') delete legacy.lineColor;
+      if (details.autoContrast === false) legacy.autoContrast = false;
+      if (details.backgroundMode) legacy.backgroundMode = details.backgroundMode;
+      if (Number.isFinite(details.tintOpacity)) legacy.tintOpacity = details.tintOpacity;
+    }
+    for (const kind of ['logo','background','banner']) if (art[kind]) art[kind+'Light'] = {...art[kind]};
+    for (const mode of ['dark','light']) {
+      const p = profiles[mode] ||= {...legacy};
+      if (p.backgroundMode === 'solid' && (art.background || art.banner)) p.explicitSolid = true;
+    }
+    profiles.version = 2;
+    return profiles;
+  }
 
-  function appearanceFor(details) {
-    const mode = activeMode();
-    details.appearance ||= {};
-    const artwork = details.artwork || {};
-    const legacyImage = artwork.background || artwork.banner;
-    const legacy = {
-      accentColor: details.accentColor,
-      lineColor: details.lineColor,
-      backgroundColor: details.backgroundColor,
-      cardColor: details.cardColor,
-      backgroundMode: details.backgroundMode || (legacyImage ? 'image' : 'solid'),
-      backgroundImage: legacyImage?.id || '',
-      tintOpacity: Number.isFinite(Number(details.tintOpacity)) ? Number(details.tintOpacity) : 12,
-      primaryTextColor: details.primaryTextColor || '',
-      secondaryTextColor: details.secondaryTextColor || '',
-      inputTextColor: details.inputTextColor || '',
-      buttonTextColor: details.buttonTextColor || '',
-      autoContrast: details.autoContrast !== false
+  function preferences() {
+    return initialize(ensureGroupDetails(activeGroup));
+  }
+  const channels = color => [1,3,5].map(i => parseInt(color.slice(i,i+2),16));
+  function mix(a,b,weight) {
+    const other = channels(b);
+    return '#' + channels(a).map((v,i) => Math.round(v*(1-weight)+other[i]*weight).toString(16).padStart(2,'0')).join('');
+  }
+  function luminance(color) {
+    const [r,g,b] = channels(color).map(v => v/255).map(v => v<=.04045 ? v/12.92 : ((v+.055)/1.055)**2.4);
+    return .2126*r + .7152*g + .0722*b;
+  }
+  function ratio(a,b) {
+    const x = luminance(a), y = luminance(b);
+    return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+  }
+  function readable(preferred, bg) {
+    if (ratio(preferred,bg)>=4.5) return preferred;
+    const target = luminance(bg)>.179 ? '#000000' : '#ffffff';
+    for (let i=1;i<20;i++) {
+      const adjusted = mix(preferred,target,i/20);
+      if (ratio(adjusted,bg)>=4.5) return adjusted;
+    }
+    return target;
+  }
+  function palette(profile, mode, image) {
+    const base = themes[mode], light = mode === 'light';
+    const color = (key,fallback) => hex(profile[key]) ? profile[key] : fallback;
+    const accent = color('accentColor',base.accentColor);
+    const classic = accent.toUpperCase() === base.accentColor;
+    const page = color('backgroundColor',classic ? base.backgroundColor : mix(light?'#f6f7f9':'#101115',accent,.045));
+    const card = color('cardColor',classic ? base.cardColor : mix(light?'#ffffff':'#1b1c21',accent,.04));
+    const alt = mix(card,accent,.07);
+    const sidebar = color('sidebarColor',mix(page,accent,.12));
+    const input = color('inputBackground',mix(card,page,.33));
+    const button = color('buttonPrimary',accent);
+    const secondary = color('secondaryAccentColor',mix(accent,'#ffffff',.28));
+    const end = hex(profile.buttonPrimary) ? button : secondary;
+    const values = {
+      accentColor:accent, secondaryAccentColor:secondary, backgroundColor:page, cardColor:card,
+      lineColor:color('lineColor',classic ? base.lineColor : mix(card,accent,.32)), sidebarColor:sidebar,
+      inputBackground:input, buttonPrimary:button, buttonSecondary:color('buttonSecondary',alt),
+      buttonHover:color('buttonHover',mix(button,light?'#000000':'#ffffff',.14)),
+      selectedBackground:color('selectedBackground',mix(card,accent,.18)), navHover:color('navHover',mix(sidebar,accent,.1)),
+      navActive:color('navActive',mix(sidebar,accent,.2)), focusRing:color('focusRing',accent),
+      tintColor:color('tintColor',page), username:color('username','#60A5FA'),
+      punishment:color('punishment','#FACC15'), violation:color('violation','#F87171'),
+      backgroundMode:['solid','image','image-tint'].includes(profile.backgroundMode) ? profile.backgroundMode : image ? 'image':'solid',
+      autoContrast:profile.autoContrast !== false
     };
-    details.appearance[mode] ||= { ...legacy };
-    const profile = details.appearance[mode];
-    profile.accentColor ||= legacy.accentColor || '#34D399';
-    profile.lineColor ||= legacy.lineColor || '#3B7058';
-    profile.backgroundColor ||= legacy.backgroundColor || '';
-    profile.cardColor ||= legacy.cardColor || '';
-    profile.backgroundMode = ['solid', 'image', 'image-tint'].includes(profile.backgroundMode) ? profile.backgroundMode : legacy.backgroundMode;
-    profile.backgroundImage ||= legacyImage?.id || '';
-    profile.tintOpacity = Math.min(100, Math.max(0, Number(profile.tintOpacity ?? 12)));
-    profile.autoContrast = profile.autoContrast !== false;
-    return profile;
+    for (const [key,[,initial,max]] of ranges) {
+      values[key] = Number.isFinite(profile[key]) ? Math.max(0,Math.min(max,profile[key])) : initial;
+    }
+    const tokens = {
+      accent, 'accent-secondary':secondary, background:page, card, sidebar, 'card-secondary':alt, border:values.lineColor,
+      'input-background':input, 'button-end':end, 'button-primary':button, 'button-secondary':values.buttonSecondary,
+      'button-hover':values.buttonHover, 'selected-background':values.selectedBackground, 'nav-hover':values.navHover,
+      'nav-active':values.navActive, 'focus-ring':values.focusRing, tint:values.tintColor,
+      'tint-opacity':values.backgroundMode==='image-tint' ? values.tintOpacity/100 : 0,
+    };
+    for (const [key,[,,,unit]] of ranges) {
+      if (key==='tintOpacity') continue;
+      tokens[key.replace(/[A-Z]/g, c => '-'+c.toLowerCase())] = values[key]+unit;
+    }
+    if (!Number.isFinite(profile.borderRadius)) delete tokens['border-radius'];
+    return {values,tokens};
   }
 
-  function layerStyle(profile, css) {
-    if (!css || profile.backgroundMode === 'solid') return 'none';
-    if (profile.backgroundMode === 'image') return css;
-    return `linear-gradient(color-mix(in srgb,var(--theme-group-page) ${profile.tintOpacity}%,transparent) 0 100%),${css}`;
+  function paint(profile) {
+    const mode = activeMode();
+    const bg = fields.background;
+    const {values:v,tokens:t} = palette(profile,mode,bg.paths?.length);
+    const base = themes[mode];
+    const hasImage = bg.url && v.backgroundMode !== 'solid';
+    const backdrop = hasImage ? mix(bg.sample || t.background,v.tintColor,t['tint-opacity']) : t.background;
+    const surfaces = {
+      page:backdrop, base:t.background, card:mix(backdrop,t.card,v.cardOpacity/100), opaque:t.card,
+      side:mix(backdrop,t.sidebar,v.sidebarOpacity/100), alt:t['card-secondary'], input:v.inputBackground,
+      nav:v.navActive, navhover:v.navHover, selected:v.selectedBackground,
+      button:v.buttonPrimary, secondary:v.buttonSecondary, hover:v.buttonHover, brand:t.accent
+    };
+    const set = (key,value) => root.style.setProperty('--'+key,value);
+    root.style.removeProperty('--theme-border-radius');
+    for (const [key,value] of Object.entries(t)) set('theme-'+key,value);
+    const warnings = new Set();
+    function foreground(key, preferred, surface) {
+      const custom = hex(profile[key]) && !v.autoContrast;
+      const value = custom ? profile[key] : readable(preferred,surface);
+      if (custom && ratio(value,surface)<4.5) warnings.add(specs[key]);
+      return value;
+    }
+    for (const [key,surface] of Object.entries(surfaces)) {
+      if (key==='brand') {
+        set('brand-primary',readable('#ffffff',surface));
+        continue;
+      }
+      const action = ['button','secondary','hover'].includes(key);
+      const primary = action ? 'buttonTextColor' : key==='input' ? 'inputTextColor' : 'primaryTextColor';
+      const fg = foreground(primary, action ? (luminance(surface)>.179 ? '#07140f' : '#ffffff') : base.primary,surface);
+      set(key+'-primary',fg);
+      if (key==='button' && ratio(fg,t['button-end'])<4.5) {
+        if (v.autoContrast || !hex(profile.buttonTextColor)) set('theme-button-end',readable(t['button-end'],fg));
+        else warnings.add(specs.buttonTextColor);
+      }
+      if (action) continue;
+      set(key+'-secondary',foreground('secondaryTextColor',base.secondary,surface));
+      set(key+'-muted',foreground('mutedTextColor',mix(surface,base.secondary,.83),surface));
+      set(key+'-link',foreground('linkColor',t.accent,surface));
+      set(key+'-accent',readable(t.accent,surface));
+      set(key+'-error',readable('#de384d',surface));
+      set(key+'-success',readable('#159463',surface));
+      set(key+'-warning',readable('#d68a10',surface));
+    }
+    for (const key of ['username','punishment','violation']) {
+      // Preserve the user's exact syntax picks. Adapt the stock palette on light surfaces.
+      const syntax = surface => hex(profile[key]) ? profile[key] : readable(v[key],surface);
+      set('theme-'+key,syntax(surfaces.input));
+      set('legend-'+key,syntax(surfaces.card));
+    }
+    set('input-placeholder',foreground('placeholderColor',base.secondary,surfaces.input));
+    const defaults = {primaryTextColor:'card-primary', secondaryTextColor:'card-secondary', mutedTextColor:'card-muted',
+      inputTextColor:'input-primary',placeholderColor:'input-placeholder',buttonTextColor:'button-primary',linkColor:'card-link'};
+    for (const [key,token] of Object.entries(defaults)) v[key] = hex(profile[key]) ? profile[key] : root.style.getPropertyValue('--'+token);
+    const warning = panel.querySelector('.contrast-warning');
+    warning.hidden = !warnings.size;
+    warning.querySelector('span').textContent = 'Low contrast on some surfaces · '+[...warnings].join(', ');
+    document.querySelector('meta[name=theme-color]').content = t.background;
+    syncControls(v);
+    set('preview-overlay',hasImage ? 'color-mix(in srgb,'+v.tintColor+' '+(t['tint-opacity']*100)+'%,transparent)' : 'transparent');
+    showArtwork(hasImage);
   }
 
-  function currentLayer() { return backgroundLayers.filter(layer => layer.isConnected).at(-1); }
+  const controls = new Map();
+  const modeSelect = document.createElement('select');
+  modeSelect.id = 'group-background-mode';
+  for (const [value,label] of [['solid','Solid color'],['image','Image'],['image-tint','Image + tint']]) modeSelect.add(new Option(label,value));
+  const auto = document.createElement('input');
+  auto.type = 'checkbox';
+  auto.id = 'group-auto-contrast';
+  modeSelect.onchange = () => update(p => {
+    p.backgroundMode = modeSelect.value;
+    p.explicitSolid = p.backgroundMode === 'solid';
+  });
+  auto.onchange = () => update(p => p.autoContrast = auto.checked);
+  panel.querySelector('#fix-contrast').onclick = () => update(p => p.autoContrast = true);
 
-  function fadeBackground(css, profile) {
-    const previous = currentLayer();
-    const layer = document.createElement('div');
-    layer.className = 'group-art-background-layer';
-    layer.dataset.backgroundCss = css;
-    layer.style.backgroundImage = layerStyle(profile, css);
-    layer.style.backgroundColor = 'var(--theme-group-page)';
-    // Keep the newest layer at the top of the scroll container so sticky
-    // positioning anchors it to the visible workspace rather than page length.
-    main.prepend(layer);
-    backgroundLayers.push(layer);
-    main.classList.add('has-art');
-    requestAnimationFrame(() => layer.classList.add('is-visible'));
-    if (previous) {
-      previous.classList.remove('is-visible');
-      window.setTimeout(() => previous.remove(), 750);
+  function update(edit) {
+    if (!enabled()) return;
+    const details = ensureGroupDetails(activeGroup);
+    const p = initialize(details)[activeMode()];
+    edit(p);
+    saveState();
+    paint(p);
+  }
+  function action(label, fn) {
+    const button = document.createElement('button');
+    button.className = 'text-button';
+    button.type = 'button';
+    button.textContent = label;
+    button.onclick = fn;
+    return button;
+  }
+  function makeControl(key,spec) {
+    const row = document.createElement('div');
+    const range = Array.isArray(spec);
+    const label = range ? spec[0] : spec;
+    const id = 'group-'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
+    row.innerHTML = '<label></label><div class="theme-inputs"><input></div>';
+    const title = row.querySelector('label');
+    title.textContent = label;
+    title.htmlFor = id;
+    const container = row.lastElementChild;
+    const input = container.firstElementChild;
+    input.id = id;
+    input.type = range ? 'range' : 'color';
+    const extra = document.createElement(range ? 'output' : 'input');
+    if (range) {
+      input.min = 0;
+      input.max = spec[2];
+      title.append(extra);
+    } else {
+      extra.type = 'text';
+      extra.maxLength = 7;
+      extra.autocomplete = 'off';
+      extra.spellcheck = false;
+      extra.setAttribute('aria-label',label+' hexadecimal value');
+      extra.oninput = () => {
+        const value = '#'+extra.value.trim().replace(/^#/,'');
+        extra.setAttribute('aria-invalid',String(!hex(value)));
+        if (hex(value)) changeValue(value);
+      };
+      extra.onblur = () => {
+        extra.value = input.value.toUpperCase();
+        extra.removeAttribute('aria-invalid');
+      };
+      container.append(extra);
+    }
+    function changeValue(value) {
+      update(p => {
+        p[key] = value;
+        if (manualText.includes(key)) p.autoContrast = false;
+      });
+    }
+    input.oninput = () => changeValue(range ? Number(input.value) : input.value);
+    const reset = action('Reset',()=>update(p => delete p[key]));
+    reset.setAttribute('aria-label','Reset '+label);
+    container.append(reset);
+    controls.set(key,{input,extra,range});
+    return row;
+  }
+
+  function confirmEdit(title,description,fn) {
+    const group = activeGroup, mode = activeMode(), session = workspaceSession;
+    showConfirmModal(title,description,'Confirm','GROUP APPEARANCE',()=>{
+      if (session !== workspaceSession || group !== activeGroup || mode !== activeMode() || !enabled()) return;
+      fn();
+      saveState();
+      render();
+    });
+  }
+  function copyToOther(keys) {
+    const source = activeMode(), target = opposite(source);
+    const profiles = preferences();
+    if (!keys) profiles[target] = structuredClone(profiles[source]);
+    else for (const key of keys) {
+      if (Object.hasOwn(profiles[source],key)) profiles[target][key] = profiles[source][key];
+      else delete profiles[target][key];
+    }
+    if (!keys || keys.includes('backgroundMode')) {
+      const before = referencedPaths(appState.groupDetails);
+      const art = ensureGroupDetails(activeGroup).artwork;
+      for (const kind of ['logo','background','banner']) {
+        const value = art[artKey(kind,source)];
+        if (value) art[artKey(kind,target)] = {...value};
+        else delete art[artKey(kind,target)];
+      }
+      const after = referencedPaths(appState.groupDetails);
+      for (const path of before) if (!after.has(path)) rememberCleanup(path,workspaceSession.revision+1);
     }
   }
 
-  function fadeBackgroundOut() {
-    const current = currentLayer();
-    if (!current) return;
-    current.classList.remove('is-visible');
-    window.setTimeout(() => {
-      current.remove();
-      if (!backgroundLayers.some(layer => layer.isConnected)) main.classList.remove('has-art');
-    }, 750);
+  for (const [index,[title,items]] of groups.entries()) {
+    const section = document.createElement('details');
+    section.open = index===0;
+    section.innerHTML = '<summary></summary><div class="theme-fields"></div><div class="theme-actions"></div>';
+    section.firstElementChild.textContent = title;
+    const grid = section.querySelector('.theme-fields');
+    const keys = Object.keys(items);
+    if (index===1) {
+      const label = document.createElement('label');
+      label.append(auto,'Automatic contrast');
+      const hint = document.createElement('small');
+      hint.textContent = 'Editing a text color switches to manual contrast. Automatic contrast keeps your swatches saved.';
+      label.append(hint);
+      grid.before(label);
+      keys.push('autoContrast');
+    }
+    if (index===3) {
+      const help = document.createElement('small');
+      help.textContent = 'Upload PNG, JPEG or WebP images up to 5 MB. Solid color hides your artwork without removing it.';
+      const label = document.createElement('label');
+      label.textContent = 'Background mode';
+      label.append(modeSelect);
+      grid.before(help,panel.querySelector('.art-fields'));
+      grid.append(label);
+      keys.push('backgroundMode','explicitSolid');
+    }
+    for (const [key,spec] of Object.entries(items)) grid.append(makeControl(key,spec));
+    section.lastElementChild.append(
+      action('Reset category',()=>update(p=>{for (const key of keys) delete p[key];})),
+      action('Apply to both modes',()=>confirmEdit('Apply '+title.toLowerCase()+' to both modes?',
+        'Replace this category in '+opposite(activeMode())+' mode.'+(index===3 ? ' This includes the logo and background.' : ''),()=>copyToOther(keys)))
+    );
+    editor.querySelector('#theme-categories').append(section);
+  }
+  const copy = panel.querySelector('#copy-appearance');
+  copy.onclick = () => confirmEdit('Copy this appearance?', 'Replace the other mode’s colors, effects and artwork with this mode’s settings.',()=>copyToOther());
+  for (const mode of ['light','dark']) {
+    panel.querySelector('#reset-'+mode+'-appearance').onclick = ()=>confirmEdit('Reset '+mode+' mode?',
+      'Restore default colors and effects. Uploaded artwork will stay available.',()=>preferences()[mode]={});
+  }
+  panel.querySelector('#reset-theme').onclick = ()=>confirmEdit('Reset entire theme?',
+    'Restore both modes for this group. Uploaded artwork will stay available.',()=>{
+      const profiles = preferences();
+      profiles.light = {};
+      profiles.dark = {};
+    });
+  function syncControls(values) {
+    const mode = activeMode();
+    panel.querySelector('#editing-mode').textContent = 'Editing '+mode+' mode';
+    copy.textContent = 'Copy '+mode+' to '+opposite(mode);
+    modeSelect.value = values.backgroundMode;
+    auto.checked = values.autoContrast;
+    for (const [key,{input,extra,range}] of controls) {
+      input.value = values[key];
+      if (range) extra.value = values[key]+specs[key][3];
+      else if (document.activeElement !== extra) {
+        extra.value = values[key].toUpperCase();
+        extra.removeAttribute('aria-invalid');
+      }
+    }
   }
 
   function localImage(path, value) {
@@ -200,109 +476,26 @@ const renderGroupArtwork = (() => {
     } catch (error) { syncError('cleanup', 'local-storage', error); }
   }
 
-  function contrastFor(hex) {
-    const value = String(hex || '').replace('#', '');
-    if (!/^[0-9a-f]{6}$/i.test(value)) return '#07140F';
-    const channels = [0, 2, 4].map(index => parseInt(value.slice(index, index + 2), 16) / 255).map(channel => channel <= .03928 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
-    const luminance = .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
-    return luminance > .48 ? '#07140F' : '#F8FFFB';
-  }
-
-  function colorChannels(hex) {
-    const value = String(hex || '').replace('#', '');
-    if (!/^[0-9a-f]{6}$/i.test(value)) return null;
-    return [0, 2, 4].map(index => parseInt(value.slice(index, index + 2), 16) / 255).map(channel => channel <= .03928 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
-  }
-
-  function contrastRatio(foreground, background) {
-    const fg = colorChannels(foreground);
-    const bg = colorChannels(background);
-    if (!fg || !bg) return 21;
-    const luminance = channels => .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
-    const [a, b] = [luminance(fg), luminance(bg)].sort((left, right) => right - left);
-    return (a + .05) / (b + .05);
-  }
-
-  function textTokens(profile, page, card) {
-    const primary = profile.autoContrast || !/^#[0-9a-f]{6}$/i.test(profile.primaryTextColor) ? contrastFor(card) : profile.primaryTextColor;
-    const secondary = profile.autoContrast || !/^#[0-9a-f]{6}$/i.test(profile.secondaryTextColor) ? contrastFor(page) : profile.secondaryTextColor;
-    const input = profile.autoContrast || !/^#[0-9a-f]{6}$/i.test(profile.inputTextColor) ? contrastFor(card) : profile.inputTextColor;
-    const button = profile.autoContrast || !/^#[0-9a-f]{6}$/i.test(profile.buttonTextColor) ? contrastFor(profile.accentColor) : profile.buttonTextColor;
-    return { primary, secondary, input, button };
-  }
-
-  function applyThemeTokens(accent, line) {
-    const root = document.documentElement;
-    root.style.setProperty('--theme-accent-text', accent);
-    root.style.setProperty('--theme-accent-light', `color-mix(in srgb, ${accent} 68%, white)`);
-    root.style.setProperty('--theme-accent-dark', `color-mix(in srgb, ${accent} 78%, black)`);
-    root.style.setProperty('--theme-accent-bg', `color-mix(in srgb, ${accent} 18%, transparent)`);
-    root.style.setProperty('--theme-accent-soft', `color-mix(in srgb, ${accent} 10%, transparent)`);
-    root.style.setProperty('--theme-accent-shadow', `color-mix(in srgb, ${accent} 42%, transparent)`);
-    root.style.setProperty('--theme-accent-contrast', contrastFor(accent));
-    root.style.setProperty('--theme-border', line);
-    root.style.setProperty('--theme-border-soft', `color-mix(in srgb, ${line} 58%, transparent)`);
-    root.style.setProperty('--line', line);
-    root.style.setProperty('--theme-sidebar', `color-mix(in srgb, ${accent} 12%, transparent)`);
-  }
-
-  function themeDefaults() {
-    return document.documentElement.dataset.theme === 'light'
-      ? { page: '#F3F7F4', card: '#FFFFFF' }
-      : { page: '#101714', card: '#1B2821' };
-  }
-
-  function applyAppearance(profile) {
-    const root = document.documentElement;
-    const defaults = themeDefaults();
-    const page = profile.backgroundColor || defaults.page;
-    const card = profile.cardColor || defaults.card;
-    const text = textTokens(profile, page, card);
-    applyThemeTokens(profile.accentColor, profile.lineColor);
-    root.style.setProperty('--theme-group-page', page);
-    root.style.setProperty('--theme-group-card', card);
-    root.style.setProperty('--theme-text-primary', text.primary);
-    root.style.setProperty('--theme-text-secondary', text.secondary);
-    root.style.setProperty('--theme-text-input', text.input);
-    root.style.setProperty('--theme-text-button', text.button);
-    if (accentColor) accentColor.value = profile.accentColor;
-    if (lineColor) lineColor.value = profile.lineColor;
-    if (backgroundColor) backgroundColor.value = page;
-    if (cardColor) cardColor.value = card;
-    if (backgroundMode) backgroundMode.value = profile.backgroundMode;
-    if (tintOpacity) tintOpacity.value = String(profile.tintOpacity);
-    if (tintOpacityValue) tintOpacityValue.value = `${profile.tintOpacity}%`;
-    if (autoContrast) autoContrast.checked = profile.autoContrast;
-    if (primaryTextColor) primaryTextColor.value = text.primary;
-    if (secondaryTextColor) secondaryTextColor.value = text.secondary;
-    if (inputTextColor) inputTextColor.value = text.input;
-    if (buttonTextColor) buttonTextColor.value = text.button;
-    const layer = currentLayer();
-    if (layer) {
-      layer.style.backgroundColor = page;
-      layer.style.backgroundImage = layerStyle(profile, layer.dataset.backgroundCss);
-    }
-    if (profile.backgroundMode === 'solid') {
-      fadeBackgroundOut();
-    } else if (!layer && fields.background?.url && profile.backgroundImage) {
-      fadeBackground(`url("${fields.background.url}")`, profile);
-    }
-  }
-
   async function change(kind, file, limit) {
     if (!enabled()) return;
     const state = workspaceSession;
     const group = activeGroup;
+    const mode = activeMode();
+    const key = artKey(kind,mode);
     const current = revision;
-    const valid = () => state === workspaceSession && current === revision && activeGroup === group;
+    const valid = () => state === workspaceSession && current === revision && activeGroup === group && activeMode() === mode;
     const previous = fields[kind].paths;
-    const controls = panel.querySelectorAll('button');
+    const controls = panel.querySelectorAll('.art-fields button, #retry-artwork');
     controls.forEach(button => button.disabled = true);
+    status.dataset.busy = 'true';
     status.textContent = 'Saving…';
-    let entry, blob, uploadedPath;
+    let entry, blob, uploadedPath, prepared;
     let stage = 'conversion';
     try {
-      if (file) blob = await resize(file, limit);
+      if (file) {
+        blob = await resize(file, limit);
+        prepared = { blob, sample:await inspectImage(blob) };
+      }
       stage = 'authentication';
       const owner = await verifyArtworkOwner(state);
       if (!valid()) return;
@@ -327,13 +520,13 @@ const renderGroupArtwork = (() => {
         if (!details) return;
         const artwork = details.artwork;
         if (kind === 'background') {
-          delete artwork.banner;
-          for (const profile of Object.values(details.appearance || {})) {
-            if (profile) profile.backgroundImage = entry?.id || '';
-          }
+          delete artwork[artKey('banner',mode)];
+          const profile = details.appearance[mode];
+          profile.backgroundImage = entry?.id || '';
+          if (entry && !profile.explicitSolid && profile.backgroundMode !== 'image-tint') profile.backgroundMode = 'image';
         }
-        if (entry) artwork[kind] = entry;
-        else delete artwork[kind];
+        if (entry) artwork[key] = entry;
+        else delete artwork[key];
       };
       await enqueueSave(state, () => {
         if (uploadedPath) rememberCleanup(uploadedPath, state.revision + 1);
@@ -343,9 +536,11 @@ const renderGroupArtwork = (() => {
       const committed = uploadedPath;
       uploadedPath = '';
       if (committed) rememberCleanup(committed, null);
-      if (committed) await localImage(committed, blob).catch(error => syncError('cache','indexeddb',error));
+      if (committed) void localImage(committed, blob).catch(error => syncError('cache','indexeddb',error));
       if (state !== workspaceSession) return;
-      if (activeGroup === group || ensureGroupDetails(activeGroup).artwork === original) render();
+      if (activeGroup === group || ensureGroupDetails(activeGroup).artwork === original) {
+        render(committed ? { ...prepared, path:committed } : null);
+      }
       const used = referencedPaths(appState.groupDetails);
       const unused = previous.filter(path => !used.has(path));
       for (const path of unused) rememberCleanup(path, state.revision);
@@ -364,6 +559,7 @@ const renderGroupArtwork = (() => {
         retryArtwork.hidden = false;
       }
     } finally {
+      status.dataset.busy = 'false';
       controls.forEach(button => button.disabled = false);
     }
   }
@@ -385,120 +581,80 @@ const renderGroupArtwork = (() => {
     panel.querySelector('.art-fields').append(row);
   }
 
-  function render() {
-    clearTimeout(appearanceSaveTimer);
+  retryArtwork.onclick = () => {
+    if (failedUpload) void change(failedUpload.kind, failedUpload.file, failedUpload.limit);
+  };
+  let visibleImage = '';
+  function showArtwork(show) {
+    const css = show ? fields.background.css : '';
+    header.hidden = !css;
+    logo.hidden = !fields.logo.url;
+    if (fields.logo.url) header.hidden = false;
+    panel.querySelector('.theme-preview').style.setProperty('--preview-art',css || 'none');
+    if (css === visibleImage) return;
+    // Switching to a different group or solid mode clears stale artwork at once.
+    visibleImage = css;
+    layer.classList.remove('is-visible');
+    layer.style.setProperty('--artwork',css || 'none');
+    header.style.backgroundImage = css || 'none';
+    if (css) {
+      // Resolve the starting opacity once per image, never during slider edits.
+      layer.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        if (visibleImage === css) layer.classList.add('is-visible');
+      });
+    }
+  }
+
+  function render(prepared) {
     const current = ++revision;
     const active = Boolean(enabled());
+    const mode = activeMode();
     panel.hidden = !isAuthenticated;
+    editor.hidden = !active;
     panel.querySelector('h2').textContent = active ? activeGroup : 'Select a group to customize its appearance';
-    panel.querySelector('.art-fields').hidden = !active;
-    panel.querySelector('p').hidden = !active;
     status.textContent = '';
     failedUpload = null;
     retryArtwork.hidden = true;
-    header.hidden = logo.hidden = true;
-    logo.removeAttribute('src');
-    header.style.backgroundImage = '';
     header.querySelector('strong').textContent = active ? activeGroup : '';
-    main.style.removeProperty('--group-image');
-    const art = active && appState.groupDetails[activeGroup]?.artwork || {};
-    const details = active ? ensureGroupDetails(activeGroup) : {};
-    const profile = active ? appearanceFor(details) : { accentColor:'#34D399', lineColor:'#3B7058', backgroundColor:'', cardColor:'', backgroundMode:'solid', backgroundImage:'', tintOpacity:12 };
-    applyAppearance(profile);
-    if (!art.background && !art.banner) fadeBackgroundOut();
-    for (const [kind, field] of Object.entries(fields)) {
-      if (field.url) URL.revokeObjectURL(field.url);
-      field.url = '';
-      field.preview.style.backgroundImage = '';
-      field.note.textContent = '';
-      field.upload.disabled = field.remove.disabled = false;
-      // Prefer the original background, falling back to an older banner upload.
-      const candidates = kind === 'background' ? [art.background, art.banner] : [art.logo];
+    const profile = active ? preferences()[mode] : {};
+    const art = active ? appState.groupDetails[activeGroup].artwork : {};
+    for (const [kind,field] of Object.entries(fields)) {
+      const candidates = [art[artKey(kind,mode)]];
+      if (kind==='background') candidates.push(art[artKey('banner',mode)]);
       const entries = candidates.filter(entry => /^[a-f0-9-]{36}$/.test(entry?.id));
-      field.paths = [...new Set(entries.map(pathForEntry))];
+      const paths = [...new Set(entries.map(pathForEntry))];
+      const reuse = field.url && field.group===activeGroup && field.paths.join()===paths.join();
+      field.group = activeGroup;
+      field.paths = paths;
+      field.upload.disabled = field.remove.disabled = false;
       field.remove.hidden = !entries.length;
       field.upload.textContent = entries.length ? 'Replace' : 'Upload';
-      field.upload.setAttribute('aria-label', field.upload.textContent + ' group ' + field.label.toLowerCase());
-      if (entries.length) void display(kind, field, entries, current);
+      field.upload.setAttribute('aria-label',field.upload.textContent+' group '+field.label.toLowerCase());
+      if (reuse) continue;
+      if (kind==='background') showArtwork(false);
+      else logo.removeAttribute('src');
+      field.preview.style.backgroundImage = '';
+      if (field.url) URL.revokeObjectURL(field.url);
+      field.url = field.css = field.sample = field.note.textContent = '';
+      if (prepared && paths[0]===prepared.path) {
+        present(kind,field,prepared.blob,prepared.sample,true);
+      } else if (entries.length) void display(kind,field,entries,current);
     }
+    paint(profile);
   }
 
-  function saveColors(event) {
-    if (!enabled()) return;
-    const details = ensureGroupDetails(activeGroup);
-    const profile = appearanceFor(details);
-    if (event?.target?.matches('[id$="-text-color"]')) autoContrast.checked = false;
-    profile.accentColor = accentColor.value;
-    profile.lineColor = lineColor.value;
-    profile.backgroundColor = backgroundColor.value;
-    profile.cardColor = cardColor.value;
-    profile.backgroundMode = backgroundMode.value;
-    profile.tintOpacity = Number(tintOpacity.value);
-    profile.autoContrast = autoContrast.checked;
-    profile.primaryTextColor = autoContrast.checked ? '' : primaryTextColor.value;
-    profile.secondaryTextColor = autoContrast.checked ? '' : secondaryTextColor.value;
-    profile.inputTextColor = autoContrast.checked ? '' : inputTextColor.value;
-    profile.buttonTextColor = autoContrast.checked ? '' : buttonTextColor.value;
-    details.accentColor = profile.accentColor;
-    details.lineColor = profile.lineColor;
-    details.backgroundColor = profile.backgroundColor;
-    details.cardColor = profile.cardColor;
-    details.primaryTextColor = profile.primaryTextColor;
-    details.secondaryTextColor = profile.secondaryTextColor;
-    details.inputTextColor = profile.inputTextColor;
-    details.buttonTextColor = profile.buttonTextColor;
-    saveState();
-    applyAppearance(profile);
-    if (!profile.autoContrast) {
-      const defaults = themeDefaults();
-      const page = profile.backgroundColor || defaults.page;
-      const card = profile.cardColor || defaults.card;
-      const ratios = [
-        contrastRatio(profile.primaryTextColor, card),
-        contrastRatio(profile.secondaryTextColor, page),
-        contrastRatio(profile.inputTextColor, card),
-        contrastRatio(profile.buttonTextColor, profile.accentColor)
-      ];
-      if (ratios.some(ratio => ratio < 4.5)) status.textContent = 'Warning: one or more text colors may be difficult to read.';
-    }
-    window.clearTimeout(appearanceSaveTimer);
-    appearanceSaveTimer = window.setTimeout(async () => {
-      await flushWorkspaceSync();
-    }, 450);
+  async function inspectImage(blob) {
+    const image = await createImageBitmap(blob);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext('2d');
+      context.drawImage(image,0,0,1,1);
+      const pixel = context.getImageData(0,0,1,1).data;
+      return '#'+Array.from(pixel.slice(0,3),v=>v.toString(16).padStart(2,'0')).join('');
+    } finally { image.close(); }
   }
-
-  function resetAppearance(mode) {
-    if (!enabled()) return;
-    const details = ensureGroupDetails(activeGroup);
-    details.appearance ||= {};
-    const defaults = mode === 'light' ? { page:'#F3F7F4', card:'#FFFFFF', accent:'#065F46', line:'#D8E5DD' } : { page:'#101714', card:'#1B2821', accent:'#34D399', line:'#314239' };
-    const image = (details.artwork?.background || details.artwork?.banner)?.id || '';
-    details.appearance[mode] = { accentColor:defaults.accent, lineColor:defaults.line, backgroundColor:defaults.page, cardColor:defaults.card, backgroundMode:image ? 'image' : 'solid', backgroundImage:image, tintOpacity:12, primaryTextColor:'', secondaryTextColor:'', inputTextColor:'', buttonTextColor:'', autoContrast:true };
-    saveState();
-    applyAppearance(appearanceFor(details));
-    window.clearTimeout(appearanceSaveTimer);
-    appearanceSaveTimer = window.setTimeout(async () => {
-      await flushWorkspaceSync();
-    }, 450);
-  }
-
-  accentColor.addEventListener('input', saveColors);
-  lineColor.addEventListener('input', saveColors);
-  backgroundColor.addEventListener('input', saveColors);
-  cardColor.addEventListener('input', saveColors);
-  backgroundMode.addEventListener('change', saveColors);
-  tintOpacity.addEventListener('input', saveColors);
-  primaryTextColor.addEventListener('input', saveColors);
-  secondaryTextColor.addEventListener('input', saveColors);
-  inputTextColor.addEventListener('input', saveColors);
-  buttonTextColor.addEventListener('input', saveColors);
-  autoContrast.addEventListener('change', saveColors);
-  resetLightAppearance.addEventListener('click', () => resetAppearance('light'));
-  resetDarkAppearance.addEventListener('click', () => resetAppearance('dark'));
-  retryArtwork.addEventListener('click', () => {
-    if (failedUpload) void change(failedUpload.kind, failedUpload.file, failedUpload.limit);
-  });
-
   async function display(kind, field, [entry, ...fallback], current) {
     const path = pathForEntry(entry);
     let blob = await localImage(path).catch(error => { syncError('read', 'indexeddb', error); return null; });
@@ -527,29 +683,27 @@ const renderGroupArtwork = (() => {
       field.note.textContent ||= 'Image unavailable on this device.';
       return;
     }
-    field.note.textContent = entry.synced || downloaded ? 'Image uploaded' : 'Saved in this browser only';
-    field.url = URL.createObjectURL(blob);
-    const css = 'url("' + field.url + '")';
-    field.preview.style.backgroundImage = css;
-    header.hidden = false;
-    if (kind === 'background') {
-      const profile = appearanceFor(ensureGroupDetails(activeGroup));
-      profile.backgroundImage = entry.id;
-      if (profile.backgroundMode === 'solid') {
-        header.hidden = true;
-        return;
-      }
-      header.style.backgroundImage = `linear-gradient(90deg,color-mix(in srgb,var(--theme-group-page) 88%,transparent),transparent),${css}`;
-      fadeBackground(css, profile);
-    } else {
-      logo.src = field.url;
-      logo.hidden = false;
+    let sample;
+    try { sample = await inspectImage(blob); }
+    catch {
+      if (current!==revision) return;
+      if (fallback.length) return display(kind,field,fallback,current);
+      field.note.textContent = 'The browser could not decode this image.';
+      return;
     }
+    if (current!==revision) return;
+    present(kind,field,blob,sample,entry.synced || downloaded);
+    paint(preferences()[activeMode()]);
+  }
+  function present(kind,field,blob,sample,synced) {
+    field.note.textContent = synced ? 'Image uploaded' : 'Saved in this browser only';
+    field.sample = sample;
+    field.url = URL.createObjectURL(blob);
+    field.css = 'url("'+field.url+'")';
+    field.preview.style.backgroundImage = field.css;
+    if (kind==='logo') logo.src = field.url;
   }
   render.retryCleanup = retryCleanup;
-  render.applyTheme = () => {
-    if (!enabled()) return;
-    applyAppearance(appearanceFor(ensureGroupDetails(activeGroup)));
-  };
+  render.applyTheme = render;
   return render;
 })();

@@ -1,4 +1,4 @@
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.0';
 const promptInput = document.querySelector('#prompt');
 const generatedMessage = document.querySelector('#generated-message');
 const resultAction = document.querySelector('#result-action');
@@ -348,15 +348,8 @@ function ensureGroupDetails(name) {
   appState.groupDetails[name] = {
     ...source,
     artwork: source.artwork && typeof source.artwork === 'object' ? source.artwork : {},
-    accentColor: /^#[0-9a-f]{6}$/i.test(source.accentColor) ? source.accentColor : '#34D399',
-    lineColor: /^#[0-9a-f]{6}$/i.test(source.lineColor) ? source.lineColor : '#3B7058',
-    backgroundColor: /^#[0-9a-f]{6}$/i.test(source.backgroundColor) ? source.backgroundColor : '',
-    cardColor: /^#[0-9a-f]{6}$/i.test(source.cardColor) ? source.cardColor : '',
-    primaryTextColor: /^#[0-9a-f]{6}$/i.test(source.primaryTextColor) ? source.primaryTextColor : '',
-    secondaryTextColor: /^#[0-9a-f]{6}$/i.test(source.secondaryTextColor) ? source.secondaryTextColor : '',
-    inputTextColor: /^#[0-9a-f]{6}$/i.test(source.inputTextColor) ? source.inputTextColor : '',
-    buttonTextColor: /^#[0-9a-f]{6}$/i.test(source.buttonTextColor) ? source.buttonTextColor : '',
-    autoContrast: source.autoContrast !== false,
+    // Keep legacy fields from ...source until the appearance editor reads them.
+    // All current theme values belong to the two appearance profiles.
     appearance: source.appearance && typeof source.appearance === 'object' ? source.appearance : null,
     rules:typeof source.rules === 'string' ? source.rules : '',
     ranks:typeof source.ranks === 'string' ? source.ranks : '',
@@ -720,6 +713,7 @@ function getShiftActiveMs() {
   return Math.min(SHIFT_AUTO_STOP_MS, (shiftState.activeMs || 0) + runningMs);
 }
 function renderShiftTracker() {
+  shiftTracker.dataset.state = shiftState.status;
   const activeMs = getShiftActiveMs();
   shiftTime.textContent = formatShiftTime(activeMs);
   shiftLabel.textContent = shiftState.status === 'working' ? 'Shift active' : shiftState.status === 'break' ? 'On break' : shiftState.status === 'finished' ? 'Shift complete' : 'Ready to start';
