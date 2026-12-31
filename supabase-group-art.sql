@@ -8,6 +8,9 @@ create policy "ModLogs read own artwork" on storage.objects for select to authen
 using (bucket_id = 'modlogs-art' and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "ModLogs add own artwork" on storage.objects for insert to authenticated
 with check (bucket_id = 'modlogs-art' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "ModLogs update own artwork" on storage.objects for update to authenticated
+using (bucket_id = 'modlogs-art' and (storage.foldername(name))[1] = (select auth.uid())::text)
+with check (bucket_id = 'modlogs-art' and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "ModLogs remove own artwork" on storage.objects for delete to authenticated
 using (bucket_id = 'modlogs-art' and (storage.foldername(name))[1] = (select auth.uid())::text);
 commit;

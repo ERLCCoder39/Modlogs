@@ -14,6 +14,7 @@ on conflict (id) do update set
 
 drop policy if exists "ModLogs read own artwork" on storage.objects;
 drop policy if exists "ModLogs add own artwork" on storage.objects;
+drop policy if exists "ModLogs update own artwork" on storage.objects;
 drop policy if exists "ModLogs remove own artwork" on storage.objects;
 
 create policy "ModLogs read own artwork" on storage.objects
@@ -25,6 +26,17 @@ create policy "ModLogs read own artwork" on storage.objects
 
 create policy "ModLogs add own artwork" on storage.objects
   for insert to authenticated
+  with check (
+    bucket_id = 'modlogs-art'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+create policy "ModLogs update own artwork" on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'modlogs-art'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  )
   with check (
     bucket_id = 'modlogs-art'
     and (storage.foldername(name))[1] = (select auth.uid())::text
