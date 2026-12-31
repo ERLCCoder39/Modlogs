@@ -115,77 +115,53 @@ const renderGroupArtwork = (() => {
   }
 
   async function resize(file, limit) {
-    const extension = String(file.name || '').toLowerCase().split('.').pop();
-    const validType = ['image/png','image/jpeg','image/webp'].includes(file.type) || ['png','jpg','jpeg','webp'].includes(extension);
-    if (!validType || file.size > 5242880) throw pipelineError('validation', 'Choose a PNG, JPEG or WebP file up to 5 MB.');
-    const image = await createImageBitmap(file).catch(() => null);
-    if (!image) throw pipelineError('conversion', 'The selected image could not be decoded by this browser.');
+    if (file.size > 5242880) throw {code:'OverLimit'};
+    const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    const signature = String.fromCharCode(...bytes);
+    const png = signature.startsWith('\x89PNG\r\n\x1a\n');
+    const jpeg = signature.startsWith('\xff\xd8\xff');
+    const webp = signature.startsWith('RIFF') && signature.slice(8) === 'WEBP';
+    if (!png && !jpeg && !webp) throw {code:'InvalidFile'};
+    const image = await createImageBitmap(file);
     const canvas = document.createElement('canvas');
     const scale = Math.min(1, limit / Math.max(image.width, image.height));
     canvas.width = Math.max(1, Math.round(image.width * scale));
     canvas.height = Math.max(1, Math.round(image.height * scale));
     const context = canvas.getContext('2d');
-    if (!context) throw pipelineError('conversion', 'The browser could not create an image conversion canvas.');
+    if (!context) throw new Error();
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     image.close();
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .85));
-    if (!blob || blob.type !== 'image/webp') throw pipelineError('conversion', 'The browser could not convert this image to WebP.');
-    if (blob.size > 5242880) throw pipelineError('validation', 'The converted WebP image is larger than 5 MB.');
+    if (!blob) throw new Error();
+    // Some browsers fall back to PNG when the WebP encoder is unavailable.
+    if (blob.size > 5242880 || !['image/webp','image/png','image/jpeg'].includes(blob.type)) {
+      return new Blob([file], { type: png ? 'image/png' : jpeg ? 'image/jpeg' : 'image/webp' });
+    }
     return blob;
   }
 
   const bucket = () => supabaseClient.storage.from(ARTWORK_BUCKET);
   const pathFor = (id, extension = '') => remoteWorkspaceUserId + '/' + id + extension;
-  const pathForEntry = entry => pathFor(entry.id, entry.extension ? `.${entry.extension}` : '');
+  const pathForEntry = entry => pathFor(entry.id, /^(webp|png|jpe?g)$/.test(entry.extension) ? `.${entry.extension}` : '');
   const enabled = () => isAuthenticated && remoteWorkspaceUserId && activeGroup !== 'No Group';
 
-  function pipelineError(stage, message, cause) {
-    const error = new Error(message);
-    error.artworkStage = stage;
-    if (cause) error.cause = cause;
-    return error;
-  }
-
-  function storageErrorDetails(error) {
-    const source = error?.storageError || error?.cause || error || {};
-    const rawMessage = String(source.message || error?.message || 'Unknown storage error');
-    const message = rawMessage.replace(/(Bearer\s+)[^\s]+/gi, '$1[redacted]').replace(/eyJ[a-zA-Z0-9._-]+/g, '[redacted]').replace(/https?:\/\/[^\s]+/g, '[url redacted]').slice(0, 240);
-    const status = Number(source.statusCode || source.status || error?.status || 0) || 0;
-    const code = String(source.code || source.error || error?.code || '').replace(/[^a-z0-9_.-]/gi, '').slice(0, 80);
-    const text = `${code} ${message}`.toLowerCase();
-    const stage = error?.artworkStage || 'storage';
-    const kind = stage === 'validation' ? 'file-restriction'
-      : error?.artworkStage === 'conversion' ? 'conversion'
-      : stage === 'storage-upload' && error?.cause instanceof TypeError ? 'network'
-      : /bucket|no such bucket|not found/.test(text) || status === 404 ? 'missing-bucket'
-      : /permission|forbidden|row-level|policy|unauthorized|not allowed/.test(text) || status === 401 || status === 403 ? 'permission'
-      : /jwt|token|session|auth/.test(text) ? 'authentication'
-      : /size|large|mime|type|content|extension|413/.test(text) || status === 413 ? 'file-restriction'
-      : /network|fetch|offline|failed to fetch/.test(text) || error instanceof TypeError ? 'network'
-      : 'unknown';
-    return { stage, kind, message, status, code };
-  }
-
-  function friendlyStorageError(details) {
-    if (details.kind === 'missing-bucket') return 'Artwork storage is not configured yet. Ask the project owner to run the artwork storage migration.';
-    if (details.kind === 'permission') return 'Artwork storage denied access for this account. The private bucket policies need to be checked.';
-    if (details.kind === 'authentication') return 'Your sign-in session expired. Sign in again, then retry the upload.';
-    if (details.kind === 'file-restriction') return 'This file was rejected. Use a PNG, JPEG, or WebP image up to 5 MB.';
-    if (details.kind === 'conversion') return 'The browser could not convert this image. Try a different PNG, JPEG, or WebP file.';
-    if (details.kind === 'network') return 'Artwork storage could not be reached. Check your connection and retry.';
-    return 'Artwork upload failed. Check the developer log for safe diagnostic details, then retry.';
-  }
-
-  function logStorageError(action, details) {
-    if (typeof addDebugLog === 'function') addDebugLog(`Artwork ${action} failed · stage=${details.stage} kind=${details.kind} status=${details.status || '—'} code=${details.code || '—'} message=${details.message}`);
-  }
-
-  async function verifyArtworkOwner() {
+  async function verifyArtworkOwner(state) {
     const { data, error } = await supabaseClient.auth.getSession();
-    if (error) throw pipelineError('authentication', 'Could not verify the signed-in artwork owner.', error);
-    const userId = data.session?.user?.id || '';
-    if (!userId || userId !== remoteWorkspaceUserId) throw pipelineError('authentication', 'Your account session does not match the artwork workspace. Sign in again.');
-    return userId;
+    if (error) throw error;
+    if (!state?.ready || state !== workspaceSession || data.session?.user?.id !== state.id ||
+        state.id !== remoteWorkspaceUserId) throw {code:'SessionMismatch'};
+    return state.id;
+  }
+
+  async function discard(paths) {
+    if (!paths.length) return;
+    try {
+      const { error } = await bucket().remove(paths);
+      if (error) throw error;
+      for (const path of paths) await localImage(path, null).catch(error => syncError('cleanup','indexeddb',error));
+    } catch (error) {
+      showToast(syncError('cleanup', 'storage-delete', error).message);
+    }
   }
 
   function contrastFor(hex) {
@@ -273,90 +249,81 @@ const renderGroupArtwork = (() => {
     if (profile.backgroundMode === 'solid') {
       fadeBackgroundOut();
     } else if (!layer && fields.background?.url && profile.backgroundImage) {
-      fadeBackground(fields.background.url, profile);
+      fadeBackground(`url("${fields.background.url}")`, profile);
     }
   }
 
   async function change(kind, file, limit) {
     if (!enabled()) return;
+    const state = workspaceSession;
+    const group = activeGroup;
     const current = revision;
+    const valid = () => state === workspaceSession && current === revision && activeGroup === group;
     const previous = fields[kind].paths;
-    const previousEntry = ensureGroupDetails(activeGroup).artwork[kind] || null;
-    let pendingPath = '';
     const controls = panel.querySelectorAll('button');
     controls.forEach(button => button.disabled = true);
     status.textContent = 'Saving…';
+    let entry, blob, uploadedPath;
+    let stage = 'conversion';
     try {
-      let entry;
-      if (file) {
-        const blob = await resize(file, limit);
-        if (current !== revision) return;
+      if (file) blob = await resize(file, limit);
+      stage = 'authentication';
+      const owner = await verifyArtworkOwner(state);
+      if (!valid()) return;
+      if (blob) {
+        stage = 'storage-upload';
         const id = crypto.randomUUID();
-        const ownerId = await verifyArtworkOwner();
-        const path = `${ownerId}/${id}.webp`;
-        pendingPath = path;
-        await localImage(path, blob).catch(error => { throw pipelineError('indexeddb', 'The local artwork cache could not be updated.', error); });
-        if (current !== revision) return;
-        const result = await bucket().upload(path, blob, { contentType: 'image/webp', upsert: false }).catch(error => { throw pipelineError('storage-upload', 'Artwork storage could not be reached.', error); });
-        if (result.error) {
-          const uploadError = new Error(result.error.message || 'Storage upload failed');
-          uploadError.storageError = result.error;
-          uploadError.artworkStage = 'storage-upload';
-          throw uploadError;
+        const extension = { 'image/webp':'webp', 'image/png':'png', 'image/jpeg':'jpg' }[blob.type];
+        const path = owner + '/' + id + '.' + extension;
+        const result = await bucket().upload(path, blob, { contentType:blob.type, upsert:false });
+        if (result.error) throw result.error;
+        uploadedPath = path;
+        entry = { id, extension, synced:true };
+      }
+      stage = 'workspace-sync';
+      // Apply only the changed field to the live state after the conditional write.
+      // Resolve by stable details identity (artwork survives normalization and renames).
+      const original = appState.groupDetails[group]?.artwork;
+      const apply = target => {
+        const details = target === appState
+          ? Object.values(target.groupDetails).find(item => item.artwork === original)
+          : target.groupDetails[group];
+        if (!details) return;
+        const artwork = details.artwork;
+        if (kind === 'background') {
+          delete artwork.banner;
+          for (const profile of Object.values(details.appearance || {})) {
+            if (profile) profile.backgroundImage = entry?.id || '';
+          }
         }
-        entry = { id, extension: 'webp', synced: true };
-      }
-      if (current !== revision || !enabled()) return;
-      const artwork = ensureGroupDetails(activeGroup).artwork;
-      if (kind === 'background') delete artwork.banner;
-      if (entry) artwork[kind] = entry;
-      else delete artwork[kind];
-      if (kind === 'background') {
-        const profile = appearanceFor(ensureGroupDetails(activeGroup));
-        profile.backgroundImage = entry?.id || '';
-      }
-      saveState();
-      const saved = await flushWorkspaceSync().catch(() => false);
-      if (current !== revision) return;
-      if (!saved) {
-        const details = pipelineError('workspace-sync', 'The artwork uploaded, but the workspace record could not be synchronized.');
-        logStorageError('workspace-sync', storageErrorDetails(details));
-        const artwork = ensureGroupDetails(activeGroup).artwork;
-        if (previousEntry) artwork[kind] = previousEntry;
+        if (entry) artwork[kind] = entry;
         else delete artwork[kind];
-        saveState();
-        if (pendingPath) {
-          void localImage(pendingPath, null).catch(() => {});
-          void bucket().remove([pendingPath]).catch(() => {});
-        }
-        failedUpload = file ? { kind, file, limit } : null;
-        retryArtwork.hidden = !failedUpload;
-        status.textContent = 'Artwork uploaded locally, but account sync failed. Your existing artwork was kept.';
-        return;
-      }
-      pendingPath = '';
-      failedUpload = null;
-      retryArtwork.hidden = true;
-      render();
-      if (!saved) status.textContent = 'Workspace sync failed. Try saving again before signing out.';
-      if (previous.length && (!entry || entry.synced)) {
-        for (const path of previous) void localImage(path, null).catch(() => {});
-        void bucket().remove(previous).catch(() => {});
-      }
+      };
+      await enqueueSave(state, () => writeWorkspace(state, {valid, apply}));
+      if (state !== workspaceSession) return;
+      const committed = uploadedPath;
+      uploadedPath = '';
+      if (committed) await localImage(committed, blob).catch(error => syncError('cache','indexeddb',error));
+      if (state !== workspaceSession) return;
+      if (activeGroup === group || ensureGroupDetails(activeGroup).artwork === original) render();
+      const used = new Set(Object.values(appState.groupDetails).flatMap(details =>
+        Object.values(details.artwork || {}).filter(item => item?.id).map(pathForEntry)));
+      await discard(previous.filter(path => !used.has(path)));
     } catch (error) {
-      const details = storageErrorDetails(error);
-      logStorageError('upload', details);
-      if (pendingPath) {
-        void localImage(pendingPath, null).catch(() => {});
-        void bucket().remove([pendingPath]).catch(() => {});
-      }
-      if (current === revision) {
-        status.textContent = friendlyStorageError(details);
-        failedUpload = file ? { kind, file, limit } : null;
-        retryArtwork.hidden = !failedUpload;
+      if (error.code === 'OverLimit' || error.code === 'InvalidFile') stage = 'validation';
+      const failure = error.reported ? error : syncError(file ? 'upload' : 'remove', stage, error);
+      // A timeout can mean the DB committed but the reply was lost. Never delete
+      // that object based on an ambiguous result. Rejected POSTs have no path.
+      const rejected = ['Cancelled','Conflict'].includes(failure.code) ||
+        (failure.status >= 400 && failure.status < 500 && failure.status !== 408);
+      if (uploadedPath && rejected && state === workspaceSession) await discard([uploadedPath]);
+      if (valid()) {
+        status.textContent = failure.message;
+        failedUpload = {kind, file, limit};
+        retryArtwork.hidden = false;
       }
     } finally {
-      if (current === revision) controls.forEach(button => button.disabled = false);
+      controls.forEach(button => button.disabled = false);
     }
   }
 
@@ -378,6 +345,7 @@ const renderGroupArtwork = (() => {
   }
 
   function render() {
+    clearTimeout(appearanceSaveTimer);
     const current = ++revision;
     const active = Boolean(enabled());
     panel.hidden = !isAuthenticated;
@@ -399,6 +367,7 @@ const renderGroupArtwork = (() => {
     if (!art.background && !art.banner) fadeBackgroundOut();
     for (const [kind, field] of Object.entries(fields)) {
       if (field.url) URL.revokeObjectURL(field.url);
+      field.url = '';
       field.preview.style.backgroundImage = '';
       field.note.textContent = '';
       field.upload.disabled = field.remove.disabled = false;
@@ -493,14 +462,21 @@ const renderGroupArtwork = (() => {
 
   async function display(kind, field, [entry, ...fallback], current) {
     const path = pathForEntry(entry);
-    let blob = await localImage(path).catch(() => null);
+    let blob = await localImage(path).catch(error => { syncError('read', 'indexeddb', error); return null; });
     let downloaded = false;
     if (current !== revision) return;
     // Always try cloud storage when the local cache is empty. Older artwork
     // records may not have a reliable synced flag, but the account path is
     // enough to safely request the user's private object.
     if (!blob && remoteWorkspaceUserId) {
-      blob = await bucket().download(path).then(result => result.data, () => null);
+      try {
+        const result = await bucket().download(path);
+        if (result.error) throw result.error;
+        blob = result.data;
+      } catch (error) {
+        const failure = syncError('read', 'storage-download', error);
+        if (current === revision && !fallback.length) field.note.textContent = failure.message;
+      }
       if (current !== revision) return;
       if (blob) {
         downloaded = true;
@@ -509,7 +485,7 @@ const renderGroupArtwork = (() => {
     }
     if (!blob) {
       if (fallback.length) return display(kind, field, fallback, current);
-      field.note.textContent = 'Image unavailable on this device.';
+      field.note.textContent ||= 'Image unavailable on this device.';
       return;
     }
     field.note.textContent = entry.synced || downloaded ? 'Image uploaded' : 'Saved in this browser only';

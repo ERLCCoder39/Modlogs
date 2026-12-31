@@ -219,7 +219,9 @@ html[data-authenticated="true"] .nav-item[data-view="account"] { display:flex !i
 .nav-item { font-size:13px; }
 .brand small,.workspace-card small,.user-row small { font-size:10px; }
 .brand strong,.workspace-card strong,.user-row strong { font-size:11px; }
-.status-pill { font-size:10px; }
+#sync-status { background:none; border:0; color:var(--theme-text-secondary); padding:0; }
+#sync-status:not([hidden]) { display:inline-flex; }
+#sync-status:enabled { color:var(--theme-text-primary); cursor:pointer; text-decoration:underline; }
 .eyebrow,.section-kicker { font-size:10px; }
 .page-heading p,.history-page-heading p,.home-hero p { font-size:13px; }
 .section-label strong { font-size:13px; }

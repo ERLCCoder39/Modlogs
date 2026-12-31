@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1.12.56" />
+    <link rel="stylesheet" href="styles.css?v=1.12.57" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -52,7 +52,7 @@
         </div>
       </aside>
       <main class="main-content" id="generator">
-        <header class="topbar"><div class="topbar-actions"><div class="shift-tracker" id="shift-tracker"><div class="shift-summary"><span class="shift-kicker">SHIFT</span><strong id="shift-label">Ready to start</strong><span class="shift-time" id="shift-time">00:00:00</span></div><div class="shift-actions"><button class="shift-button" id="start-shift" type="button">Start shift</button><button class="shift-button" id="start-break" type="button" hidden>Start break</button><button class="shift-button" id="stop-break" type="button" hidden>Stop break</button><button class="shift-button shift-stop" id="stop-shift" type="button" hidden>Stop shift</button></div></div><button class="theme-button" id="theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false"><span class="theme-symbol">☼</span><span class="theme-label">Light</span></button><div class="status-pill"><span class="status-dot"></span> All systems operational</div><div class="top-avatar" id="top-avatar" role="button" tabindex="0" aria-label="Open profile settings">JD</div></div></header>
+        <header class="topbar"><div class="topbar-actions"><div class="shift-tracker" id="shift-tracker"><div class="shift-summary"><span class="shift-kicker">SHIFT</span><strong id="shift-label">Ready to start</strong><span class="shift-time" id="shift-time">00:00:00</span></div><div class="shift-actions"><button class="shift-button" id="start-shift" type="button">Start shift</button><button class="shift-button" id="start-break" type="button" hidden>Start break</button><button class="shift-button" id="stop-break" type="button" hidden>Stop break</button><button class="shift-button shift-stop" id="stop-shift" type="button" hidden>Stop shift</button></div></div><button class="theme-button" id="theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false"><span class="theme-symbol">☼</span><span class="theme-label">Light</span></button><button type="button" class="status-pill" id="sync-status" aria-live="polite" hidden></button><div class="top-avatar" id="top-avatar" role="button" tabindex="0" aria-label="Open profile settings">JD</div></div></header>
         <div class="page-wrap">
           <div id="group-masthead" hidden><img alt="" hidden /><strong></strong></div>
           <section class="home-view view" id="home-view" hidden>
@@ -166,7 +166,8 @@
     <div class="account-modal-backdrop" id="privacy-modal" hidden><div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title" aria-describedby="privacy-copy"><div class="account-modal-icon privacy-icon">i</div><span class="section-kicker">PRIVACY &amp; SAFETY</span><h2 id="privacy-title">How your information is kept</h2><p id="privacy-copy">ModLogs keeps your generated messages, groups, profile name, preferences, and shift history in this browser so the app can remember your workspace. You can remove saved messages and reset local data from the app. If you use an account, your sign-in email is used only to provide account access. We do not use your moderation notes to create advertisements.</p><div class="account-modal-actions"><button class="small-action modal-secondary" id="close-privacy" type="button">Close</button></div></div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="group-art.js?v=8"></script>
-    <script src="script.js?v=2.4.42"></script>
+    <script src="workspace-sync.js?v=1"></script>
+    <script src="group-art.js?v=9"></script>
+    <script src="script.js?v=2.5.0"></script>
   </body>
 </html>

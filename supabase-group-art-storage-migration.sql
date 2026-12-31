@@ -49,4 +49,11 @@ create policy "ModLogs remove own artwork" on storage.objects
     and (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
+-- A broader permissive policy on another bucket must not grant access here.
+drop policy if exists "ModLogs private folder guard" on storage.objects;
+create policy "ModLogs private folder guard" on storage.objects as restrictive
+  for all to anon, authenticated
+  using (bucket_id <> 'modlogs-art' or (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id <> 'modlogs-art' or (storage.foldername(name))[1] = (select auth.uid())::text);
+
 commit;
