@@ -597,6 +597,40 @@ html[data-theme] button.copy-button:disabled:hover {
   cursor:not-allowed;
   filter:none;
 }
+
+/* Final responsive correction: keep compact layouts single-column and full-width. */
+@media (max-width:850px) {
+  .app-shell { width:100%; overflow-x:hidden; }
+  .main-content {
+    width:calc(100% - 66px);
+    max-width:calc(100% - 66px);
+    flex:1 1 auto;
+    min-width:0;
+  }
+  .page-wrap {
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding-left:18px;
+    padding-right:18px;
+  }
+  .workspace-grid {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .result-column { grid-row:1; }
+  .composer-column { grid-row:2; }
+  .composer-card,
+  .result-card,
+  .recent-card,
+  .mini-stats,
+  .card { max-width:100%; }
+}
+@media (max-width:560px) {
+  .page-wrap {
+    padding-left:12px;
+    padding-right:12px;
+  }
+}
 .signin-actions #auth-sign-in,
 .signin-actions #auth-sign-up {
   height:46px;
