@@ -453,22 +453,19 @@ function resetToLoggedOutDefaults() {
   renderShiftTracker();
 }
 function profileInitials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'; }
-function renderHomeGreeting() {
-  const container = document.querySelector('.home-mark');
-  if (!container) return;
+function renderGeneratorGreeting() {
+  const title = document.querySelector('#generator-view .page-heading h1');
+  const subtitle = document.querySelector('#generator-view .page-heading p');
+  if (!title || !subtitle) return;
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const name = isAuthenticated ? String(appState.profile.name || '').trim() : '';
-  const title = document.createElement('strong');
   title.textContent = `${greeting}${name && name !== 'User' ? `, ${name}` : ''}.`;
-  const subtitle = document.createElement('span');
   subtitle.textContent = 'Ready to start your shift.';
-  container.classList.add('home-greeting');
-  container.replaceChildren(title, subtitle);
 }
-function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; if (userAvatar) userAvatar.textContent = initials; topAvatar.textContent = initials; if (workspaceAvatar) workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); renderHomeGreeting(); }
-window.setInterval(renderHomeGreeting, 60000);
-window.addEventListener('focus', renderHomeGreeting);
+function renderProfile() { const initials = profileInitials(appState.profile.name); profileNameLabel.textContent = appState.profile.name; if (userAvatar) userAvatar.textContent = initials; topAvatar.textContent = initials; if (workspaceAvatar) workspaceAvatar.textContent = activeGroup.charAt(0).toUpperCase(); renderGeneratorGreeting(); }
+window.setInterval(renderGeneratorGreeting, 60000);
+window.addEventListener('focus', renderGeneratorGreeting);
 function renderGroupSelect() {
   const names = Object.keys(appState.groups);
   groupSelect.replaceChildren(...names.map((name) => new Option(name, name)));
