@@ -6,6 +6,8 @@ const renderGroupArtwork = (() => {
   const main = document.querySelector('.main-content');
   const accentColor = panel.querySelector('#group-accent-color');
   const lineColor = panel.querySelector('#group-line-color');
+  const backgroundColor = panel.querySelector('#group-background-color');
+  const cardColor = panel.querySelector('#group-card-color');
   const backgroundLayers = [];
   const fields = {};
   let revision = 0;
@@ -15,8 +17,10 @@ const renderGroupArtwork = (() => {
     const previous = backgroundLayers.at(-1);
     const layer = document.createElement('div');
     layer.className = 'group-art-background-layer';
-    layer.style.backgroundImage = 'linear-gradient(color-mix(in srgb,var(--theme-page) 12%,transparent) 0 100%),' + css;
-    main.append(layer);
+    layer.style.backgroundImage = 'linear-gradient(color-mix(in srgb,var(--theme-group-page) 12%,transparent) 0 100%),' + css;
+    // Keep the newest layer at the top of the scroll container so sticky
+    // positioning anchors it to the visible workspace rather than page length.
+    main.prepend(layer);
     backgroundLayers.push(layer);
     main.classList.add('has-art');
     requestAnimationFrame(() => layer.classList.add('is-visible'));
@@ -71,6 +75,35 @@ const renderGroupArtwork = (() => {
   const bucket = () => supabaseClient.storage.from('modlogs-art');
   const pathFor = id => remoteWorkspaceUserId + '/' + id;
   const enabled = () => isAuthenticated && remoteWorkspaceUserId && activeGroup !== 'No Group';
+
+  function contrastFor(hex) {
+    const value = String(hex || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(value)) return '#07140F';
+    const channels = [0, 2, 4].map(index => parseInt(value.slice(index, index + 2), 16) / 255).map(channel => channel <= .03928 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+    const luminance = .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+    return luminance > .48 ? '#07140F' : '#F8FFFB';
+  }
+
+  function applyThemeTokens(accent, line) {
+    const root = document.documentElement;
+    root.style.setProperty('--theme-accent-text', accent);
+    root.style.setProperty('--theme-accent-light', `color-mix(in srgb, ${accent} 68%, white)`);
+    root.style.setProperty('--theme-accent-dark', `color-mix(in srgb, ${accent} 78%, black)`);
+    root.style.setProperty('--theme-accent-bg', `color-mix(in srgb, ${accent} 18%, transparent)`);
+    root.style.setProperty('--theme-accent-soft', `color-mix(in srgb, ${accent} 10%, transparent)`);
+    root.style.setProperty('--theme-accent-shadow', `color-mix(in srgb, ${accent} 42%, transparent)`);
+    root.style.setProperty('--theme-accent-contrast', contrastFor(accent));
+    root.style.setProperty('--theme-border', line);
+    root.style.setProperty('--theme-border-soft', `color-mix(in srgb, ${line} 58%, transparent)`);
+    root.style.setProperty('--line', line);
+    root.style.setProperty('--theme-sidebar', `color-mix(in srgb, ${accent} 12%, transparent)`);
+  }
+
+  function themeDefaults() {
+    return document.documentElement.dataset.theme === 'light'
+      ? { page: '#F3F7F4', card: '#FFFFFF' }
+      : { page: '#101714', card: '#1B2821' };
+  }
 
   async function change(kind, file, limit) {
     if (!enabled()) return;
@@ -147,13 +180,16 @@ const renderGroupArtwork = (() => {
     const details = active ? ensureGroupDetails(activeGroup) : {};
     const accent = details.accentColor || '#34D399';
     const line = details.lineColor || '#3B7058';
-    document.documentElement.style.setProperty('--theme-accent-text', accent);
-    document.documentElement.style.setProperty('--theme-border', line);
-    document.documentElement.style.setProperty('--line', line);
-    document.documentElement.style.setProperty('--theme-accent-bg', `color-mix(in srgb, ${accent} 18%, transparent)`);
-    document.documentElement.style.setProperty('--theme-sidebar', `color-mix(in srgb, ${accent} 12%, transparent)`);
+    const defaults = themeDefaults();
+    const page = details.backgroundColor || defaults.page;
+    const card = details.cardColor || defaults.card;
+    applyThemeTokens(accent, line);
+    document.documentElement.style.setProperty('--theme-group-page', page);
+    document.documentElement.style.setProperty('--theme-group-card', card);
     if (accentColor) accentColor.value = accent;
     if (lineColor) lineColor.value = line;
+    if (backgroundColor) backgroundColor.value = page;
+    if (cardColor) cardColor.value = card;
     if (!art.background && !art.banner) fadeBackgroundOut();
     for (const [kind, field] of Object.entries(fields)) {
       if (field.url) URL.revokeObjectURL(field.url);
@@ -176,6 +212,8 @@ const renderGroupArtwork = (() => {
     const details = ensureGroupDetails(activeGroup);
     details.accentColor = accentColor.value;
     details.lineColor = lineColor.value;
+    details.backgroundColor = backgroundColor.value;
+    details.cardColor = cardColor.value;
     saveState();
     void flushWorkspaceSync().catch(() => {});
     render();
@@ -183,6 +221,8 @@ const renderGroupArtwork = (() => {
 
   accentColor.addEventListener('input', saveColors);
   lineColor.addEventListener('input', saveColors);
+  backgroundColor.addEventListener('input', saveColors);
+  cardColor.addEventListener('input', saveColors);
 
   async function display(kind, field, [entry, ...fallback], current) {
     const path = pathFor(entry.id);
