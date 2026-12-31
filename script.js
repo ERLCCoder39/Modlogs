@@ -458,7 +458,7 @@ function renderGeneratorGreeting() {
   const subtitle = document.querySelector('#generator-view .page-heading p');
   if (!title || !subtitle) return;
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour >= 4 && hour < 11 ? 'Good morning' : hour >= 11 && hour < 15 ? 'Good afternoon' : 'Good evening';
   const name = isAuthenticated ? String(appState.profile.name || '').trim() : '';
   title.textContent = `${greeting}${name && name !== 'User' ? `, ${name}` : ''}.`;
   subtitle.textContent = 'Ready to start your shift.';
