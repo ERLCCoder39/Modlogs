@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1.12.52" />
+    <link rel="stylesheet" href="styles.css?v=1.12.54" />
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -123,7 +123,10 @@
                 <label><span>Line color</span><input id="group-line-color" type="color" value="#3B7058" /></label>
                 <label><span>Background color</span><input id="group-background-color" type="color" value="#101714" /></label>
                 <label><span>Card color</span><input id="group-card-color" type="color" value="#1B2821" /></label>
+                <label><span>Background mode</span><select id="group-background-mode"><option value="solid">Solid Color</option><option value="image">Image</option><option value="image-tint">Image + Tint</option></select></label>
+                <label><span>Tint opacity <output id="group-tint-opacity-value">12%</output></span><input id="group-tint-opacity" type="range" min="0" max="100" step="1" value="12" /></label>
               </div>
+              <div class="appearance-reset-actions"><button class="text-button" id="reset-light-appearance" type="button">Reset light mode</button><button class="text-button" id="reset-dark-appearance" type="button">Reset dark mode</button></div>
               <small role="status"></small>
             </section>
             <div class="settings-grid"><div class="card settings-card"><span class="section-kicker">DISPLAY</span><h2>Text size</h2><p class="settings-help">Choose a comfortable size for words across ModLogs.</p><label for="font-size-select">Font size</label><select id="font-size-select"><option value="small">Small</option><option value="medium">Default</option><option value="large">Large</option></select></div><div class="card settings-card"><span class="section-kicker">FEEDBACK</span><h2>Report a bug</h2><p class="settings-help">Describe what happened and how to reproduce it. Reports from any device appear in the developer panel.</p><label for="bug-report-input">Bug report</label><textarea id="bug-report-input" rows="4" maxlength="2000" placeholder="What happened? What did you expect?"></textarea><button class="small-action" id="submit-bug-report" type="button">Submit bug report</button><small class="auth-message" id="bug-report-status" aria-live="polite"></small></div></div>
@@ -158,7 +161,7 @@
     <div class="account-modal-backdrop" id="privacy-modal" hidden><div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title" aria-describedby="privacy-copy"><div class="account-modal-icon privacy-icon">i</div><span class="section-kicker">PRIVACY &amp; SAFETY</span><h2 id="privacy-title">How your information is kept</h2><p id="privacy-copy">ModLogs keeps your generated messages, groups, profile name, preferences, and shift history in this browser so the app can remember your workspace. You can remove saved messages and reset local data from the app. If you use an account, your sign-in email is used only to provide account access. We do not use your moderation notes to create advertisements.</p><div class="account-modal-actions"><button class="small-action modal-secondary" id="close-privacy" type="button">Close</button></div></div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="group-art.js?v=2"></script>
-    <script src="script.js?v=2.4.38"></script>
+    <script src="group-art.js?v=4"></script>
+    <script src="script.js?v=2.4.40"></script>
   </body>
 </html>
