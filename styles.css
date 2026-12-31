@@ -3178,7 +3178,8 @@ html[data-theme] .main-content.has-art .page-wrap { background:transparent !impo
 .main-content { position:relative; isolation:isolate; overflow:hidden; }
 .group-art-background-layer {
   position:absolute; inset:0; z-index:0; pointer-events:none;
-  background-position:center; background-size:cover;
+  background-color:var(--theme-page); background-position:center; background-size:cover;
+  background-blend-mode:lighten;
   opacity:0; transition:opacity .7s ease;
 }
 .group-art-background-layer.is-visible { opacity:1; }
