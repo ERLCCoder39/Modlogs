@@ -153,15 +153,51 @@ const renderGroupArtwork = (() => {
     return state.id;
   }
 
+  // Journal only paths the server accepted. After an ambiguous write, wait
+  // for a later confirmed revision before deciding whether a file is unused.
+  const cleanupPrefix = 'modlogs-art-cleanup:';
+  function rememberCleanup(path, revision) {
+    try {
+      if (revision === null) localStorage.removeItem(cleanupPrefix + path);
+      else localStorage.setItem(cleanupPrefix + path, String(revision));
+    } catch (error) { syncError('cleanup', 'local-storage', error); }
+  }
+
+  function referencedPaths(details) {
+    return new Set(Object.values(details || {}).flatMap(group =>
+      Object.values(group.artwork || {}).filter(item => item?.id).map(pathForEntry)));
+  }
+
   async function discard(paths) {
     if (!paths.length) return;
     try {
       const { error } = await bucket().remove(paths);
       if (error) throw error;
-      for (const path of paths) await localImage(path, null).catch(error => syncError('cleanup','indexeddb',error));
+      for (const path of paths) {
+        rememberCleanup(path, null);
+        await localImage(path, null).catch(error => syncError('cleanup','indexeddb',error));
+      }
     } catch (error) {
       showToast(syncError('cleanup', 'storage-delete', error).message);
     }
+  }
+
+  function retryCleanup(state, data) {
+    if (state !== workspaceSession || state.id !== remoteWorkspaceUserId) return;
+    try {
+      const keys = Object.keys(localStorage).filter(key => key.startsWith(cleanupPrefix + state.id + '/'));
+      if (!keys.length) return;
+      const used = referencedPaths(data.groupDetails);
+      const unused = [];
+      for (const key of keys) {
+        const path = key.slice(cleanupPrefix.length);
+        if (!/^[a-f0-9-]{36}\/[a-f0-9-]{36}(?:\.(?:webp|png|jpe?g))?$/.test(path)) continue;
+        if (Number(localStorage.getItem(key)) > state.revision) continue;
+        if (used.has(path)) rememberCleanup(path, null);
+        else unused.push(path);
+      }
+      void discard(unused);
+    } catch (error) { syncError('cleanup', 'local-storage', error); }
   }
 
   function contrastFor(hex) {
@@ -299,16 +335,21 @@ const renderGroupArtwork = (() => {
         if (entry) artwork[kind] = entry;
         else delete artwork[kind];
       };
-      await enqueueSave(state, () => writeWorkspace(state, {valid, apply}));
+      await enqueueSave(state, () => {
+        if (uploadedPath) rememberCleanup(uploadedPath, state.revision + 1);
+        return writeWorkspace(state, {valid, apply});
+      });
       if (state !== workspaceSession) return;
       const committed = uploadedPath;
       uploadedPath = '';
+      if (committed) rememberCleanup(committed, null);
       if (committed) await localImage(committed, blob).catch(error => syncError('cache','indexeddb',error));
       if (state !== workspaceSession) return;
       if (activeGroup === group || ensureGroupDetails(activeGroup).artwork === original) render();
-      const used = new Set(Object.values(appState.groupDetails).flatMap(details =>
-        Object.values(details.artwork || {}).filter(item => item?.id).map(pathForEntry)));
-      await discard(previous.filter(path => !used.has(path)));
+      const used = referencedPaths(appState.groupDetails);
+      const unused = previous.filter(path => !used.has(path));
+      for (const path of unused) rememberCleanup(path, state.revision);
+      await discard(unused);
     } catch (error) {
       if (error.code === 'OverLimit' || error.code === 'InvalidFile') stage = 'validation';
       const failure = error.reported ? error : syncError(file ? 'upload' : 'remove', stage, error);
@@ -422,8 +463,7 @@ const renderGroupArtwork = (() => {
     }
     window.clearTimeout(appearanceSaveTimer);
     appearanceSaveTimer = window.setTimeout(async () => {
-      const saved = await flushWorkspaceSync().catch(() => false);
-      if (!saved) status.textContent = 'Appearance saved here, but account sync failed.';
+      await flushWorkspaceSync();
     }, 450);
   }
 
@@ -438,8 +478,7 @@ const renderGroupArtwork = (() => {
     applyAppearance(appearanceFor(details));
     window.clearTimeout(appearanceSaveTimer);
     appearanceSaveTimer = window.setTimeout(async () => {
-      const saved = await flushWorkspaceSync().catch(() => false);
-      if (!saved) status.textContent = 'Appearance reset here, but account sync failed.';
+      await flushWorkspaceSync();
     }, 450);
   }
 
@@ -507,6 +546,7 @@ const renderGroupArtwork = (() => {
       logo.hidden = false;
     }
   }
+  render.retryCleanup = retryCleanup;
   render.applyTheme = () => {
     if (!enabled()) return;
     applyAppearance(appearanceFor(ensureGroupDetails(activeGroup)));

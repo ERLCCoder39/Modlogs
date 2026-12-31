@@ -2,6 +2,10 @@
 
 A standalone Roblox moderator-message generator that uses predictable templates instead of AI or an API key.
 
+## Workspace upgrade
+
+Before deploying, follow [the Supabase migration and recovery guide](WORKSPACE-MIGRATION.md). Signed-in workspaces use user_workspaces with private artwork in modlogs-art.
+
 ## Run it
 
 Open `index.html` directly in a browser, or serve this folder with any static server.
@@ -22,7 +26,7 @@ The app also understands the older format `warn 1 randomuser_123 RDM`.
 
 ## History
 
-Generated messages are saved in the browser and kept in the History tab in the sidebar. The History tab keeps up to 500 entries, groups them by day, includes a day filter, and has a Delete button for each message. Entries older than 30 days are automatically removed when the app opens or a new message is generated. Clearing history removes the saved entries from this browser.
+Generated messages are saved locally for guests and synchronized for signed-in users and kept in the History tab in the sidebar. The History tab keeps up to 500 entries, groups them by day, includes a day filter, and has a Delete button for each message. Entries older than 30 days are automatically removed when the app opens or a new message is generated. Clearing history for a signed-in group also synchronizes that change.
 
 The generator also shows today’s warning, kick, and ban totals for the active group. These counters are calculated from today’s messages and reset automatically when the date changes.
 
@@ -38,7 +42,7 @@ Settings includes a Developer panel locked with the existing passcode. It contai
 
 For testing account cleanup, the Developer panel includes a shortcut to the Supabase user manager. Open it, find the test email, and choose Delete user. The website does not contain a Supabase `service_role` key, so account deletion stays protected inside the Supabase dashboard.
 
-The top-left workspace breadcrumb has been removed. Use the sun/moon button in the top bar to switch between dark and light mode; the preference is saved in this browser.
+The top-left workspace breadcrumb has been removed. Use the sun/moon button in the top bar to switch between dark and light mode; the preference is local for guests and synced for accounts.
 
 The top bar also includes a shift timer. Start a shift to count active time up to two hours, use Start break and Stop break to pause and resume the timer, and use Stop shift to finish. The current shift is saved in this browser so it can continue after a refresh.
 

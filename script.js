@@ -1,4 +1,4 @@
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.5.0';
 const promptInput = document.querySelector('#prompt');
 const generatedMessage = document.querySelector('#generated-message');
 const resultAction = document.querySelector('#result-action');
@@ -146,7 +146,10 @@ function knownAccountEmails() {
 }
 function rememberAccountEmail(email) {
   const emails = knownAccountEmails();
-  if (!emails.includes(email)) localStorage.setItem('modlogs-account-emails', JSON.stringify([...emails, email]));
+  if (!emails.includes(email)) {
+    try { localStorage.setItem('modlogs-account-emails', JSON.stringify([...emails, email])); }
+    catch { showToast(syncError('account', 'local-storage').message); }
+  }
 }
 function forgetAccountEmail(email) {
   const nextEmails = knownAccountEmails().filter((knownEmail) => knownEmail !== email);
@@ -190,9 +193,9 @@ function applyRemoteWorkspace(remote) {
     normalizeGroupDetails();
     appState.activeGroup = remote.activeGroup;
     appState.profile = { name:'User', role:'Administrator', helpfulHints:true, ...remote.profile };
+    activeGroup = remote.activeGroup;
     if (['light', 'dark'].includes(remote.theme)) applyTheme(remote.theme);
     if (remote.fontSize) applyFontSize(remote.fontSize);
-    activeGroup = remote.activeGroup;
     history = appState.groups[activeGroup] || [];
     const activeDetails = ensureGroupDetails(activeGroup);
     if (!activeDetails.shiftHistory.length && remote.shiftHistory) activeDetails.shiftHistory = remote.shiftHistory;
@@ -293,8 +296,8 @@ async function signUpWithEmail() {
 async function signOutEmail() {
   if (!supabaseClient) return;
   const state = workspaceSession;
-  const saved = await flushWorkspaceSync();
-  if (state?.dirty && (!saved || state.cacheFailed)) {
+  await flushWorkspaceSync();
+  if (state?.dirty) {
     showToast('Sync failed. Retry or export your changes before signing out.');
     return;
   }
@@ -322,6 +325,14 @@ async function resetPassword() {
 }
 
 const starterHistory = [];
+function saveGuestValue(key, value) {
+  if (isAuthenticated || remoteWorkspaceApplying) return;
+  try { localStorage.setItem(key, value); }
+  catch {
+    // A full guest cache must not prevent the account client from starting.
+    setTimeout(() => showToast(syncError('guest', 'local-storage').message), 0);
+  }
+}
 const savedState = JSON.parse(localStorage.getItem('modforge-state') || 'null');
 const legacyHistory = JSON.parse(localStorage.getItem('modforge-history') || 'null');
 const appState = savedState || { activeGroup: 'No Group', groups: { 'No Group': legacyHistory || starterHistory }, profile: { name: 'User', role: 'Administrator' } };
@@ -374,8 +385,7 @@ if (appState.groups['Northstar RP'] && appState.groups['Northstar RP'].length ==
 }
 if (appState.profile.name === 'Jordan Davis' && appState.profile.role === 'Administrator') appState.profile.name = 'User';
 normalizeGroupDetails();
-let profileBeforeAuth = { ...appState.profile };
-appState.profile = { ...appState.profile, name: 'User' };
+
 let activeGroup = appState.groups[appState.activeGroup] ? appState.activeGroup : Object.keys(appState.groups)[0];
 let history = appState.groups[activeGroup] || [];
 function saveState() {
@@ -385,7 +395,7 @@ function saveState() {
   details.shiftHistory = Array.isArray(shiftHistory) ? shiftHistory.slice() : [];
   details.shiftState = { ...shiftState };
   normalizeGroupDetails();
-  if (!isAuthenticated && !remoteWorkspaceApplying) localStorage.setItem('modforge-state', JSON.stringify(appState));
+  saveGuestValue('modforge-state', JSON.stringify(appState));
   scheduleWorkspaceSync();
 }
 function resetToLoggedOutDefaults() {
@@ -395,9 +405,7 @@ function resetToLoggedOutDefaults() {
   appState.activeGroup = 'No Group';
   activeGroup = 'No Group';
   history = [];
-  profileBeforeAuth = { ...appState.profile };
-  localStorage.removeItem('modforge-theme');
-  localStorage.removeItem('modlogs-font-size');
+
   shiftState = { status: 'idle', activeMs: 0, lastResumedAt: null };
   shiftHistory = [];
   saveShiftState();
@@ -443,7 +451,7 @@ function activateGroupData(name, useLegacy = false) {
   shiftHistory = details.shiftHistory.slice();
   shiftState = details.shiftState && ['idle', 'working', 'break', 'finished'].includes(details.shiftState.status) ? { ...details.shiftState } : { status:'idle', activeMs:0, lastResumedAt:null };
 }
-function loadGroup(name) { saveState(); activeGroup = name; history = appState.groups[activeGroup] || []; activateGroupData(activeGroup); history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` })); removeExpiredHistory(); saveState(); renderGroupSelect(); renderProfile(); renderHistory(); renderHistoryView(); renderGroupsView(); renderShiftHistory(); renderShiftTracker(); updateCommandAssist(false); addDebugLog("Switched to group"); }
+function loadGroup(name) { saveState(); activeGroup = name; history = appState.groups[activeGroup] || []; activateGroupData(activeGroup); history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` })); removeExpiredHistory(); saveState(); renderGroupSelect(); renderProfile(); renderHistory(); renderHistoryView(); renderGroupsView(); renderShiftHistory(); renderShiftTracker(); updateCommandAssist(false); addDebugLog("Changed group"); }
 history = history.map((item, index) => ({ ...item, createdAt: item.createdAt || new Date().toISOString(), id: item.id || `${item.createdAt || Date.now()}-${index}` }));
 function renderGroupsList() {
   const groupList = document.querySelector('#group-list');
@@ -583,7 +591,7 @@ function searchGroupDocument(input, documentInput, status, label) {
 function helpfulHintsEnabled() { return appState.profile.helpfulHints !== false; }
 function syncHelpfulHints() { helpfulHintNotes.forEach((note) => { note.hidden = !helpfulHintsEnabled(); }); if (helpfulHintNote) helpfulHintNote.hidden = (generatedMessage.textContent || '').length < 190 && !helpfulHintsEnabled(); }
 function renderSettings() { document.querySelector('#profile-name-input').value = appState.profile.name; if (helpfulHintsToggle) helpfulHintsToggle.checked = helpfulHintsEnabled(); document.querySelector('#group-name-input').value = activeGroup; renderGroupsList(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
-function addDebugLog(message) { debugEvents.unshift(`[${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}] ${message}`); if (debugEvents.length > 30) debugEvents.pop(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); }
+function addDebugLog(message) { debugEvents.unshift(`[${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}] ${message}`); if (debugEvents.length > 30) debugEvents.pop(); if (!document.querySelector('#developer-panel').hidden) document.querySelector('#dev-log').textContent = debugEvents.join('\n'); }
 function renderDeveloperPanel() {
   document.querySelector('#dev-active-group').textContent = activeGroup;
   document.querySelector('#dev-history-count').textContent = history.length;
@@ -593,7 +601,7 @@ function renderDeveloperPanel() {
   document.querySelector('#dev-parser-output').textContent = `Input: ${promptInput.value || '(empty)'}\nPlayer: ${parsed.player}\nAction: ${parsed.action === 'warn' ? `warning ${parsed.level}` : parsed.action}\nReason: ${parsed.reason}\nOutput: ${createMessage(parsed)}`;
   document.querySelector('#dev-group-stats').innerHTML = Object.entries(appState.groups).map(([name, entries]) => `<div class="dev-stat-row"><span>${escapeHtml(name)}</span><strong>${entries.length}</strong></div>`).join('');
   void renderBugReports();
-  const storageLines = Object.keys(localStorage).filter(key => !key.startsWith("modlogs-workspace:")).map((key) => `${key} · ${String(localStorage.getItem(key)).length} characters`);
+  const storageLines = Object.keys(localStorage).filter(key => !key.startsWith("modlogs-workspace:") && !key.startsWith("modlogs-art-cleanup:")).map((key) => `${key} · ${String(localStorage.getItem(key)).length} characters`);
   document.querySelector('#dev-storage-output').textContent = storageLines.length ? storageLines.join('\n') : 'No local storage entries.';
   document.querySelector('#dev-log').textContent = debugEvents.length ? debugEvents.join('\n') : 'No events yet.';
 }
@@ -602,7 +610,7 @@ async function renderBugReports() {
   const container = document.querySelector('#dev-bug-reports');
   if (supabaseClient && isAuthenticated) {
     const { data, error } = await supabaseClient.from('modlogs_bug_reports').select('id,report,created_at').order('created_at', { ascending:false });
-    if (error) { container.innerHTML = `<p class="developer-note">Could not load shared reports. Run supabase-bug-reports.sql in the Supabase SQL Editor. ${escapeHtml(error.message)}</p>`; return; }
+    if (error) { container.innerHTML = `<p class="developer-note">Could not load shared reports. Check the bug report permissions.</p>`; return; }
     container.innerHTML = data.length ? data.map((r) => `<article class="bug-report-entry"><div class="bug-report-entry-heading"><small>${escapeHtml(new Date(r.created_at).toLocaleString())}</small><button type="button" class="small-action danger-action" data-delete-bug-report="${r.id}">Delete</button></div><p>${escapeHtml(r.report)}</p></article>`).join('') : '<p class="developer-note">No shared bug reports available for this account.</p>';
     return;
   }
@@ -652,13 +660,13 @@ function unlockDeveloperPanel() {
 function saveShiftState() {
   const details = ensureGroupDetails(activeGroup);
   details.shiftState = { ...shiftState };
-  if (!isAuthenticated && !remoteWorkspaceApplying) localStorage.setItem('modlogs-shift', JSON.stringify(shiftState));
+  saveGuestValue('modlogs-shift', JSON.stringify(shiftState));
   scheduleWorkspaceSync();
 }
 function saveShiftHistory() {
   const nextHistory = shiftHistory.slice();
   ensureGroupDetails(activeGroup).shiftHistory = nextHistory;
-  if (!isAuthenticated && !remoteWorkspaceApplying) localStorage.setItem('modlogs-shift-history', JSON.stringify(nextHistory));
+  saveGuestValue('modlogs-shift-history', JSON.stringify(nextHistory));
   scheduleWorkspaceSync();
 }
 function recordShiftCompletion() {
@@ -775,7 +783,7 @@ function stopShift() {
   showToast(`Shift stopped at ${formatShiftTime(shiftState.activeMs)}`);
   scheduleShiftReset();
 }
-function saveProfile() { const name = document.querySelector('#profile-name-input').value.trim() || 'User'; appState.profile = { ...appState.profile, name }; profileBeforeAuth = { ...appState.profile }; saveState(); renderProfile(); renderSettings(); addDebugLog('Saved profile settings'); showToast('Profile saved'); }
+function saveProfile() { const name = document.querySelector('#profile-name-input').value.trim() || 'User'; appState.profile = { ...appState.profile, name }; saveState(); renderProfile(); renderSettings(); addDebugLog('Saved profile settings'); showToast('Profile saved'); }
 function renameGroup() {
   const newName = document.querySelector('#group-name-input').value.trim();
   if (!newName) { showToast('Enter a group name first'); return; }
@@ -787,7 +795,7 @@ function renameGroup() {
   delete appState.groupDetails[activeGroup];
   activeGroup = newName;
   saveState();
-  renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); addDebugLog("Renamed group to"); showToast('Group renamed');
+  renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); addDebugLog("Renamed group"); showToast('Group renamed');
 }
 function addGroup() {
   const input = document.querySelector('#new-group-input');
@@ -804,7 +812,7 @@ function addGroup() {
   renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); addDebugLog("Added group"); showToast(`${name} added`);
 }
 function exportData() {
-  const payload = { app: 'ModLogs', version: APP_VERSION, exportedAt: new Date().toISOString(), activeGroup, profile: appState.profile, groups: appState.groups, groupDetails: appState.groupDetails };
+  const payload = { ...workspaceSnapshot(), app: 'ModLogs', version: APP_VERSION, exportedAt: new Date().toISOString() };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `modlogs-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(link.href); addDebugLog('Exported workspace backup'); showToast('Backup exported');
 }
@@ -817,6 +825,8 @@ function importData(file) {
       const groups = Object.fromEntries(Object.entries(imported.groups || {}).filter(([name, entries]) => typeof name === 'string' && Array.isArray(entries)));
       if (!Object.keys(groups).length) throw new Error('No groups found');
       showConfirmModal('Import backup?', 'This will replace the current groups and message history with the selected backup.', 'Import backup', 'IMPORT BACKUP', () => {
+        if (['light','dark'].includes(imported.theme)) applyTheme(imported.theme);
+        if (imported.fontSize) applyFontSize(imported.fontSize);
         appState.groups = groups; appState.groupDetails = imported.groupDetails || {}; normalizeGroupDetails(); appState.profile = imported.profile || appState.profile; activeGroup = groups[imported.activeGroup] ? imported.activeGroup : Object.keys(groups)[0]; history = appState.groups[activeGroup] || []; activateGroupData(activeGroup);
         saveState(); renderGroupSelect(); renderProfile(); renderSettings(); renderGroupsView(); renderHistory(); renderHistoryView(); addDebugLog('Imported workspace backup'); showToast('Backup imported');
       });
@@ -1466,7 +1476,7 @@ function clearHistory() {
     saveState();
     renderHistory();
     renderHistoryView();
-    addDebugLog(`Cleared history for ${activeGroup}`);
+    addDebugLog("History cleared");
     showToast('History cleared');
   });
 }
@@ -1627,8 +1637,8 @@ shiftHistoryList.addEventListener('click', (event) => {
   });
 });
 function applyTheme(theme) { document.documentElement.dataset.theme = theme; themeToggle.querySelector('.theme-symbol').textContent = theme === 'light' ? '☾' : '☼'; themeToggle.querySelector('.theme-label').textContent = theme === 'light' ? 'Dark' : 'Light'; themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false'); themeToggle.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'); renderGroupArtwork?.applyTheme?.(); }
-function applyFontSize(size) { const nextSize = ['small', 'medium', 'large'].includes(size) ? size : 'medium'; document.documentElement.dataset.fontSize = nextSize; fontSizeSelect.value = nextSize; localStorage.setItem('modlogs-font-size', nextSize); }
-themeToggle.addEventListener('click', () => { const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('modforge-theme', nextTheme); applyTheme(nextTheme); scheduleWorkspaceSync(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); addDebugLog(`Theme changed to ${nextTheme}`); showToast(`${nextTheme === 'light' ? 'Light' : 'Dark'} mode enabled`); });
+function applyFontSize(size) { const nextSize = ['small', 'medium', 'large'].includes(size) ? size : 'medium'; document.documentElement.dataset.fontSize = nextSize; fontSizeSelect.value = nextSize; saveGuestValue('modlogs-font-size', nextSize); }
+themeToggle.addEventListener('click', () => { const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; saveGuestValue('modforge-theme', nextTheme); applyTheme(nextTheme); scheduleWorkspaceSync(); if (!document.querySelector('#developer-panel').hidden) renderDeveloperPanel(); addDebugLog(`Theme changed to ${nextTheme}`); showToast(`${nextTheme === 'light' ? 'Light' : 'Dark'} mode enabled`); });
 fontSizeSelect.addEventListener('change', () => { applyFontSize(fontSizeSelect.value); scheduleWorkspaceSync(); showToast(`${fontSizeSelect.options[fontSizeSelect.selectedIndex].text} text enabled`); });
 document.querySelector('#workspace-button').addEventListener('click', (event) => { if (event.target.closest('#group-select')) return; openAccountOrSignIn(); });
 document.querySelector('#workspace-button').addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('#group-select')) { event.preventDefault(); openAccountOrSignIn(); } });
