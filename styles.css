@@ -6,6 +6,10 @@
   --theme-accent-shadow:rgba(52,211,153,.42);
   --theme-accent-contrast:#07140F;
   --theme-border-soft:rgba(148,163,184,.28);
+  --theme-text-primary:#F0FDF4;
+  --theme-text-secondary:#A3B8AB;
+  --theme-text-input:#F0FDF4;
+  --theme-text-button:#07140F;
 }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
@@ -3245,6 +3249,11 @@ html, body { height:100%; overflow:hidden; }
 .appearance-reset-actions {
   display:flex; flex-wrap:wrap; gap:12px; margin-top:14px;
 }
+.auto-contrast-toggle {
+  display:flex; align-items:center; gap:8px; margin-top:14px;
+  color:var(--theme-text-secondary); font:12px var(--mono);
+}
+.auto-contrast-toggle input { accent-color:var(--theme-accent-text); }
 html[data-theme] body,
 html[data-theme] .app-shell,
 html[data-theme] .main-content,
@@ -3390,3 +3399,34 @@ html[data-theme] .result-glow {
   background:var(--theme-accent-text) !important;
   box-shadow:0 0 32px var(--theme-accent-shadow) !important;
 }
+
+/* Appearance text tokens. Syntax, category, warning, error, and success
+   colors remain on their dedicated selectors above this centralized layer. */
+html[data-theme] :is(
+  .page-heading h1, .history-page-heading h1, .home-hero h1,
+  .card h2, .card h3, .history-group-heading h2, .section-label strong,
+  .recent-heading h2, .brand strong, .workspace-card strong, .user-row strong,
+  .mini-stats strong, .group-row strong, .developer-grid strong,
+  .nav-item
+) { color:var(--theme-text-primary) !important; }
+html[data-theme] :is(
+  .page-heading p, .history-page-heading p, .home-hero p, .settings-help,
+  .group-row small, .history-copy small, .history-full-item small,
+  .history-time, .history-total, .history-date, .empty-history,
+  .footer, .tips-card p, .developer-note, .status-pill, .card small,
+  .brand small, .workspace-card small, .user-row small
+) { color:var(--theme-text-secondary) !important; }
+html[data-theme] :is(
+  .settings-card input:not([type="color"]):not([type="range"]),
+  .settings-card textarea, .settings-card select, .group-doc-search,
+  .group-doc-card textarea, .config-row input, .config-row textarea,
+  .history-toolbar select, .history-search input, #generated-message
+) { color:var(--theme-text-input) !important; }
+html[data-theme] :is(
+  .generate-button, .copy-button, .small-action:not(.danger-action),
+  .home-create-account, .shift-button:not(.shift-stop), .theme-button
+) { color:var(--theme-text-button) !important; }
+html[data-theme] :is(.page-heading h1 em, .history-page-heading h1 em, .home-hero h1 em) {
+  color:var(--theme-accent-text) !important;
+}
+html[data-theme] .nav-item.active { color:var(--theme-accent-text) !important; }

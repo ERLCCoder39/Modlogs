@@ -202,7 +202,7 @@ function normalizedRemoteWorkspace(value) {
   const groups = Object.fromEntries(Object.entries(value.groups).filter(([name, entries]) => typeof name === 'string' && name.trim() && Array.isArray(entries)).map(([name, entries]) => [name, entries.slice(0, 500)]));
   if (!Object.keys(groups).length) return null;
   const profileName = typeof value.profile?.name === 'string' && value.profile.name.trim() ? value.profile.name.trim() : 'User';
-  const groupDetails = Object.fromEntries(Object.entries(value.groupDetails || {}).filter(([name, details]) => groups[name] && details && typeof details === 'object').map(([name, details]) => ({ name, details })).map(({ name, details }) => [name, { rules: typeof details.rules === 'string' ? details.rules : '', ranks: typeof details.ranks === 'string' ? details.ranks : '', artwork: details.artwork, accentColor: details.accentColor, lineColor: details.lineColor, backgroundColor: details.backgroundColor, cardColor: details.cardColor, appearance: details.appearance && typeof details.appearance === 'object' ? details.appearance : null, commands: details.commands || null, shiftHistory: Array.isArray(details.shiftHistory) ? details.shiftHistory.slice(0, 100) : [], shiftState: details.shiftState && typeof details.shiftState === 'object' ? details.shiftState : null }]));
+  const groupDetails = Object.fromEntries(Object.entries(value.groupDetails || {}).filter(([name, details]) => groups[name] && details && typeof details === 'object').map(([name, details]) => ({ name, details })).map(({ name, details }) => [name, { rules: typeof details.rules === 'string' ? details.rules : '', ranks: typeof details.ranks === 'string' ? details.ranks : '', artwork: details.artwork, accentColor: details.accentColor, lineColor: details.lineColor, backgroundColor: details.backgroundColor, cardColor: details.cardColor, primaryTextColor: details.primaryTextColor, secondaryTextColor: details.secondaryTextColor, inputTextColor: details.inputTextColor, buttonTextColor: details.buttonTextColor, autoContrast: details.autoContrast, appearance: details.appearance && typeof details.appearance === 'object' ? details.appearance : null, commands: details.commands || null, shiftHistory: Array.isArray(details.shiftHistory) ? details.shiftHistory.slice(0, 100) : [], shiftState: details.shiftState && typeof details.shiftState === 'object' ? details.shiftState : null }]));
   return { groups, groupDetails, activeGroup: groups[value.activeGroup] ? value.activeGroup : Object.keys(groups)[0], profile: { name: profileName, helpfulHints: value.profile?.helpfulHints !== false }, shiftHistory: Array.isArray(value.shiftHistory) ? value.shiftHistory.slice(0, 100) : null, shiftState: value.shiftState && typeof value.shiftState === 'object' ? value.shiftState : null };
 }
 
@@ -396,6 +396,11 @@ function ensureGroupDetails(name) {
     lineColor: /^#[0-9a-f]{6}$/i.test(source.lineColor) ? source.lineColor : '#3B7058',
     backgroundColor: /^#[0-9a-f]{6}$/i.test(source.backgroundColor) ? source.backgroundColor : '',
     cardColor: /^#[0-9a-f]{6}$/i.test(source.cardColor) ? source.cardColor : '',
+    primaryTextColor: /^#[0-9a-f]{6}$/i.test(source.primaryTextColor) ? source.primaryTextColor : '',
+    secondaryTextColor: /^#[0-9a-f]{6}$/i.test(source.secondaryTextColor) ? source.secondaryTextColor : '',
+    inputTextColor: /^#[0-9a-f]{6}$/i.test(source.inputTextColor) ? source.inputTextColor : '',
+    buttonTextColor: /^#[0-9a-f]{6}$/i.test(source.buttonTextColor) ? source.buttonTextColor : '',
+    autoContrast: source.autoContrast !== false,
     appearance: source.appearance && typeof source.appearance === 'object' ? source.appearance : null,
     rules:typeof source.rules === 'string' ? source.rules : '',
     ranks:typeof source.ranks === 'string' ? source.ranks : '',

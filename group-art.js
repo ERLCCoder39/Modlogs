@@ -1,4 +1,5 @@
 const renderGroupArtwork = (() => {
+  const ARTWORK_BUCKET = 'modlogs-art';
   const panel = document.querySelector('#group-art');
   const header = document.querySelector('#group-masthead');
   const logo = header.querySelector('img');
@@ -13,11 +14,18 @@ const renderGroupArtwork = (() => {
   const tintOpacityValue = panel.querySelector('#group-tint-opacity-value');
   const resetLightAppearance = panel.querySelector('#reset-light-appearance');
   const resetDarkAppearance = panel.querySelector('#reset-dark-appearance');
+  const retryArtwork = panel.querySelector('#retry-artwork');
+  const primaryTextColor = panel.querySelector('#group-primary-text-color');
+  const secondaryTextColor = panel.querySelector('#group-secondary-text-color');
+  const inputTextColor = panel.querySelector('#group-input-text-color');
+  const buttonTextColor = panel.querySelector('#group-button-text-color');
+  const autoContrast = panel.querySelector('#group-auto-contrast');
   const backgroundLayers = [];
   const fields = {};
   let revision = 0;
   let database;
   let appearanceSaveTimer;
+  let failedUpload;
 
   function activeMode() { return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; }
 
@@ -33,7 +41,12 @@ const renderGroupArtwork = (() => {
       cardColor: details.cardColor,
       backgroundMode: details.backgroundMode || (legacyImage ? 'image' : 'solid'),
       backgroundImage: legacyImage?.id || '',
-      tintOpacity: Number.isFinite(Number(details.tintOpacity)) ? Number(details.tintOpacity) : 12
+      tintOpacity: Number.isFinite(Number(details.tintOpacity)) ? Number(details.tintOpacity) : 12,
+      primaryTextColor: details.primaryTextColor || '',
+      secondaryTextColor: details.secondaryTextColor || '',
+      inputTextColor: details.inputTextColor || '',
+      buttonTextColor: details.buttonTextColor || '',
+      autoContrast: details.autoContrast !== false
     };
     details.appearance[mode] ||= { ...legacy };
     const profile = details.appearance[mode];
@@ -44,6 +57,7 @@ const renderGroupArtwork = (() => {
     profile.backgroundMode = ['solid', 'image', 'image-tint'].includes(profile.backgroundMode) ? profile.backgroundMode : legacy.backgroundMode;
     profile.backgroundImage ||= legacyImage?.id || '';
     profile.tintOpacity = Math.min(100, Math.max(0, Number(profile.tintOpacity ?? 12)));
+    profile.autoContrast = profile.autoContrast !== false;
     return profile;
   }
 
@@ -116,9 +130,46 @@ const renderGroupArtwork = (() => {
     return blob;
   }
 
-  const bucket = () => supabaseClient.storage.from('modlogs-art');
+  const bucket = () => supabaseClient.storage.from(ARTWORK_BUCKET);
   const pathFor = id => remoteWorkspaceUserId + '/' + id;
   const enabled = () => isAuthenticated && remoteWorkspaceUserId && activeGroup !== 'No Group';
+
+  function storageErrorDetails(error) {
+    const source = error?.storageError || error || {};
+    const rawMessage = String(source.message || error?.message || 'Unknown storage error');
+    const message = rawMessage.replace(/(Bearer\s+)[^\s]+/gi, '$1[redacted]').replace(/eyJ[a-zA-Z0-9._-]+/g, '[redacted]').replace(/https?:\/\/[^\s]+/g, '[url redacted]').slice(0, 240);
+    const status = Number(source.statusCode || source.status || error?.status || 0) || 0;
+    const code = String(source.code || source.error || error?.code || '').replace(/[^a-z0-9_.-]/gi, '').slice(0, 80);
+    const text = `${code} ${message}`.toLowerCase();
+    const kind = /bucket|no such bucket|not found/.test(text) || status === 404 ? 'missing-bucket'
+      : /permission|forbidden|row-level|policy|unauthorized|not allowed/.test(text) || status === 401 || status === 403 ? 'permission'
+      : /jwt|token|session|auth/.test(text) ? 'authentication'
+      : /size|large|mime|type|content|extension|413/.test(text) || status === 413 ? 'file-restriction'
+      : /network|fetch|offline|failed to fetch/.test(text) || error instanceof TypeError ? 'network'
+      : 'unknown';
+    return { kind, message, status, code };
+  }
+
+  function friendlyStorageError(details) {
+    if (details.kind === 'missing-bucket') return 'Artwork storage is not configured yet. Ask the project owner to run the artwork storage migration.';
+    if (details.kind === 'permission') return 'Artwork storage denied access for this account. The private bucket policies need to be checked.';
+    if (details.kind === 'authentication') return 'Your sign-in session expired. Sign in again, then retry the upload.';
+    if (details.kind === 'file-restriction') return 'This file was rejected. Use a PNG, JPEG, or WebP image up to 5 MB.';
+    if (details.kind === 'network') return 'Artwork storage could not be reached. Check your connection and retry.';
+    return 'Artwork upload failed. Check the developer log for safe diagnostic details, then retry.';
+  }
+
+  function logStorageError(action, details) {
+    if (typeof addDebugLog === 'function') addDebugLog(`Artwork ${action} failed · kind=${details.kind} status=${details.status || '—'} code=${details.code || '—'} message=${details.message}`);
+  }
+
+  async function verifyArtworkOwner() {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    const userId = data.session?.user?.id || '';
+    if (!userId || userId !== remoteWorkspaceUserId) throw Error('Your account session does not match the artwork workspace. Sign in again.');
+    return userId;
+  }
 
   function contrastFor(hex) {
     const value = String(hex || '').replace('#', '');
@@ -126,6 +177,29 @@ const renderGroupArtwork = (() => {
     const channels = [0, 2, 4].map(index => parseInt(value.slice(index, index + 2), 16) / 255).map(channel => channel <= .03928 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
     const luminance = .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
     return luminance > .48 ? '#07140F' : '#F8FFFB';
+  }
+
+  function colorChannels(hex) {
+    const value = String(hex || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(value)) return null;
+    return [0, 2, 4].map(index => parseInt(value.slice(index, index + 2), 16) / 255).map(channel => channel <= .03928 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+  }
+
+  function contrastRatio(foreground, background) {
+    const fg = colorChannels(foreground);
+    const bg = colorChannels(background);
+    if (!fg || !bg) return 21;
+    const luminance = channels => .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+    const [a, b] = [luminance(fg), luminance(bg)].sort((left, right) => right - left);
+    return (a + .05) / (b + .05);
+  }
+
+  function textTokens(profile, page, card) {
+    const primary = profile.autoContrast || !/^#[0-9a-f]{6}$/i.test(profile.primaryTextColor) ? contrastFor(card) : profile.primaryTextColor;
+    const secondary = profile.autoContrast || !/^#[0-9a-f]{6}$/i.test(profile.secondaryTextColor) ? contrastFor(page) : profile.secondaryTextColor;
+    const input = profile.autoContrast || !/^#[0-9a-f]{6}$/i.test(profile.inputTextColor) ? contrastFor(card) : profile.inputTextColor;
+    const button = profile.autoContrast || !/^#[0-9a-f]{6}$/i.test(profile.buttonTextColor) ? contrastFor(profile.accentColor) : profile.buttonTextColor;
+    return { primary, secondary, input, button };
   }
 
   function applyThemeTokens(accent, line) {
@@ -154,9 +228,14 @@ const renderGroupArtwork = (() => {
     const defaults = themeDefaults();
     const page = profile.backgroundColor || defaults.page;
     const card = profile.cardColor || defaults.card;
+    const text = textTokens(profile, page, card);
     applyThemeTokens(profile.accentColor, profile.lineColor);
     root.style.setProperty('--theme-group-page', page);
     root.style.setProperty('--theme-group-card', card);
+    root.style.setProperty('--theme-text-primary', text.primary);
+    root.style.setProperty('--theme-text-secondary', text.secondary);
+    root.style.setProperty('--theme-text-input', text.input);
+    root.style.setProperty('--theme-text-button', text.button);
     if (accentColor) accentColor.value = profile.accentColor;
     if (lineColor) lineColor.value = profile.lineColor;
     if (backgroundColor) backgroundColor.value = page;
@@ -164,6 +243,11 @@ const renderGroupArtwork = (() => {
     if (backgroundMode) backgroundMode.value = profile.backgroundMode;
     if (tintOpacity) tintOpacity.value = String(profile.tintOpacity);
     if (tintOpacityValue) tintOpacityValue.value = `${profile.tintOpacity}%`;
+    if (autoContrast) autoContrast.checked = profile.autoContrast;
+    if (primaryTextColor) primaryTextColor.value = text.primary;
+    if (secondaryTextColor) secondaryTextColor.value = text.secondary;
+    if (inputTextColor) inputTextColor.value = text.input;
+    if (buttonTextColor) buttonTextColor.value = text.button;
     const layer = currentLayer();
     if (layer) {
       layer.style.backgroundColor = page;
@@ -180,6 +264,7 @@ const renderGroupArtwork = (() => {
     if (!enabled()) return;
     const current = revision;
     const previous = fields[kind].paths;
+    let pendingPath = '';
     const controls = panel.querySelectorAll('button');
     controls.forEach(button => button.disabled = true);
     status.textContent = 'Saving…';
@@ -189,12 +274,18 @@ const renderGroupArtwork = (() => {
         const blob = await resize(file, limit);
         if (current !== revision) return;
         const id = crypto.randomUUID();
-        const path = pathFor(id);
+        const ownerId = await verifyArtworkOwner();
+        const path = `${ownerId}/${id}`;
+        pendingPath = path;
         await localImage(path, blob);
         if (current !== revision) return;
-        const synced = await bucket().upload(path, blob).then(result => !result.error, () => false);
-        if (!synced) throw Error('Could not sync this image to your account. Check the artwork storage setup and try again.');
-        entry = { id, synced };
+        const result = await bucket().upload(path, blob, { contentType: blob.type || 'image/webp', upsert: false });
+        if (result.error) {
+          const uploadError = new Error(result.error.message || 'Storage upload failed');
+          uploadError.storageError = result.error;
+          throw uploadError;
+        }
+        entry = { id, synced: true };
       }
       if (current !== revision || !enabled()) return;
       const artwork = ensureGroupDetails(activeGroup).artwork;
@@ -208,6 +299,8 @@ const renderGroupArtwork = (() => {
       saveState();
       const saved = await flushWorkspaceSync().catch(() => false);
       if (current !== revision) return;
+      failedUpload = null;
+      retryArtwork.hidden = true;
       render();
       if (!saved) status.textContent = 'Workspace sync failed. Try saving again before signing out.';
       if (previous.length && saved && (!entry || entry.synced)) {
@@ -215,7 +308,17 @@ const renderGroupArtwork = (() => {
         void bucket().remove(previous).catch(() => {});
       }
     } catch (error) {
-      if (current === revision) status.textContent = error.message;
+      const details = storageErrorDetails(error);
+      logStorageError('upload', details);
+      if (pendingPath) {
+        void localImage(pendingPath, null).catch(() => {});
+        void bucket().remove([pendingPath]).catch(() => {});
+      }
+      if (current === revision) {
+        status.textContent = friendlyStorageError(details);
+        failedUpload = file ? { kind, file, limit } : null;
+        retryArtwork.hidden = !failedUpload;
+      }
     } finally {
       if (current === revision) controls.forEach(button => button.disabled = false);
     }
@@ -246,6 +349,8 @@ const renderGroupArtwork = (() => {
     panel.querySelector('.art-fields').hidden = !active;
     panel.querySelector('p').hidden = !active;
     status.textContent = '';
+    failedUpload = null;
+    retryArtwork.hidden = true;
     header.hidden = logo.hidden = true;
     logo.removeAttribute('src');
     header.style.backgroundImage = '';
@@ -272,22 +377,44 @@ const renderGroupArtwork = (() => {
     }
   }
 
-  function saveColors() {
+  function saveColors(event) {
     if (!enabled()) return;
     const details = ensureGroupDetails(activeGroup);
     const profile = appearanceFor(details);
+    if (event?.target?.matches('[id$="-text-color"]')) autoContrast.checked = false;
     profile.accentColor = accentColor.value;
     profile.lineColor = lineColor.value;
     profile.backgroundColor = backgroundColor.value;
     profile.cardColor = cardColor.value;
     profile.backgroundMode = backgroundMode.value;
     profile.tintOpacity = Number(tintOpacity.value);
+    profile.autoContrast = autoContrast.checked;
+    profile.primaryTextColor = autoContrast.checked ? '' : primaryTextColor.value;
+    profile.secondaryTextColor = autoContrast.checked ? '' : secondaryTextColor.value;
+    profile.inputTextColor = autoContrast.checked ? '' : inputTextColor.value;
+    profile.buttonTextColor = autoContrast.checked ? '' : buttonTextColor.value;
     details.accentColor = profile.accentColor;
     details.lineColor = profile.lineColor;
     details.backgroundColor = profile.backgroundColor;
     details.cardColor = profile.cardColor;
+    details.primaryTextColor = profile.primaryTextColor;
+    details.secondaryTextColor = profile.secondaryTextColor;
+    details.inputTextColor = profile.inputTextColor;
+    details.buttonTextColor = profile.buttonTextColor;
     saveState();
     applyAppearance(profile);
+    if (!profile.autoContrast) {
+      const defaults = themeDefaults();
+      const page = profile.backgroundColor || defaults.page;
+      const card = profile.cardColor || defaults.card;
+      const ratios = [
+        contrastRatio(profile.primaryTextColor, card),
+        contrastRatio(profile.secondaryTextColor, page),
+        contrastRatio(profile.inputTextColor, card),
+        contrastRatio(profile.buttonTextColor, profile.accentColor)
+      ];
+      if (ratios.some(ratio => ratio < 4.5)) status.textContent = 'Warning: one or more text colors may be difficult to read.';
+    }
     window.clearTimeout(appearanceSaveTimer);
     appearanceSaveTimer = window.setTimeout(async () => {
       const saved = await flushWorkspaceSync().catch(() => false);
@@ -301,7 +428,7 @@ const renderGroupArtwork = (() => {
     details.appearance ||= {};
     const defaults = mode === 'light' ? { page:'#F3F7F4', card:'#FFFFFF', accent:'#065F46', line:'#D8E5DD' } : { page:'#101714', card:'#1B2821', accent:'#34D399', line:'#314239' };
     const image = (details.artwork?.background || details.artwork?.banner)?.id || '';
-    details.appearance[mode] = { accentColor:defaults.accent, lineColor:defaults.line, backgroundColor:defaults.page, cardColor:defaults.card, backgroundMode:image ? 'image' : 'solid', backgroundImage:image, tintOpacity:12 };
+    details.appearance[mode] = { accentColor:defaults.accent, lineColor:defaults.line, backgroundColor:defaults.page, cardColor:defaults.card, backgroundMode:image ? 'image' : 'solid', backgroundImage:image, tintOpacity:12, primaryTextColor:'', secondaryTextColor:'', inputTextColor:'', buttonTextColor:'', autoContrast:true };
     saveState();
     applyAppearance(appearanceFor(details));
     window.clearTimeout(appearanceSaveTimer);
@@ -317,8 +444,16 @@ const renderGroupArtwork = (() => {
   cardColor.addEventListener('input', saveColors);
   backgroundMode.addEventListener('change', saveColors);
   tintOpacity.addEventListener('input', saveColors);
+  primaryTextColor.addEventListener('input', saveColors);
+  secondaryTextColor.addEventListener('input', saveColors);
+  inputTextColor.addEventListener('input', saveColors);
+  buttonTextColor.addEventListener('input', saveColors);
+  autoContrast.addEventListener('change', saveColors);
   resetLightAppearance.addEventListener('click', () => resetAppearance('light'));
   resetDarkAppearance.addEventListener('click', () => resetAppearance('dark'));
+  retryArtwork.addEventListener('click', () => {
+    if (failedUpload) void change(failedUpload.kind, failedUpload.file, failedUpload.limit);
+  });
 
   async function display(kind, field, [entry, ...fallback], current) {
     const path = pathFor(entry.id);
